@@ -141,7 +141,7 @@ describe('v0.8.21 preparation visual redesign preserves loadout safety',()=>{
    "dispatch({type:'PREPARE_ATTACK_CARD',cardId:id})",
    "dispatch({type:'PREPARE_ATTACK_CARD',cardId:card.id})",
    "status.inBag?'背包已持有':status.inWarehouse?'倉庫可備妥':'缺少武器'",
-   'ids.length===0','to="/cards"','to="/"',
+   'ids.length===0','to="/cards"','to="/world-map"',
    '<GameUtilities className="game-utilities--preparation"/>',
    '<ReturnMainLink className="return-main-link--preparation"/>',
   ])expect(prep).toContain(token);

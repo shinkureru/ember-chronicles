@@ -140,8 +140,8 @@ describe('v0.8.53 — actual HUD, precious gold preview and iPhone 13 Pro produc
   expect(css).toContain('height:min(844px,100dvh)');
   expect(css).toContain('container-name:iphone-viewport');
   expect(css).toContain('@container iphone-viewport (max-width:420px)');
-  expect(read('src/styles/main.scss').trimEnd()).toMatch(/@import "v0853-live-hud-gold-market";$/);
-  expect(JSON.parse(read('package.json')).version).toBe('0.8.53');
-  expect(JSON.parse(read('package-lock.json')).packages[''].version).toBe('0.8.53');
+  expect(read('src/styles/main.scss').trimEnd()).toMatch(/@import "v0854-restore-chapters";$/);
+  expect(JSON.parse(read('package.json')).version).toBe('0.8.54');
+  expect(JSON.parse(read('package-lock.json')).packages[''].version).toBe('0.8.54');
  });
 });

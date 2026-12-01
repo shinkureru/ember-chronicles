@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowDown, ArrowLeft, ArrowRight, Archive, Landmark, Layers3, LockKeyhole, Skull, Store, UserRound } from 'lucide-react';
+import { ArrowDown, ArrowLeft, ArrowRight, Archive, Home, Landmark, Layers3, LockKeyhole, Skull, Store, UserRound } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useGame } from '../../app/GameContext';
 import { CHAPTER_ONE } from '../../game/data/maps/ch01';
@@ -59,7 +59,7 @@ export default function ChapterMapPage(){
  return <div className={`world-map-page world-map-page--city phase--${worldPhaseToken(s.world.minute)}`}>
   <header className="city-overview">
    <div className="city-overview__kicker"><span>CHAPTER 01 / WORLD MAP</span><span>第 {s.world.day} 日 · {worldPhase(s.world.minute)} {worldClock(s.world.minute)}</span></div>
-   <div className="city-overview__title"><div><h1>灰燼封鎖區</h1><span>THE ASHEN QUARTER</span></div><GameUtilities className="game-utilities--map"/></div>
+   <div className="city-overview__title"><div><h1>灰燼封鎖區</h1><span>THE ASHEN QUARTER</span></div><div className="city-map-header-actions"><Link to="/" className="city-map-back-shelter" aria-label="返回避難所"><Home size={15}/> 避難所</Link><GameUtilities className="game-utilities--map"/></div></div>
    <div className="city-overview__progress"><span>章節進度</span><div className="city-overview__track"><i style={{width:`${s.chapterProgress.completed.length/stageCount*100}%`}}/></div><strong>{s.chapterProgress.completed.length} / {stageCount}</strong></div>
   </header>
   <section className="chapter-map-section chapter-map-section--city" aria-label="覆蓋在城市中的第一章十二關卡">

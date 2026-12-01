@@ -56,3 +56,19 @@
  .shelter-home-page--compact .shelter-chapter-entry{border:1px solid ButtonText}
  .shelter-home-page--compact .shelter-chapter-entry:focus-visible{outline:2px solid Highlight}
 }
+
+/* Explicit way home after the world map has been restored to the UI. */
+.city-map-header-actions{min-width:0;display:flex;align-items:center;justify-content:flex-end;gap:7px;flex-wrap:wrap}
+.city-map-back-shelter{
+ display:inline-flex;align-items:center;justify-content:center;gap:4px;
+ min-height:32px;padding:5px 8px;border-radius:7px;
+ border:1px solid #9a8b729c;background:#19272c;color:#f0d7b6;
+ text-decoration:none;font:600 10px/1.3 'Noto Sans TC',sans-serif;
+}
+.city-map-back-shelter:hover,.city-map-back-shelter:focus-visible{
+ border-color:#e5bf92;outline:2px solid #d3ad7d;outline-offset:1px;
+}
+@container iphone-viewport (max-width:420px){
+ .city-map-header-actions{gap:4px}
+ .city-map-back-shelter{min-height:29px;padding:3px 6px}
+}

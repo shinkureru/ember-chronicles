@@ -1,5 +1,20 @@
 # 餘燼紀事｜永久跨對話開發交接（PROJECT_HANDOFF）
 
+## v0.8.54｜恢復正式關卡入口（玩家測試專用）
+
+- **基準**：先前 PR #81 已 Merge，main `5a77aa1d1b56ae7ab457f3b38ef7cab9c517853d`。本批僅一個分支 `fix/v0.8.54-restore-chapter-access`、一個 PR，不自行 Merge。
+- **問題根因**：第 1 關《失蹤的倉庫員工》與第 2 關《後巷的目擊者》的正式劇情/戰鬥系統一直還在；因 v0.8.38 避難所取代首頁世界地圖，通往 `/world-map` 的入口被移到建設抽屜底部，並被 `import.meta.env.DEV` 擋住，所以 GitHub Pages 正式 build 沒有玩家可見的關卡入口。
+- **實作**：在 `src/features/shelter/ShelterHomePage.tsx` 避難所場景下方、原四格功能列上方，新增一列「第一章 · 關卡挑戰」主按鈕，選過職業後可從任何正式 build 進 `/world-map`。缺少職業的存檔會先顯示選職業按鈕，點下開啟既有建設抽屜，並將 `ProfessionSetup` 移到抽屜最前面，選完自動關閉抽屜；不跳過原必經開場及避難所選擇流程。抽屜內的原開發地圖連結也改成正常可用。
+- **返回路徑**：`src/features/preparation/PreparationPage.tsx` 由準備頁「返回地圖」回到 `/world-map` 而非避難所首頁。世界地圖 `src/features/world-map/ChapterMapPage.tsx` 頂部新增「返回避難所」明顯連結。關卡完成 `RETURN_HUB` 原本已返回避難所，不修改。
+- **關卡現況**：12 個地圖節點全部保留，第 1～2 關為 `playable`，第 3～12 關 `planned`，不能假裝已開發。新存檔只開第 1 關，第 1 關通過才解鎖第 2 關，保留 `SELECT_STAGE` reducer 的原進度限制，不開 debug 無限制穿關、不修改劇情/戰鬥/技能卡/道具/存檔/schema／HUD／金額 9999。
+- **手機尺寸**：沿用 iPhone 13 Pro 390×844 CSS px 的桌機強制直式容器；新增 `src/styles/_v0854-restore-chapters.scss` 做 53px（小螢幕縮短）CTA、容器斷點及 focus/reduced-motion 支援。原四個功能按鈕與避難所畫面維持。
+- **回歸**：`tests/v0854-restore-chapter-access.test.ts` 驗證有職業及無職業兩種 SSR、正式地圖連結、前兩關真實可玩、正常關卡解鎖、準備頁與地圖返回。保留全部舊測試，僅同步最新版本/SCSS import 與開發連結不再 DEV-only 的測試預期。
+- **操作**：玩家自行 Merge PR，讓 GitHub Pages 部署。從避難所點「第一章 · 關卡挑戰」→ 第 1 關地圖節點 → 事前準備 → 開始任務。通關第一關後回主畫面，同樣路徑可進第 2 關。若未選職業，先從主按鈕選職業。**不需要刪除存檔**。
+- **停止點**：本批僅恢復前兩關入口，無授權自動建立 v0.8.55。
+
+---
+
+
 ## 2026-11-16｜v0.8.53 實際 HUD 與金色測試品：永久交接（待使用者自行 Merge）
 
 - **基準**：前批 PR #80 已由使用者合併；開工時 main `67dc520ffde090785e008ffd39d0325c1b819bdf`，沒有其他 Open PR。此次只使用分支 `feat/v0.8.53-live-hud-gold-market-dev-smoke` 並建立單一 PR，不能自行 Merge。

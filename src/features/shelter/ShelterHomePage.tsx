@@ -1,4 +1,4 @@
-import {Archive,Building2,ChevronDown,ChevronRight,Fingerprint,Home,Map,Shield,Skull,Warehouse,X,SlidersHorizontal} from 'lucide-react';
+import {Archive,Building2,ChevronDown,ChevronRight,Fingerprint,Home,Map,Shield,Skull,Warehouse,X,SlidersHorizontal,Swords} from 'lucide-react';
 import {Link} from 'react-router-dom';
 import {useCallback,useEffect,useRef,useState,type ReactNode} from 'react';
 import {useGame} from '../../app/GameContext';
@@ -31,14 +31,14 @@ function ShelterPlaceholder({shelterId}:{shelterId:ShelterId}){
   </div>
  </div>;
 }
-function ProfessionSetup(){
+function ProfessionSetup({onSelected}:{onSelected:()=>void}){
  const {dispatch}=useGame();
  return <section className="surface-card shelter-profession">
   <span className="eyebrow">CHARACTER SETUP / 原型職業</span>
   <h2>我曾經是誰？</h2>
   <p className="muted">選擇職業才能使用原有的章節、裝備與戰鬥功能。避難所選擇不會因此消失。</p>
   <div className="profession-cards">{(Object.entries(PROFESSIONS) as [ProfessionId,typeof PROFESSIONS[ProfessionId]][]).map(([id,p])=>
-   <button type="button" key={id} className="profession-card" onClick={()=>{playCue('confirm');dispatch({type:'SELECT_PROFESSION',profession:id})}}>
+   <button type="button" key={id} className="profession-card" onClick={()=>{playCue('confirm');dispatch({type:'SELECT_PROFESSION',profession:id});onSelected()}}>
     <span className="profession-card__icon"><Fingerprint size={24}/></span>
     <span><small>{p.en}</small><strong>{p.name}</strong><em>{p.tagline}</em></span>
     <ChevronRight size={18}/>
@@ -157,6 +157,18 @@ export default function ShelterHomePage(){
   {!state.profession&&<button type="button" className="shelter-profession-notice" onClick={()=>setToolsOpen(true)}>
    尚未選擇職業 · 點此設定 <ChevronRight size={14}/>
   </button>}
+  {state.profession
+   ?<Link className="shelter-chapter-entry" data-chapter-entry="main" to="/world-map" onClick={()=>playCue('open')}>
+     <span className="shelter-chapter-entry__icon" aria-hidden="true"><Swords size={19}/></span>
+     <span className="shelter-chapter-entry__text"><strong>第一章 · 關卡挑戰</strong><small>第 1～2 關可遊玩 · 其餘關卡製作中</small></span>
+     <ChevronRight size={19} aria-hidden="true"/>
+    </Link>
+   :<button type="button" className="shelter-chapter-entry" data-chapter-entry="needs-profession"
+     onClick={()=>{setToolsOpen(true);playCue('open')}}>
+     <span className="shelter-chapter-entry__icon" aria-hidden="true"><Swords size={19}/></span>
+     <span className="shelter-chapter-entry__text"><strong>開始關卡挑戰</strong><small>先選擇職業，即可進入第一章關卡地圖</small></span>
+     <ChevronRight size={19} aria-hidden="true"/>
+    </button>}
   <nav className="shelter-home-quicknav" aria-label="避難所快速功能">
    <Link to="/town"><Building2 size={16} aria-hidden="true"/><span>城鎮設施</span></Link>
    <Link to="/warehouse"><Archive size={16} aria-hidden="true"/><span>物資倉庫</span></Link>
@@ -174,6 +186,7 @@ export default function ShelterHomePage(){
      <button type="button" ref={closeButtonRef} onClick={()=>setToolsOpen(false)} aria-label="關閉建設工具"><X size={20}/></button>
     </header>
     <div className="shelter-drawer__content">
+     {!state.profession&&<ProfessionSetup onSelected={()=>setToolsOpen(false)}/>}
      {shelterId!=='warehouse'&&<div className="shelter-build-demo-preview" data-prototype-only="true">
       <span>倉庫配置預覽不會變更你選擇的避難所。</span>
       <button type="button" aria-pressed={previewWarehouse} onClick={()=>{setPreviewWarehouse(v=>!v);setSelectedId(null)}}>
@@ -204,9 +217,8 @@ export default function ShelterHomePage(){
       <p>{showWarehouse?'測試版可以任意建造、重洗順序或清空家具；八件購入後顯示原始高品質滿配圖。':'這座避難所的專屬空屋和家具美術尚待製作。'}</p>
       <div className="shelter-home-footnote"><ChevronDown size={15}/><span>這裡是原型測試工具；正式遊戲將另行設計家具經濟。</span></div>
      </section>
-     {!state.profession&&<ProfessionSetup/>}
-     {import.meta.env.DEV&&state.profession&&<Link className="shelter-map-test-link" to="/world-map">
-      <Map size={17}/> 開發測試：原關卡路線圖 <ChevronRight size={17}/>
+     {state.profession&&<Link className="shelter-map-test-link" to="/world-map" onClick={()=>setToolsOpen(false)}>
+      <Map size={17}/> 第一章 · 關卡地圖 <ChevronRight size={17}/>
      </Link>}
      <div className="shelter-home-footer-links">
       <Link to="/town"><Building2 size={15}/> 城鎮設施</Link>

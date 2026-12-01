@@ -32,7 +32,7 @@ export default function PreparationPage(){
    <div><span className="eyebrow">MISSION LOADOUT / CHAPTER 01</span><h1>事前準備 · {mission.name}</h1><p>我應該先想清楚，這次要把什麼帶進去。</p></div>
    <nav className="preparation-v0821__links" aria-label="準備頁導覽">
     <Link to="/cards" aria-label="返回牌組圖鑑"><BookOpenText size={14}/><span>牌組圖鑑</span></Link>
-    <Link to="/" aria-label="返回地圖"><ArrowLeft size={17}/></Link>
+    <Link to="/world-map" aria-label="返回關卡地圖"><ArrowLeft size={17}/></Link>
    </nav>
   </header>
   <div className="preparation-v0821__overview" aria-label="本次準備摘要">

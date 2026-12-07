@@ -89,7 +89,8 @@ describe('v0.8.26 world clock shift boundary calculations',()=>{
   expect(getScheduledVendor(s.world.minute).sellItems).not.toEqual(getScheduledVendor(next.world.minute).sellItems);
   expect(read('src/app/GameContext.tsx')).toContain('REALTIME_CLOCK_REFRESH_MS');
   expect(read('src/app/GameContext.tsx')).toContain("type:'WORLD_CLOCK_SYNC'");
-  expect(read('src/app/GameContext.tsx')).toContain("document.visibilityState==='visible'");
+  expect(read('src/app/GameContext.tsx')).toContain('usePageVisible()');
+  expect(read('src/hooks/usePageLifecycle.ts')).toContain("document.visibilityState==='visible'");
   expect(read('src/game/engine/resolve.ts')).toContain("action.type==='WORLD_CLOCK_SYNC'");
   expect(read('src/game/engine/resolve.ts')).not.toContain('advanceTime(');
   expect(read('src/features/market/marketShiftCountdown.ts')).not.toContain('setInterval(');

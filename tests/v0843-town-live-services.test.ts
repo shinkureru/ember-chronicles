@@ -157,9 +157,10 @@ describe('v0.8.43 — playable city facility access and district interactions',(
  it('fills each full-bleed scene without stretching the shared hotspot coordinate system',()=>{
   const src=read('src/features/town/TownDistrictPage.tsx');
   const css=read('src/styles/_v0848-town-fullbleed-services.scss');
-  expect(src).toContain('fitPortraitStage(element.clientWidth,element.clientHeight)');
-  expect(src).toContain('coverTownStage(fit,element.clientWidth,element.clientHeight)');
-  expect(src).toContain('new ResizeObserver(measure)');
+  expect(src).toContain('fitPortraitStage(width,height)');
+  expect(src).toContain('coverTownStage(fit,width,height)');
+  expect(src).toContain('useMeasuredStage<HTMLDivElement>');
+  expect(read('src/hooks/usePageLifecycle.ts')).toContain('new ResizeObserver(measure)');
   expect(src).toContain('city-district-scene__stage');
   expect(src).toContain('city-district-scene__image');
   expect(css).toContain('aspect-ratio:768 / 1376');

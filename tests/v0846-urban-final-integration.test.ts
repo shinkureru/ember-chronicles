@@ -51,8 +51,9 @@ describe('v0.8.46 — last-batch full integration and visual performance',()=>{
   expect(fitPortraitStage(400,500,0,1376)).toBeNull();
   for(const path of ['src/features/shelter/ShelterHomePage.tsx','src/features/town/TownDistrictPage.tsx']){
    expect(read(path)).toContain('fitPortraitStage(');
-   expect(read(path)).toContain('new ResizeObserver(measure)');
+   expect(read(path)).toContain('useMeasuredStage<HTMLDivElement>');
   }
+  expect(read('src/hooks/usePageLifecycle.ts')).toContain('new ResizeObserver(measure)');
  });
  it('pins all four original town WebP and all 10 warehouse JPG/PNG checksums',()=>{
   const town={

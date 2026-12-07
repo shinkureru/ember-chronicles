@@ -1,6 +1,14 @@
 # 餘燼紀事｜永久跨對話開發交接（PROJECT_HANDOFF）
 
-## v0.8.63｜資料驅動與存檔診斷（待最新 HEAD 驗收）
+## v0.8.64｜DEV 隔離診斷與可重現沙盒（待最新 HEAD 驗收）
+- #93 已合併、main a635463、Pages 47940606724 成功：637 tests、16 段效能及 React fixture；城鎮/關卡16.8ms、真輸入max33.4ms/0 long task，合成冷點233.4ms/233ms long task，桌面城鎮33.3ms；JS gzip234035、CSS134450、圖片7167584 bytes。
+- 原 DevPage 直接 dispatch DEBUG 與清除存檔，改為玩家唯讀＋按需 catalog/current save 診斷＋獨立記憶體 sandbox；固定 seed、職業、兩關五場景、固定台北時間，原 reducer action/反擊步進、100步紀錄及重播比對，不修改活躍存檔。不是完整 UI/技能/跨頁 replay。
+- Opt-in DEV rAF/Long Task 監測約每秒更新，背景/停用/卸載清理；不支援明示。DEV lazy route build gate，正式 /dev NotFound，dist marker 檢查；原原型設定重設與家具示範不在本批移除範圍。新增 6 Vitest、獨立 Chromium DEV fixture；原16效能+React fixture及門檻保留。無新依賴、玩法、素材、存檔 key/version 改動。
+- 操作文件 docs/V0864_DEV_TOOLS.md。實機未測、非真 Vite server E2E。版本 0.8.64；單一 PR 最新 HEAD 全綠後使用者自行 merge，之後確認 Pages，才算本輪完成。
+
+---
+
+## v0.8.63｜資料驅動與存檔診斷（已合併／部署）
 - #92 已合併、main `277536f`、Pages 47855443982 成功，16 段效能與 React fixture 通過；主要場景 max16.8ms，合成冷點 66.7ms/70ms long task，真輸入 max33.4ms/0 long task；JS gzip234035、CSS134450、圖片7167584 bytes。
 - 新 validateCatalog.ts、validationPrimitives.ts、saveDiagnostics.ts：真實資料 key/id、引用、數值、掉落、商人、設備、診所、城鎮、關卡與場景圖、NPC enemy IDs、輪替選項；診斷輸出 path/message。無套件、原資料/遊戲規則不變。新增 8 項正負 fixture 與真實舊存檔遷移/重讀測試。保留 version=1 及歷史 migration markers，實際 loader/auto-save 未改。
 - 只在 CI/後續 DEV 按需調用，不加入 runtime 每次 render/save。此為分階段資料護欄，非全量 schema 或遊戲可通關證明；未知存檔自動復原/備份、完整 NPC registry 尚未實作，不能宣稱所有壞存檔不白屏。下一批 DEV 可用此唯讀診斷，不在正式版暴露。

@@ -67,3 +67,7 @@
 - useGameNavigation/useGameScene/useGameWorld/useGameVitals/useGameActions 只讀同一 reducer 的 memo projection；頁面需要完整規則預覽仍用 useGame。不要在 consumer 建立鏡像 state。
 - HUD clock/vitals 拆為 memo children；StatBar primitive props 不變時跳過 particle render。Frame/route/utility/return memo 邊界保留 router 與導航鎖。Feedback 略過純時鐘，但其他 gameplay 仍完整處理。
 - CI fixture 量測 legacy 與窄訂閱 render 次數、真 HUD DOM；正式路由性能仍另跑原 smoke/trace。真機未測不可宣稱實機 FPS。
+
+
+## v0.8.64 DEV 監測
+僅顯示面板且使用者開啟時採 rAF＋PerformanceObserver，約每秒發布統計，背景/停用/卸載取消；不在正式玩家 bundle 常駐監控。

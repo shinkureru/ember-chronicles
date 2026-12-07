@@ -16,7 +16,7 @@ import {LOOT_LIMITS} from '../engine/lootLimits';
 import {CLINIC_SUPPLIES,CLINIC_DAILY_QUESTS,CLINIC_TREATMENTS} from '../engine/clinic';
 import {CONSUMABLE_IDS} from '../engine/consumables';
 import {makeInitialState} from '../state/initial';
-import type {ActionChoice,SceneDef,SceneId} from '../types';
+import type {ActionChoice,SceneId} from '../types';
 import {type DataIssue,hasKey,isNumber} from './validationPrimitives';
 
 /** Actual authored data, not a separately maintained duplicate schema.

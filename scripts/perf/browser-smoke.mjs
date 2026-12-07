@@ -78,11 +78,19 @@ async function seedStates(){
  return (await import(moduleUrl)).perfSeeds;
 }
 function buildSizes(){
- const assetDir=resolve('dist/assets');
- const files=readdirSync(assetDir).map(name=>({name,bytes:statSync(join(assetDir,name)).size}));
+ const distRoot=resolve('dist');
+ const files=[];
+ const visit=(dir,prefix='')=>{
+  for(const entry of readdirSync(dir)){
+   const file=join(dir,entry),name=prefix+entry,stat=statSync(file);
+   if(stat.isDirectory())visit(file,name+'/');
+   else files.push({name,bytes:stat.size});
+  }
+ };
+ visit(distRoot);
  const total=ext=>files.filter(f=>f.name.endsWith(ext)).reduce((n,f)=>n+f.bytes,0);
  const gzipBytes=ext=>files.filter(f=>f.name.endsWith(ext)).reduce(
-  (n,f)=>n+gzipSync(readFileSync(join(assetDir,f.name))).length,0);
+  (n,f)=>n+gzipSync(readFileSync(join(distRoot,f.name))).length,0);
  return {javascriptBytes:total('.js'),javascriptGzipBytes:gzipBytes('.js'),
   cssBytes:total('.css'),cssGzipBytes:gzipBytes('.css'),
   imageBytes:files.filter(x=>/\.(webp|png|svg|jpg)$/.test(x.name)).reduce((n,x)=>n+x.bytes,0)};
@@ -116,6 +124,8 @@ async function sample(cdp,name,action,duration=2300){
   "observer.observe({entryTypes:['longtask']})}catch{}",
   'const tick=t=>{if(previous)frames.push(t-previous);previous=t;if(alive)frameId=requestAnimationFrame(tick)};',
   'frameId=requestAnimationFrame(tick);',
+  // Record a rendered frame before the user input; no first-click jank is omitted.
+  'await new Promise(resolve=>requestAnimationFrame(resolve));',
   action+';',
   'await new Promise(resolve=>setTimeout(resolve,'+duration+'));',
   'alive=false;cancelAnimationFrame(frameId);observer?.disconnect();',
@@ -129,6 +139,8 @@ async function sample(cdp,name,action,duration=2300){
   name,route:data.route,durationMs:duration,viewportWidth:data.gameWidth,
   frames:data.frames.length,medianFrameMs:percentile(data.frames,.5),
   p95FrameMs:percentile(data.frames,.95),
+  maxFrameMs:Number(Math.max(0,...data.frames).toFixed(1)),
+  framesOver50Ms:data.frames.filter(n=>n>50).length,
   slowFrameRatio:Number((data.frames.filter(n=>n>66.7).length/Math.max(1,data.frames.length)).toFixed(3)),
   longTasks:data.tasks.length,maxLongTaskMs:Number(Math.max(0,...data.tasks).toFixed(1)),
   taskDurationMs:Number(((after.TaskDuration??0)-(start.TaskDuration??0))*1000).toFixed(1),
@@ -137,7 +149,7 @@ async function sample(cdp,name,action,duration=2300){
  };
  console.log('BROWSER PERF '+JSON.stringify(metrics));
  if(metrics.frames<8||metrics.p95FrameMs>170||metrics.slowFrameRatio>.50||
-   metrics.maxLongTaskMs>900)throw new Error('Severe browser-frame regression: '+name+' '+JSON.stringify(metrics));
+   metrics.maxFrameMs>650||metrics.maxLongTaskMs>900)throw new Error('Severe browser-frame regression: '+name+' '+JSON.stringify(metrics));
  return metrics;
 }
 async function main(){

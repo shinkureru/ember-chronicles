@@ -1,0 +1,15 @@
+# 統一驗收入口
+
+每批以最新 PR HEAD 為準；[永久交接](PROJECT_HANDOFF.md) 與對應版本 QA 保存具體歷史，不在此複製所有數字。
+
+| 門檻 | 方法 |
+|---|---|
+| 可重現安裝 | npm ci，package-lock 與 manifest 同步 |
+| 型別、正式建置 | npm run build |
+| 核心、舊存檔、UI、素材、架構 | npm test（保留歷史測試；新增 AST dependency guard） |
+| 真 Chromium 正式網站 | npm run perf:smoke（PR + main build） |
+| 資料追蹤 | perf-report.json，Actions artifact，記錄相同環境 p95/max frame、Long Task、JS/CSS gzip、JS exception |
+| 手機/桌機人工試玩 | [V0858_PERFORMANCE_QA](V0858_PERFORMANCE_QA.md)，另查最新版本 QA |
+| 正式發布 | Pages deploy 成功，使用者自行 merge；不重跑已有重複 Pages artifact 的 upload |
+
+真 Chromium 390×844 DPR3 與 1366×900 桌面模擬並非 iPhone Safari 真機。每批要明確記錄未執行的人工測試。冷點金色與暖選分開量測，不能只看 p95。禁止降低原測試門檻以求通過。功能/規則改動補測成功、失敗、邊界與存檔相容性；純視覺改動也必須跑全套。

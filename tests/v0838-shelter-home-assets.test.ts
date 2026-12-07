@@ -137,7 +137,7 @@ describe('v0.8.38: exact designer assets, shelter home and saved furniture owner
   expect(game).not.toContain("type:'SHELTER_PURCHASE'");
   expect(src('src/app/App.tsx')).toContain("if(state.mode!=='home'&&location.pathname!=='/chapter')");
   expect(src('src/components/Frame.tsx')).toContain('<GameFeedback/>');
-  expect(JSON.parse(src('package.json')).version).toBe('0.8.57');
-  expect(JSON.parse(src('package-lock.json')).packages[''].version).toBe('0.8.57');
+  expect(JSON.parse(src('package.json')).version).toBe('0.8.58');
+  expect(JSON.parse(src('package-lock.json')).packages[''].version).toBe('0.8.58');
  });
 });

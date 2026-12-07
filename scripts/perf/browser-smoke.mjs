@@ -160,7 +160,8 @@ async function main(){
  const pages=await waitFor(async()=>{
   const r=await fetch('http://127.0.0.1:'+port+'/json/list');
   const list=await r.json();
-  return list.filter(item=>item.type==='page'&&item.webSocketDebuggerUrl);
+  const page=list.find(item=>item.type==='page'&&item.webSocketDebuggerUrl);
+  return page?[page]:null;
  },16000,'Chrome CDP page');
  socket=new WebSocket(pages[0].webSocketDebuggerUrl);
  await new Promise((resolve,reject)=>{
@@ -187,7 +188,7 @@ async function main(){
   bundles:bytes,samples:[]};
  report.samples.push(await sample(cdp,'iphone-overview-idle','void 0',1600));
  report.samples.push(await sample(cdp,'iphone-district-open',
-  'document.querySelector(\\'[data-town-district="steam-street"]\\').click()',3100));
+  'document.querySelector("[data-town-district=steam-street]").click()',3100));
  if(!(await cdp.eval('location.hash.includes("/town/steam-street")')))
   throw new Error('District animation failed to navigate');
  await pageReady(cdp,'[data-town-facility]');

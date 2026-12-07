@@ -78,3 +78,11 @@
 - 城鎮進詳頁變 690ms、回總覽 430ms 收合＋480ms 展開，改 transform/opacity，取消全畫面動態 blur/clip-path。原圖三區毛玻璃、7 熱點保留；新增 3 張圖片快取與 Image.decode。
 - 金色與紫色商品取消同心水波：5 個非同步淡色柔光加金色 8 顆星芒。真實 selected-only 物品、卡牌與技能格換為低亮度級別光暈。
 - useSyncExternalStore/useLayoutEffect/useCallback/useMemo/useRef 及共用 timer/RAF/ResizeObserver Hook，導入城鎮、避難所、正式市場和 GameContext 可見時鐘；文件 docs/REACT_LIFECYCLE_GUIDELINES.md、docs/V0855_PERF_VISUAL_QA.md。
+
+
+## v0.8.56｜第 1～2 關動畫與黑市互動生命週期（2026-12-07）
+
+- PR #83 已 Merge，main 2bc19b98047f6d7f44c5b767b472e88fa2a4e509。僅一個 PR，等待使用者自行合併。
+- 建立 createTimeoutRegistry/useScheduledTimeouts，關卡 510ms projectile 與敵人傷害保持原本時序、卸載與新 attempt 時取消；略過任務與自動結束只允許結束一次，戰敗仍由玩家按鈕結束。
+- EnemyTaunt/ThoughtWhisper/MarketIdleSpeech/BlackMarketSceneArt 接入頁面可見性 Hook，背景停止語音/心聲/輪播；心聲常駐 timeout 僅兩槽，不再無限增長。
+- 正式黑市交易對話框加 Tab trap、Escape、焦點恢復；紫金展示不彈出交易視窗。保留 useMarketSceneLoad 原有 active flag/timeout/retry（已稽核）。新增 fake-timer 專項測試與人工 QA 文件，既有關卡／城鎮／HUD／存檔不變。

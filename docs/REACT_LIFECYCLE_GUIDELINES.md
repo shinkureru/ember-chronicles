@@ -23,3 +23,11 @@
 ## 尚待之後依需求分批檢查
 - ChapterPage 戰鬥動畫計時器、其他 modal focus、Market Loading 的 image decode、長清單的 memo 與 observer 等，未在 v0.8.55 宣稱全量移植。
 - 每個變更先有自動測試及手動驗收標準；存檔與 game reducer 不受純視覺性能遷移影響。
+
+## v0.8.56：戰鬥及黑市的第二階段遷移（已實作）
+
+- `useScheduledTimeouts` 以純 `createTimeoutRegistry` 管多個非商業規則動畫 timer；在 StrictMode effect cleanup／component unmount 時 `cancelAll`，不要把戰鬥傷害運算放進這個 Hook。使用 `executingRef` 擋同一 React render frame 內的重複攻擊。
+- `MissionTransition` 有一次性 `finished` ref 防重複提交；defeat 永遠保留手動確認。背景 tab 不計算過場動畫時間（返回時重新計時），避免背景意外完成結果導航。
+- `EnemyTaunt`、`ThoughtWhisper`、`MarketIdleSpeech` 和 `BlackMarketSceneArt` 都使用 v0855 的 usePageVisible/useVisualEffectsEnabled 訂閱，自己的 effect 只擁有 interval/timeout 與相對應 cleanup。ThoughtWhisper 僅保留兩個計時器欄位，不能持續累積 handle 陣列。
+- `useModalFocus` 僅在真實市場交易 dialog 開啟時安裝鍵盤焦點限制及 Escape；關閉後恢復觸發商品焦點。此 Hook 不是遊戲規則，紫金 readonly preview 沒有 modal。
+- 黑市 `useMarketSceneLoad` 原有 unmount active flag＋decode/error/retry 已符合生命週期要求，此批未強制改寫。未改的 Dialog/戰鬥其他視覺效果仍須後續逐一驗收。

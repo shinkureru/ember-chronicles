@@ -1,3 +1,4 @@
+import {memo} from 'react';
 import type { SceneId } from '../../game/types';
 
 /** Mission 02: five distinct, original, lightweight SVG scene illustrations.
@@ -9,7 +10,7 @@ const labels:Record<SceneId,string>={
  confrontation:'巷口鐵門、被截斷的退路與灰衣守望者',
  loot:'長椅下的帆布包、破損照片與散落線索'
 };
-export default function AlleySceneArtwork({scene}:{scene:SceneId}){
+function AlleySceneArtwork({scene}:{scene:SceneId}){
  return <svg className={`alley-scene alley-scene--${scene}`} viewBox="0 0 680 280"
   preserveAspectRatio="xMidYMid slice" role="img" aria-label={labels[scene]}>
   <defs>
@@ -98,3 +99,4 @@ export default function AlleySceneArtwork({scene}:{scene:SceneId}){
   <rect width="680" height="280" fill="#000" opacity=".12"/>
  </svg>;
 }
+export default memo(AlleySceneArtwork);

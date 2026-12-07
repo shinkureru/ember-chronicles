@@ -67,7 +67,8 @@ describe('v0.8.36: boot cover and prototype full-restart',()=>{
   expect(s.profession).toBe('courier');
   expect(read('src/features/chapter/HomePage.tsx')).toContain('<ShelterHomePage/>');
   expect(read('src/app/App.tsx')).toContain('path="/world-map"');
-  expect(read('src/features/dev/DevPage.tsx')).toContain('resetPrototypeAndReload()');
+  // DEV tools now use an isolated fixture; only the explicit prototype settings reset remains.
+  expect(read('src/features/dev/DevPage.tsx')).not.toContain('resetPrototypeAndReload()');
   expect(read('src/app/App.tsx')).toContain('resetPrototypeAndReload()');
  });
  it('updates both package versions and does not add new UI or world clock rules',()=>{

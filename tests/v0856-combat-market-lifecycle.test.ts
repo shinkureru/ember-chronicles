@@ -1,3 +1,4 @@
+import {CURRENT_RELEASE} from './releaseContract';
 import {afterEach,beforeEach,describe,expect,it,vi} from 'vitest';
 import {readFileSync} from 'node:fs';
 import {createElement} from 'react';
@@ -132,7 +133,7 @@ describe('v0.8.56 — real combat & market lifecycle ownership',()=>{
  it('retains 0.8.55 town visual fixes and release consistency',()=>{
   expect(read('src/styles/main.scss').trimEnd()).toMatch(/@import "v0855-lifecycle-performance-glow";$/);
   expect(read('src/features/town/TownOverviewPage.tsx')).toContain('preloadTownImage(townAsset(district.image))');
-  expect(JSON.parse(read('package.json')).version).toBe('0.8.58');
-  expect(JSON.parse(read('package-lock.json')).packages[''].version).toBe('0.8.58');
+  expect(JSON.parse(read('package.json')).version).toBe(CURRENT_RELEASE);
+  expect(JSON.parse(read('package-lock.json')).packages[''].version).toBe(CURRENT_RELEASE);
  });
 });

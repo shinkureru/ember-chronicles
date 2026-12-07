@@ -1,3 +1,4 @@
+import {CURRENT_RELEASE} from './releaseContract';
 import {afterEach,describe,expect,it,vi} from 'vitest';
 import {readFileSync} from 'node:fs';
 import {makeInitialState} from '../src/game/state/initial';
@@ -70,8 +71,8 @@ describe('v0.8.36: boot cover and prototype full-restart',()=>{
   expect(read('src/app/App.tsx')).toContain('resetPrototypeAndReload()');
  });
  it('updates both package versions and does not add new UI or world clock rules',()=>{
-  expect(JSON.parse(read('package.json')).version).toBe('0.8.58');
-  expect(JSON.parse(read('package-lock.json')).packages[''].version).toBe('0.8.58');
+  expect(JSON.parse(read('package.json')).version).toBe(CURRENT_RELEASE);
+  expect(JSON.parse(read('package-lock.json')).packages[''].version).toBe(CURRENT_RELEASE);
   expect(read('src/app/GameContext.tsx')).toContain("type:'WORLD_CLOCK_SYNC'");
   expect(read('src/app/App.tsx')).toContain('<Route path="/chapter" element={<ChapterPage/>}/>');
   expect(read('src/app/App.tsx')).toContain('<Route path="/black-market" element={<BlackMarketPage/>}/>');

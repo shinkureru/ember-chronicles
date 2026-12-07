@@ -1,3 +1,4 @@
+import {CURRENT_RELEASE} from './releaseContract';
 import {describe,expect,it} from 'vitest';
 import {readFileSync} from 'node:fs';
 import {createElement} from 'react';
@@ -59,7 +60,7 @@ describe('v0.8.41 regression contract, updated for v0.8.42 fixed single-screen s
   expect(read('src/components/useVerticalDragScroll.ts')).toContain('suppressClick.current=true');
  });
  it('keeps the former art-layout and save version unchanged except for deliberate v0.8.42 bump',()=>{
-  expect(JSON.parse(read('package.json')).version).toBe('0.8.58');
+  expect(JSON.parse(read('package.json')).version).toBe(CURRENT_RELEASE);
   expect(read('src/game/data/shelter/warehouse-layout.json')).toContain('"width": 768');
   expect(read('src/game/data/shelter/warehouse-layout.json')).toContain('"height": 1376');
   expect(current).toContain('@media(prefers-reduced-motion:reduce)');

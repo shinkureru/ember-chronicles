@@ -1,3 +1,4 @@
+import {CURRENT_RELEASE} from './releaseContract';
 import {describe,it,expect} from 'vitest';
 import {readFileSync} from 'node:fs';
 
@@ -31,7 +32,9 @@ describe('GitHub Pages deployment reliability after v0.8.58',()=>{
   expect(validate).toContain('run: npm run perf:smoke');
   expect(yaml).toContain('run: npm run perf:smoke');
   expect(yaml).toContain('name: performance-main');
-  expect(yaml).toContain('path: perf-report.json');
+  for(const workflow of [yaml,validate]){
+   expect(workflow).toMatch(/path:\s*\|\s*\n\s+perf-report\.json\s*\n\s+perf-market-\*\.json/);
+  }
   const perf=read('scripts/perf/browser-smoke.mjs');
   for(const k of ['PerformanceObserver','requestAnimationFrame(tick)','iphone-market-gold-reselect',
    'iphone-district-open','desktop-mission-scene','maxFrameMs'])
@@ -39,6 +42,6 @@ describe('GitHub Pages deployment reliability after v0.8.58',()=>{
  });
  it('keeps game engine and persisted save format untouched',()=>{
   expect(read('src/game/state/storage.ts')).toContain("ember-chronicles-prototype-v1");
-  expect(JSON.parse(read('package.json')).version).toBe('0.8.58');
+  expect(JSON.parse(read('package.json')).version).toBe(CURRENT_RELEASE);
  });
 });

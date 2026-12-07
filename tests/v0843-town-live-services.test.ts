@@ -1,3 +1,4 @@
+import {CURRENT_RELEASE} from './releaseContract';
 import {describe,expect,it} from 'vitest';
 import {readFileSync} from 'node:fs';
 import {createElement} from 'react';
@@ -179,8 +180,8 @@ describe('v0.8.43 — playable city facility access and district interactions',(
   expect(app).toContain("if(state.mode!=='home'&&location.pathname!=='/chapter')");
   expect(css.trimEnd()).toMatch(/@import "v0855-lifecycle-performance-glow";$/);
   expect(read('src/styles/_v0842-city-shelter.scss')).toContain('.shelter-stage-fit');
-  expect(JSON.parse(read('package.json')).version).toBe('0.8.58');
-  expect(JSON.parse(read('package-lock.json')).packages[''].version).toBe('0.8.58');
+  expect(JSON.parse(read('package.json')).version).toBe(CURRENT_RELEASE);
+  expect(JSON.parse(read('package-lock.json')).packages[''].version).toBe(CURRENT_RELEASE);
   expect(read('src/game/state/storage.ts')).toContain('localStorage');
  });
 });

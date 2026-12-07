@@ -1,3 +1,4 @@
+import {CURRENT_RELEASE} from './releaseContract';
 import {afterEach,describe,expect,it,vi} from 'vitest';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
@@ -185,7 +186,7 @@ describe('v0.8.51 — final metal texture and entire seventh-round regression',(
   const old=read('tests/v0846-urban-final-integration.test.ts');
   for(const file of ['city-overview.webp','outer-ring.webp','steam-street.webp','old-core.webp',
    'background_empty.jpg','background_full.jpg','bed.png','computer.png'])expect(old).toContain(file);
-  expect(JSON.parse(read('package.json')).version).toBe('0.8.58');
-  expect(JSON.parse(read('package-lock.json')).version).toBe('0.8.58');
+  expect(JSON.parse(read('package.json')).version).toBe(CURRENT_RELEASE);
+  expect(JSON.parse(read('package-lock.json')).version).toBe(CURRENT_RELEASE);
  });
 });

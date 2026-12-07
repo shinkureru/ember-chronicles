@@ -32,7 +32,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: performance-main
-          path: perf-report.json
+          path: |
+            perf-report.json
+            perf-market-*.json
           if-no-files-found: warn
           retention-days: 30
       - uses: actions/configure-pages@v5

@@ -1,3 +1,4 @@
+import {CURRENT_RELEASE} from './releaseContract';
 import {describe,it,expect} from 'vitest';
 import {readFileSync} from 'node:fs';
 import {createElement} from 'react';
@@ -160,8 +161,8 @@ describe('v0.8.45 — staged adoption in actual gameplay UI without new economy'
   expect(post.economy.coins).toBe(state.economy.coins-90);
   expect(post.bag.bandage).toBe((state.bag.bandage??0)+1);
   expect(state).toEqual(pre);
-  expect(JSON.parse(read('package.json')).version).toBe('0.8.58');
-  expect(JSON.parse(read('package-lock.json')).packages[''].version).toBe('0.8.58');
+  expect(JSON.parse(read('package.json')).version).toBe(CURRENT_RELEASE);
+  expect(JSON.parse(read('package-lock.json')).packages[''].version).toBe(CURRENT_RELEASE);
   expect(read('src/game/state/storage.ts')).toContain('localStorage');
  });
 });

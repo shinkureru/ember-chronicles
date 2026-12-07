@@ -1,3 +1,4 @@
+import {CURRENT_RELEASE} from './releaseContract';
 import {afterEach,describe,it,expect,vi} from 'vitest';
 import {readFileSync} from 'node:fs';
 import {makeInitialState} from '../src/game/state/initial';
@@ -157,8 +158,8 @@ describe('v0.8.35 final integration: real time, hunger, equipment, market and UI
   expect(ctx).toContain("type:'WORLD_CLOCK_SYNC'");
   expect(ctx).not.toContain('WORLD_CLOCK_TICK');
   expect(resolver).not.toContain('advanceTime(');
-  expect(JSON.parse(read('package.json')).version).toBe('0.8.58');
-  expect(JSON.parse(read('package-lock.json')).packages[''].version).toBe('0.8.58');
+  expect(JSON.parse(read('package.json')).version).toBe(CURRENT_RELEASE);
+  expect(JSON.parse(read('package-lock.json')).packages[''].version).toBe(CURRENT_RELEASE);
  });
  it('keeps warnings visible, mobile cost lines untruncated, scrollable short modals and reduced motion',()=>{
   const css=read('src/styles/_v0835-final-integrated.scss');

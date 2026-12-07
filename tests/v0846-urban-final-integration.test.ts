@@ -1,3 +1,4 @@
+import {CURRENT_RELEASE} from './releaseContract';
 import {afterEach,describe,expect,it,vi} from 'vitest';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
@@ -219,8 +220,8 @@ describe('v0.8.46 — last-batch full integration and visual performance',()=>{
   expect(memory.has('ember-chronicles-prototype-v1')).toBe(false);
  });
  it('finishes with synchronized version and unchanged v1 save schema / story lock',()=>{
-  expect(JSON.parse(read('package.json')).version).toBe('0.8.58');
-  expect(JSON.parse(read('package-lock.json')).packages[''].version).toBe('0.8.58');
+  expect(JSON.parse(read('package.json')).version).toBe(CURRENT_RELEASE);
+  expect(JSON.parse(read('package-lock.json')).packages[''].version).toBe(CURRENT_RELEASE);
   const storage=read('src/game/state/storage.ts');
   expect(storage).toContain("const KEY='ember-chronicles-prototype-v1'");
   expect(storage).toContain('state.version!==1');

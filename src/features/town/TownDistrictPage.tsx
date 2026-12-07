@@ -63,7 +63,7 @@ export default function TownDistrictPage(){
   const navigateBack=()=>navigate('/town',{state:{fromDistrict:district.id}});
   if(!effectsEnabled){navigateBack();return}
   setIsReturning(true);
-  schedule(navigateBack,640);
+  schedule(navigateBack,430);
  };
 
  const restCommitting=useRef(false);
@@ -117,10 +117,10 @@ export default function TownDistrictPage(){
   setActive(null);
   setRestCinematic(serviceId);
  };
+ const hotspots=useMemo(()=>district?getTownDistrictHotspots(district.id):[],[district?.id]);
  if(!district)return <section className="city-district-unknown surface-card" role="alert">
   <h1>找不到這個街區</h1><Link to="/town">返回城鎮總覽</Link>
  </section>;
- const hotspots=getTownDistrictHotspots(district.id);
  return <div className={`city-district-page city-district-page--${district.lighting} city-district-page--live city-district-page--v0848 city-district-page--v0852 viewport-page${isReturning?' is-returning':''}`}
   data-town-district-page={district.id} data-fullbleed-district="true" data-effects-enabled={effectsEnabled}>
   <DistrictStage>

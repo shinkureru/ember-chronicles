@@ -4,8 +4,8 @@
 - [ ] TypeScript/Vite `npm run build`、全部 Vitest `npm test`、**真 Chromium `npm run perf:smoke` 三項全綠**
 - [ ] GitHub Actions 成功產生並可下載 `performance-v0858` / `perf-report.json`，逐項有真實 frame 數據、longtasks、資產傳輸大小
 - [ ] iPhone 13 Pro 尺寸（Chrome 模擬）390×844、DPR3；桌面 1366×900 時 game-frame 仍是 390px
-- [ ] 至少一趟城鎮總覽→蒸霧商街→返回、黑市金色展示品、第一章關卡有真實 DOM 呈現，不允許僅用 fake timers 假裝網站流暢
-- [ ] 沒有 Chrome JS runtime exception；Chromium 報告中 p95 frame <= 170ms、>66.7ms 慢格比例 <= 50%、單一 longtask <= 900ms。這些是寬鬆『重大退步』門檻，**不是 60 FPS 保證**
+- [ ] 至少一趟城鎮總覽→蒸霧商街→返回、黑市**首次點金色＋紫色切回金色**、第一章關卡有真實 DOM 呈現，不能以 fake timers 代替網站實測
+- [ ] 沒有 Chrome JS runtime exception；p95 <=170ms、>66.7ms 慢格比例 <=50%，**首次最長 frame <=350ms、Long Task <=400ms**，**二次選金最長 frame <=100ms、Long Task <=120ms**。為 CI 軟體渲染的重大退步門檻，不是手機 60 FPS 保證
 - [ ] 新版 gzip JS <= 1.5 MB、CSS <= 450 KB；報告同時保留樣本的 TaskDuration、LayoutCount、RecalcStyleCount
 
 ## 同設備實機效能（須人工執行，不可以用 CI 冒充）
@@ -24,3 +24,10 @@
 
 **每批固定檢驗**：GitHub Actions performance artifact + 手動實機報告。無法驗證的設備必須標示『未執行』。
 **停止點**：PR 綠燈後由使用者自行 Merge。
+
+## 最後一輪 Chrome CI 實測基準（非 iPhone 實機）
+
+- 前版首次金色 283.3ms 最長影格 / 276ms Long Task。商品格 `React.memo` 後首次 216.6ms / 210ms，仍需留意首次音效/特效初始化。
+- 暖機後從紫色切回金色：16.8ms 最大影格、沒有 Long Task；城鎮進/出與關卡當輪 p95 約 16.7–16.8ms，沒有超過 50ms 的影格。
+- 主要 JS gzip 233,202 bytes、CSS gzip 134,450 bytes；public WebP/PNG/SVG 等場景圖約 7.17 MB，並非全部首屏傳輸量。
+- **剩餘風險**：首次金色選取仍有一次 200ms 以上的長格；CI synthetic `.click()` 不等同實機 touch/pointerdown，可能包含 WebAudio 冷啟動；請用 Safari Inspector 記錄實際首次點擊。

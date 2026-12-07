@@ -1,5 +1,11 @@
 # 餘燼紀事｜永久跨對話開發交接（PROJECT_HANDOFF）
 
+### v0.8.58 補強｜瀏覽器實測驅動的金色商品格局部更新
+
+- **首次瀏覽器量測發現的問題**：未拆分商品格時，CI Chrome 390×844 DPR3 的首次金色點擊測到最大 283.3ms 影格、276ms Long Task（其餘 6 段主要畫面均為 16.7~16.8ms p95）。不能因 p95 正常就忽略單次明顯卡頓。
+- **實際修正**：黑市每件商品使用 `MarketOfferButton=memo(...)`，選中狀態單獨傳入 `selected`，`selectOffer=useCallback(...)` 保持穩定；原商品 Offer 物件來源 `useMemo`。點選紫金只更新兩個相關格子，其他卡片的 SVG、文字、底色與原動畫不重新生成。保留原 `market-v0831__wave-slot` 與交易按鈕、星芒元件和市場輪班。歷史測試對 inline `setSelectedId(offer.id)` 的字串比對改成檢驗穩定 callback + selected UI contract，沒有刪除任何回歸範圍。
+- **改善後 CI 實測（HEAD 接近 `4583efb`）**：首次金色選取最長影格 **216.6ms**、Long Task **210ms**，仍有一次性的明顯初始化成本；紫色切回金色的第二次點擊最長影格 **16.8ms**、**0** 個 Long Task。標準 Chrome CI 上這次首次卡頓約減少 67ms，但不是 iOS Safari/GPU 的實測結論。8 段 rAF 測試都成功，無 JS runtime exception，3 區進/出及關卡最長影格約 16.8ms。主要 bundle gzip JS **233,202 bytes**、CSS **134,450 bytes**，原圖總計 **7,167,584 bytes**；新 CI 門檻會額外限制暖機後二次金色選取 >100ms 影格為失敗。
+- **測試背景**：使用 GitHub runner headless Chromium software rendering，`document.querySelector(...).click()` 為合成點擊，不等於真實使用者 pointerdown/up；第一下亦可能涉及 WebAudio 首次初始化，不能武斷歸因全為金色 CSS。未來若 iPhone 真實點擊仍掉幀，蒐集 Performance trace 分析樣式重算與 WebAudio，依此下一批優化；不可宣稱已根除首點卡頓。
 ## 2026-12-07｜v0.8.58：靜態場景跳過重繪＋真實 Chromium 效能門檻（合併前必測）
 
 - **起點**：PR #85 已由使用者自行 Merge；main `f779496a0509d2bcf337c34c9fcf7d2c6cabd82f`、開工時無 Open PR。本批單一分支 `perf/v0.8.58-render-runtime-smoke`、一個 PR，絕不自行 Merge。

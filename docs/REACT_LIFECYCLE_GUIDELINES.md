@@ -49,3 +49,9 @@
 - `WORLD_CLOCK_SYNC` 每秒查一次時鐘但同分鐘 reducer 自動保持 state reference；**純分鐘換日**不再對 localStorage 寫整份 JSON，重新載入的時鐘由 `loadGame` 重新投影。經濟/生命/存檔等任何真實變更仍保存。此用途只用明確的 `isClockOnlyUpdate`，不可因為『看起來相同』跳過玩家行動。
 - 城鎮詳頁的 modal focus 已由各 dialog 的 useModalFocus 完整管理，不可在父 `TownDistrictPage` 再安裝第二組 document keydown trap。
 - 每批完成標準：CI 真瀏覽器 performance report + 人工手機/桌機 QA 條目；若未做實機，明確標示未測，並將收集到的同設備 trace 用於下批調優。
+
+
+### v0.8.58 黑市首點效能實測附註
+
+- 不要僅以整個 `offers` useMemo 當作畫面優化。`MarketOfferButton=memo(...)` 必須同時配合 Offer 參照穩定及 `selectOffer=useCallback(...)`，才不會在每次點選時重建整份商品 SVG。
+- CI 首次金色 216.6ms 最長格仍不能視為『完全順暢』；暖機後二次切回金色 16.8ms。新的 `npm run perf:smoke` 會分別量測冷選與暖選，暖選 max frame 超過 100ms 就阻擋 PR；未來需用真實 pointerdown 與 Safari GPU trace 校驗。

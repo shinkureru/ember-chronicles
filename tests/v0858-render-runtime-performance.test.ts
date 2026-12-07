@@ -89,6 +89,7 @@ describe('v0.8.58 — immutable clock save guard, stable visual rendering and br
   for(const key of ['requestAnimationFrame(tick)','PerformanceObserver','longtask',
    'p95FrameMs','slowFrameRatio','maxLongTaskMs','Performance.getMetrics',
    'iphone-district-open','iphone-district-return','iphone-market-selected',
+   'iphone-market-gold-reselect','repeatedGold?100:350',
    'desktop-locked-iphone-overview','desktop-mission-scene',
    'deviceScaleFactor:3','deviceScaleFactor:1',
    'javascriptGzipBytes','cssGzipBytes','Browser runtime exceptions']){

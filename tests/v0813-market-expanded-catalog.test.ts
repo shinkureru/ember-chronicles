@@ -50,7 +50,7 @@ describe('v0.8.13 expanded black market catalog',()=>{
    'market-v13__filter-wrap','market-v13__filters','market-v13__extra-filters',
    'market-v12__offers market-v081__catalog','market-v12__modes',
    'market-v10__footer','market-v10__overlay',
-   'selected&&mode&&','setSelectedId(offer.id)',
+   'selected&&mode&&',"const selectOffer=useCallback((id:string)=>{setSelectedId(id);playCue('select')},[])",
    'onClickCapture={offersScroll.onClickCapture}',
    "type:'MARKET_BUY_ITEM'","type:'MARKET_SELL_ITEM'",
    "type:'MARKET_BUY'","type:'MARKET_SELL'",

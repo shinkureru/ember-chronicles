@@ -1,4 +1,4 @@
-import {useCallback,useEffect,useMemo,useRef,useState,type ReactNode} from 'react';
+import {memo,useCallback,useEffect,useMemo,useRef,useState,type ReactNode} from 'react';
 import {useManagedAnimationFrame,useManagedTransitionTimer,useMeasuredStage,useVisualEffectsEnabled} from '../../hooks/usePageLifecycle';
 import type {MouseEvent as ReactMouseEvent} from 'react';
 import {ArrowLeft,ChevronRight,Clock3,Coins,Home,Info,LockKeyhole,MapPinned} from 'lucide-react';
@@ -41,6 +41,26 @@ function DistrictStage({children}:{children:ReactNode}){
  </div>;
 }
 
+/** Static original WebP and light geometry never depend on the player's
+ * minute, coins, dialog or the selection of a hotspot. Keep all CSS light
+ * animations running without recreating the DOM on every state update. */
+const DistrictBackdrop=memo(function DistrictBackdrop({id,image,title}:{
+ id:NonNullable<ReturnType<typeof getTownDistrict>>['id'];image:string;title:string;
+}){
+ return <>
+  <img className="city-district-scene__image" src={townAsset(image)}
+   alt={title+'城市場景'} draggable={false}/>
+  <span className={`city-district-scene__atmosphere city-district-scene__atmosphere--${id}`} aria-hidden="true"/>
+  <div className="city-district-scene__lights" aria-hidden="true">
+   {TOWN_DISTRICT_LIGHTS[id].map((light,index)=>
+    <span key={index} className={`city-district-scene__light city-district-scene__light--${light.tone}`}
+     style={{left:`${light.x}%`,top:`${light.y}%`,width:`${light.size}%`,
+      animationDelay:`-${light.delay}s`,animationDuration:`${light.duration}s`}}/>
+   )}
+  </div>
+ </>;
+});
+
 /** Each district opens the *original* playable dialogs and dispatches the same
  * reducers as /town/classic. No duplicate town economy or mock service actions.
  */
@@ -71,7 +91,7 @@ export default function TownDistrictPage(){
  const restoreFocus=useCallback(()=>{
   scheduleFrame(()=>trigger.current?.focus({preventScroll:true}));
  },[scheduleFrame]);
- const closeDialog=useCallback(()=>{setActive(null);restoreFocus()},[restoreFocus]);
+ const closeDialog=useCallback(()=>setActive(null),[]); // Modal hook restores the triggering button.
  const openFacility=(id:TownFacilityId,event:ReactMouseEvent<HTMLButtonElement>)=>{
   trigger.current=event.currentTarget;
   restCommitting.current=false;
@@ -81,33 +101,9 @@ export default function TownDistrictPage(){
  // Navigating between /town/:districtId paths must never retain a different
  // district's previously opened modal / cinematic.
  useEffect(()=>{setActive(null);setListOpen(false);setRestCinematic(null);restCommitting.current=false},[districtId]);
- useEffect(()=>{
-  if(!active)return;
-  const frame=window.requestAnimationFrame(()=>{
-   const dialogs=document.querySelectorAll<HTMLElement>('[role="dialog"][aria-modal="true"]');
-   const dialog=dialogs[dialogs.length-1];
-   dialog?.querySelector<HTMLElement>('button')?.focus({preventScroll:true});
-  });
-  // The legacy dialogs are portals. Keep keyboard focus inside their real
-  // service forms until a close or successful rest releases the modal.
-  const trapFocus=(event:KeyboardEvent)=>{
-   if(event.key!=='Tab')return;
-   const dialogs=document.querySelectorAll<HTMLElement>('[role="dialog"][aria-modal="true"]');
-   const dialog=dialogs[dialogs.length-1];if(!dialog)return;
-   const items=Array.from(dialog.querySelectorAll<HTMLElement>(
-    'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])'
-   )).filter(el=>el.getClientRects().length>0);
-   if(!items.length){event.preventDefault();dialog.focus();return}
-   const first=items[0]!,last=items[items.length-1]!,current=document.activeElement;
-   if(event.shiftKey&&(current===first||!dialog.contains(current))){
-    event.preventDefault();last.focus();
-   }else if(!event.shiftKey&&(current===last||!dialog.contains(current))){
-    event.preventDefault();first.focus();
-   }
-  };
-  document.addEventListener('keydown',trapFocus,true);
-  return()=>{window.cancelAnimationFrame(frame);document.removeEventListener('keydown',trapFocus,true)};
- },[active]);
+ // v0.8.57 dialogs already manage focus/Tab/Escape through useModalFocus;
+ // do not add a second capturing listener or a competing focus frame here.
+
  const confirmRest=(serviceId:RestServiceId)=>{
   // The existing engine lock is authoritative: blocked/closed/full daily quota
   // must never charge a player or start the cinematic.
@@ -125,16 +121,7 @@ export default function TownDistrictPage(){
  return <div className={`city-district-page city-district-page--${district.lighting} city-district-page--live city-district-page--v0848 city-district-page--v0852 viewport-page${isReturning?' is-returning':''}`}
   data-town-district-page={district.id} data-fullbleed-district="true" data-effects-enabled={effectsEnabled}>
   <DistrictStage>
-   <img className="city-district-scene__image" src={townAsset(district.image)}
-    alt={district.title+'城市場景'} draggable={false}/>
-   <span className={`city-district-scene__atmosphere city-district-scene__atmosphere--${district.id}`} aria-hidden="true"/>
-   <div className="city-district-scene__lights" aria-hidden="true">
-    {TOWN_DISTRICT_LIGHTS[district.id].map((light,index)=>
-     <span key={index} className={`city-district-scene__light city-district-scene__light--${light.tone}`}
-      style={{left:`${light.x}%`,top:`${light.y}%`,width:`${light.size}%`,
-       animationDelay:`-${light.delay}s`,animationDuration:`${light.duration}s`}}/>
-    )}
-   </div>
+   <DistrictBackdrop id={district.id} image={district.image} title={district.title}/>
    {hotspots.map(h=>{
     const open=isTownOpen(h.facility,s.world.minute);
     return <button type="button" key={h.facility}

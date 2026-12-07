@@ -141,7 +141,8 @@ describe('v0.8.51 — final metal texture and entire seventh-round regression',(
   expect(css).toContain('.urban-slot--gold.is-selected');
   expect(css).toContain('v0850-gold-star');
   expect(css).toContain('v0850-gold-ripple');
-  expect(read('src/features/market/BlackMarketPage.tsx')).toContain('aria-pressed={selectedId===offer.id}');
+  expect(read('src/features/market/BlackMarketPage.tsx')).toContain('aria-pressed={selected}');
+   expect(read('src/features/market/BlackMarketPage.tsx')).toContain('<MarketOfferButton offer={offer} mode={mode} selected={selectedId===offer.id} onSelect={selectOffer}/>');
   expect(read('src/features/cards/CardsPage.tsx')).toContain('aria-pressed={selectedId===variant.id&&selectedLevel===variant.level}');
  });
  it('runs real market, food and tavern-quest engine transitions without mutating inputs',()=>{
@@ -184,7 +185,7 @@ describe('v0.8.51 — final metal texture and entire seventh-round regression',(
   const old=read('tests/v0846-urban-final-integration.test.ts');
   for(const file of ['city-overview.webp','outer-ring.webp','steam-street.webp','old-core.webp',
    'background_empty.jpg','background_full.jpg','bed.png','computer.png'])expect(old).toContain(file);
-  expect(JSON.parse(read('package.json')).version).toBe('0.8.57');
-  expect(JSON.parse(read('package-lock.json')).version).toBe('0.8.57');
+  expect(JSON.parse(read('package.json')).version).toBe('0.8.58');
+  expect(JSON.parse(read('package-lock.json')).version).toBe('0.8.58');
  });
 });

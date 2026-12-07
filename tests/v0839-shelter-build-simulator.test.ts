@@ -206,7 +206,7 @@ describe('v0.8.39 — prototype furniture purchase, animations and persistence',
   expect(styles).toContain('prefers-reduced-motion:reduce');
   expect(styles).toContain('max-width:360px');
   expect(source('src/styles/main.scss').trimEnd()).toMatch(/@import "v0855-lifecycle-performance-glow";$/);
-  expect(JSON.parse(source('package.json')).version).toBe('0.8.57');
-  expect(JSON.parse(source('package-lock.json')).packages[''].version).toBe('0.8.57');
+  expect(JSON.parse(source('package.json')).version).toBe('0.8.58');
+  expect(JSON.parse(source('package-lock.json')).packages[''].version).toBe('0.8.58');
  });
 });

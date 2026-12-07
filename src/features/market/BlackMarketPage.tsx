@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { memo, useCallback, useEffect, useMemo, useState, type CSSProperties } from 'react';
 import {useModalFocus} from '../../hooks/useModalFocus';
 import { Coins, HeartHandshake, X, ArrowRight, Clock3, SlidersHorizontal, Handshake, Eye, LockKeyhole } from 'lucide-react';
 import { useGame } from '../../app/GameContext';
@@ -38,6 +38,36 @@ interface Offer {
 }
 const CARD_PRICES={normal:{buy:360,sell:18},rare:{buy:980,sell:55},chaos:{buy:4000,sell:120}} as const;
 
+
+/** React.memo keeps SVG icons and rarity plates untouched when only a different
+ * item becomes selected. The gallery may change its selection, but unchanged
+ * items retain the same memoized Offer object and DOM. */
+const MarketOfferButton=memo(function MarketOfferButton({offer,mode,selected,onSelect}:{
+ offer:Offer;mode:Mode;selected:boolean;onSelect:(id:string)=>void;
+}){
+ const appearance=offer.previewRarity?marketVisualTestPresentation(offer.previewRarity):getMarketProductPresentation(offer.type,offer.id);
+ const rarity=appearance.tier==='gold'?'gold':marketTierToUrbanRarity(appearance.tier);
+ const count=formatMarketOfferQuantity(offer.type,mode,offer.available);
+ return <button type="button"
+        className={`market-v12__offer market-v0822__product market-v0822__product--${appearance.tier} urban-v0845-market-product ${offer.previewRarity==='gold'?'market-v0853-gold':''} ${offer.previewRarity==='purple'?'market-v0853-purple':''} ${selected?'is-selected':''} ${offer.canTrade?'':'is-unavailable'}`}
+        onClick={()=>onSelect(offer.id)}
+        aria-pressed={selected} aria-haspopup={offer.previewRarity?undefined:'dialog'}
+        title={offer.canTrade?'點擊查看交易資訊':offer.reason}
+        aria-label={`${offer.name}，${appearance.name}階，${appearance.isDisplayOnly?'展示級別':'卡牌等級'} ${appearance.level}，${mode==='buy'?'庫存':'持有'} ${count}，${offer.price} 舊幣${offer.canTrade?'':`，無法交易：${offer.reason}`}`}>
+        <span className="market-v0822__product-top">
+         <span className="market-v0822__level" title={appearance.isDisplayOnly?'商品展示級別，不改變物品效果':'交易的是 Lv.1 升級複本'}>Lv.{appearance.level}</span>
+         <span className="market-v12__offer-type">{appearance.name}</span>
+        </span>
+        <span className="market-v12__offer-icon urban-v0845-market-art" aria-hidden="true"><RarityArtwork rarity={rarity} icon={offer.previewRarity?offer.emoji:offer.type==='item'?<ItemArt id={offer.id}/>:offer.emoji}/></span>
+        {offer.previewRarity&&selected&&<GoldRaritySparks rarity={offer.previewRarity}/>}
+        <strong className="market-v0822__product-name" title={offer.name}>{offer.name}</strong>
+        <span className="market-v0822__product-footer">
+         <small><Coins size={11}/>{offer.price}</small>
+         <span className="market-v0822__quantity">{mode==='buy'?'庫存':'持有'} {count}</span>
+        </span>
+       </button>;
+});
+
 export default function BlackMarketPage(){
  const {state:s,dispatch}=useGame();
  // The first visit shows ONLY the primary buy/sell decision, not a second permanent tab bar.
@@ -46,6 +76,7 @@ export default function BlackMarketPage(){
  const [narrow,setNarrow]=useState<Narrow>('any');
  const [more,setMore]=useState(false);
  const [selectedId,setSelectedId]=useState<string|null>(null);
+ const selectOffer=useCallback((id:string)=>{setSelectedId(id);playCue('select')},[]);
  const [switchCount,setSwitchCount]=useState(0);
  const [waveEpoch,setWaveEpoch]=useState(0);
  const [waveActive,setWaveActive]=useState(false);
@@ -217,33 +248,13 @@ export default function BlackMarketPage(){
        onPointerUp={offersScroll.onPointerUp} onPointerCancel={offersScroll.onPointerCancel}
        onClickCapture={offersScroll.onClickCapture}>
       {filteredOffers.map((offer,index)=>{
-       const appearance=offer.previewRarity?marketVisualTestPresentation(offer.previewRarity):getMarketProductPresentation(offer.type,offer.id);
-       const rarity=appearance.tier==='gold'?'gold':marketTierToUrbanRarity(appearance.tier);
-       const count=formatMarketOfferQuantity(offer.type,mode,offer.available);
        return <div key={`${waveEpoch}:${offer.type}:${offer.id}`}
         className="market-v0831__wave-slot"
         style={{
          '--market-wave-delay-three':`${marketWaveDelay(index,3)}ms`,
          '--market-wave-delay-two':`${marketWaveDelay(index,2)}ms`,
         } as CSSProperties}>
-        <button type="button"
-        className={`market-v12__offer market-v0822__product market-v0822__product--${appearance.tier} urban-v0845-market-product ${offer.previewRarity==='gold'?'market-v0853-gold':''} ${offer.previewRarity==='purple'?'market-v0853-purple':''} ${selectedId===offer.id?'is-selected':''} ${offer.canTrade?'':'is-unavailable'}`}
-        onClick={()=>{setSelectedId(offer.id);playCue('select')}}
-        aria-pressed={selectedId===offer.id} aria-haspopup={offer.previewRarity?undefined:'dialog'}
-        title={offer.canTrade?'點擊查看交易資訊':offer.reason}
-        aria-label={`${offer.name}，${appearance.name}階，${appearance.isDisplayOnly?'展示級別':'卡牌等級'} ${appearance.level}，${mode==='buy'?'庫存':'持有'} ${count}，${offer.price} 舊幣${offer.canTrade?'':`，無法交易：${offer.reason}`}`}>
-        <span className="market-v0822__product-top">
-         <span className="market-v0822__level" title={appearance.isDisplayOnly?'商品展示級別，不改變物品效果':'交易的是 Lv.1 升級複本'}>Lv.{appearance.level}</span>
-         <span className="market-v12__offer-type">{appearance.name}</span>
-        </span>
-        <span className="market-v12__offer-icon urban-v0845-market-art" aria-hidden="true"><RarityArtwork rarity={rarity} icon={offer.previewRarity?offer.emoji:offer.type==='item'?<ItemArt id={offer.id}/>:offer.emoji}/></span>
-        {offer.previewRarity&&selectedId===offer.id&&<GoldRaritySparks rarity={offer.previewRarity}/>}
-        <strong className="market-v0822__product-name" title={offer.name}>{offer.name}</strong>
-        <span className="market-v0822__product-footer">
-         <small><Coins size={11}/>{offer.price}</small>
-         <span className="market-v0822__quantity">{mode==='buy'?'庫存':'持有'} {count}</span>
-        </span>
-       </button>
+         <MarketOfferButton offer={offer} mode={mode} selected={selectedId===offer.id} onSelect={selectOffer}/>
        </div>;
       })}
       {!filteredOffers.length&&<p className="market-v12__empty">{mode==='sell'?'背包目前沒有符合條件的物品或卡牌複本。':'沒有符合條件的交易品，試試其他篩選。'}</p>}

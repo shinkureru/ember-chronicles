@@ -1,10 +1,11 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, type Dispatch, type PropsWithChildren } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, type Dispatch, type PropsWithChildren } from 'react';
 import { gameReducer, type GameAction } from '../game/engine/resolve';
 import { loadGame, saveGame } from '../game/state/storage';
 import type { GameState } from '../game/types';
 import { DAMAGE_FEEDBACK_MS } from '../features/chapter/combatFeedbackTiming';
 import {REALTIME_CLOCK_REFRESH_MS} from '../game/engine/taipeiClock';
 import {usePageVisible} from '../hooks/usePageLifecycle';
+import {isClockOnlyUpdate} from './clockOnlyUpdate';
 
 // Real wall-clock refresh, without game-time acceleration.
 /** Central phase timing. The reducer is the single source of truth; timers never roll damage. */
@@ -21,6 +22,7 @@ const GameContext=createContext<GameContextValue|null>(null);
 export const GameProvider=({children}:PropsWithChildren)=>{
  const [state,rawDispatch]=useReducer(gameReducer,undefined,loadGame);
  const pageVisible=usePageVisible();
+ const lastObserved=useRef<GameState|null>(null);
  // Sync before user actions even if a click happens at the exact daily boundary.
  const dispatch=useCallback<Dispatch<GameAction>>((action)=>{
   if(action.type!=='WORLD_CLOCK_SYNC')rawDispatch({type:'WORLD_CLOCK_SYNC'});
@@ -28,7 +30,13 @@ export const GameProvider=({children}:PropsWithChildren)=>{
  },[]);
  // Dialogs cannot pause civil time. Keep the old API for unaffected components.
  const pauseClock=useCallback((_reason:PauseReason,_paused:boolean)=>{},[]);
- useEffect(()=>{saveGame(state)},[state]);
+ useEffect(()=>{
+  const previous=lastObserved.current;
+  // Loading always reprojects the real Taipei minute; it does not require
+  // rewriting the full save every minute while nothing in gameplay changed.
+  if(!previous||!isClockOnlyUpdate(previous,state))saveGame(state);
+  lastObserved.current=state;
+ },[state]);
  useEffect(()=>{
   if(!pageVisible)return; // No interval or DOM event handlers in background tabs.
   const refresh=()=>rawDispatch({type:'WORLD_CLOCK_SYNC'});

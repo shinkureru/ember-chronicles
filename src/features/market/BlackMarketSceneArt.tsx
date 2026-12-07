@@ -1,4 +1,4 @@
-import {useEffect,useState} from 'react';
+import {memo,useEffect,useState} from 'react';
 import {useVisualEffectsEnabled} from '../../hooks/usePageLifecycle';
 import type {MarketVendor} from '../../game/data/marketVendors';
 import {getMarketSceneLighting,WELD_LIGHT} from './marketSceneLighting';
@@ -15,7 +15,7 @@ export const getMarketSceneUrls=(sceneAssets:readonly string[]):string[]=>
  * CSS controls the scene transition; reduced motion selects the first
  * picture and disables glints. No external canvas/timers are needed.
  */
-export default function BlackMarketSceneArt({vendor}:{vendor:MarketVendor}){
+function BlackMarketSceneArt({vendor}:{vendor:MarketVendor}){
  const sceneAssets=vendor.visual.sceneAssets;
  const imageUrls=getMarketSceneUrls(sceneAssets);
  const [active,setActive]=useState(0);
@@ -80,3 +80,4 @@ export default function BlackMarketSceneArt({vendor}:{vendor:MarketVendor}){
   })}
  </svg>;
 }
+export default memo(BlackMarketSceneArt);

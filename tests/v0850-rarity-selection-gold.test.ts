@@ -39,10 +39,10 @@ describe('v0.8.50 — selected-only rarity and gold display-only glimmer',()=>{
   const market=read('src/features/market/BlackMarketPage.tsx');
   const codex=read('src/features/cards/CardsPage.tsx');
   const skill=read('src/features/chapter/SkillHand.tsx');
-  expect(market).toContain("selectedId===offer.id?'is-selected':''");
-  expect(market).toContain('aria-pressed={selectedId===offer.id}');
+  expect(market).toContain("selected?'is-selected':''");
+  expect(market).toContain('aria-pressed={selected}');
   expect(market).toContain("aria-haspopup={offer.previewRarity?undefined:'dialog'}");
-  expect(market).toContain("onClick={()=>{setSelectedId(offer.id);playCue('select')}}");
+  expect(market).toContain("onClick={()=>onSelect(offer.id)}");
   expect(codex).toContain("selectedId===variant.id&&selectedLevel===variant.level?'is-selected':''");
   expect(codex).toContain('aria-pressed={selectedId===variant.id&&selectedLevel===variant.level}');
   expect(codex).toContain('aria-haspopup="dialog"');
@@ -91,7 +91,7 @@ describe('v0.8.50 — selected-only rarity and gold display-only glimmer',()=>{
   expect(read('tests/v0846-urban-final-integration.test.ts')).toContain('c11ea263d83d5f933b76b937b178ecee');
   expect(read('tests/v0849-hud-liquid-particles.test.ts')).toContain('108eb1e5f1c3f45f');
   expect(read('src/game/state/storage.ts')).toContain('ember-chronicles-prototype-v1');
-  expect(JSON.parse(read('package.json')).version).toBe('0.8.57');
-  expect(JSON.parse(read('package-lock.json')).packages[''].version).toBe('0.8.57');
+  expect(JSON.parse(read('package.json')).version).toBe('0.8.58');
+  expect(JSON.parse(read('package-lock.json')).packages[''].version).toBe('0.8.58');
  });
 });

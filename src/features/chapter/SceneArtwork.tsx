@@ -1,9 +1,10 @@
+import {memo} from 'react';
 import type { SceneId } from '../../game/types';
 
 /** Five original lightweight vector scenes; distinct composition per story scene.
  * Layered SVG keeps mobile transfer small and preserves clarity at any resolution.
  */
-export default function SceneArtwork({scene}:{scene:SceneId}){
+function SceneArtwork({scene}:{scene:SceneId}){
  return <svg className={`scene-v11 scene-v11--${scene}`} viewBox="0 0 680 280"
   preserveAspectRatio="xMidYMid slice" role="img" aria-label={{
    gate:'舊物流站外觀與鐵絲圍籬',
@@ -97,3 +98,4 @@ export default function SceneArtwork({scene}:{scene:SceneId}){
   <rect width="680" height="280" fill="#000" opacity=".07"/>
  </svg>;
 }
+export default memo(SceneArtwork);

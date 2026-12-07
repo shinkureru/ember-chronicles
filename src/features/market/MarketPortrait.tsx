@@ -1,5 +1,6 @@
+import {memo} from 'react';
 /** Original monochrome SVG portraits; no external image licenses or stock photos. */
-export default function MarketPortrait({face,name,profile=false}:{face:number;name:string;profile?:boolean}){
+function MarketPortrait({face,name,profile=false}:{face:number;name:string;profile?:boolean}){
  if(profile)return <svg className={`market-portrait market-portrait--profile market-portrait--${face}`} viewBox="0 0 200 370" role="img" aria-label={name+'的側面像'}>
   <defs><linearGradient id={`market-profile-coat-${face}`} x1="0" y1="0" x2="1" y2="1"><stop stopColor="#5d6263"/><stop offset=".55" stopColor="#24262a"/><stop offset="1" stopColor="#0b0b0d"/></linearGradient></defs>
   <path d="M44 359L68 189L65 114Q88 87 130 108L154 170L175 357Z" fill={`url(#market-profile-coat-${face})`} stroke="#818589" strokeWidth="3"/>
@@ -35,3 +36,4 @@ export default function MarketPortrait({face,name,profile=false}:{face:number;na
   <path d="M80 125 V180 M44 135 L67 152 M119 135 L97 152" stroke="#777" strokeWidth="2" opacity=".5"/>
  </svg>;
 }
+export default memo(MarketPortrait);

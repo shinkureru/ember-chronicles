@@ -1,5 +1,6 @@
 import {taipeiDate} from '../../game/engine/taipeiClock';
 import {useEffect,useState} from 'react';
+import {useModalFocus} from '../../hooks/useModalFocus';
 import {createPortal} from 'react-dom';
 import {Activity,ArrowRight,ClipboardList,Coins,HeartPulse,Package,ShieldPlus,X} from 'lucide-react';
 import {useGame} from '../../app/GameContext';
@@ -57,17 +58,13 @@ function ClinicTreatmentMeter({outcome}:{outcome:ClinicTreatmentOutcome}){
 
 export default function ClinicDialog({onClose}:{onClose:()=>void}){
  const {state:s,dispatch,pauseClock}=useGame();
+ const dialogRef=useModalFocus<HTMLElement>(true,onClose);
  const [tab,setTab]=useState<ClinicTab>('treatment');
  const [showNotice,setShowNotice]=useState(false);
  const dragScroll=useClinicDragScroll();
  const selectTab=(selected:ClinicTab)=>{setTab(selected);dragScroll.resetToTop();};
  const clinic=getClinicProgress(s),quest=getClinicQuest(s);
- useEffect(()=>{
-  pauseClock('dialog',true);
-  const onEscape=(e:KeyboardEvent)=>{if(e.key==='Escape')onClose()};
-  document.addEventListener('keydown',onEscape);
-  return()=>{pauseClock('dialog',false);document.removeEventListener('keydown',onEscape)};
- },[pauseClock,onClose]);
+ useEffect(()=>{pauseClock('dialog',true);return()=>pauseClock('dialog',false)},[pauseClock]);
  const click=(action:Parameters<typeof dispatch>[0])=>{dispatch(action);setShowNotice(true);playCue('confirm')};
  const stock=(id:string)=>(s.bag[id]??0)+(s.warehouse[id]??0);
  const treatmentList=CLINIC_TREATMENTS.map(id=>TOWN_SERVICES.find(x=>x.id===id)!);
@@ -81,7 +78,7 @@ export default function ClinicDialog({onClose}:{onClose:()=>void}){
   c.illness>0?`疾病 ${c.illness} 層`:null,
  ].filter((text):text is string=>text!==null);
  return createPortal(<div className="clinic-overlay" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget)onClose()}}>
-  <section className="clinic-dialog" role="dialog" aria-modal="true" aria-label="地下診所">
+  <section ref={dialogRef} tabIndex={-1} className="clinic-dialog" role="dialog" aria-modal="true" aria-label="地下診所">
    <header className="clinic-dialog__head">
     <div><small>CITY SAFEHOUSE / UNDERGROUND MEDICAL</small><h2><HeartPulse size={21}/>地下診所</h2></div>
     <button type="button" onClick={onClose} aria-label="離開地下診所"><X size={19}/></button>

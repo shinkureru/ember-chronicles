@@ -1,4 +1,5 @@
 import {useEffect,useState} from 'react';
+import {useModalFocus} from '../../hooks/useModalFocus';
 import {createPortal} from 'react-dom';
 import {AlertTriangle,Coins,Hammer,Shield,ShieldCheck,Sparkles,Wrench,X} from 'lucide-react';
 import {useGame} from '../../app/GameContext';
@@ -14,6 +15,7 @@ import ItemArt from '../../components/ItemArt';
 
 export default function WorkshopDialog({onClose,backLabel='返回避難所'}:{onClose:()=>void;backLabel?:string}){
  const {state:s,dispatch,pauseClock}=useGame();
+ const dialogRef=useModalFocus<HTMLElement>(true,onClose);
  const [selected,setSelected]=useState<ArmorSlot>(()=>equippedArmorEntries(s)[0]?.slot??'body');
  const [showNotice,setShowNotice]=useState(false);
  const list=useVerticalDragScroll();
@@ -23,12 +25,7 @@ export default function WorkshopDialog({onClose,backLabel='返回避難所'}:{on
   // Keep the current inspection in view rather than preserving an old part's scroll offset.
   if(list.scrollRef.current)list.scrollRef.current.scrollTop=0;
  };
- useEffect(()=>{
-  pauseClock('dialog',true);
-  const escape=(e:KeyboardEvent)=>{if(e.key==='Escape')onClose()};
-  document.addEventListener('keydown',escape);
-  return()=>{pauseClock('dialog',false);document.removeEventListener('keydown',escape)};
- },[onClose,pauseClock]);
+ useEffect(()=>{pauseClock('dialog',true);return()=>pauseClock('dialog',false)},[pauseClock]);
  const itemId=s.equipment[selected]??null;
  const item=itemId?ITEMS[itemId]:null;
  const hits=itemId?armorHits(s,itemId):0;
@@ -56,7 +53,7 @@ export default function WorkshopDialog({onClose,backLabel='返回避難所'}:{on
   playCue(serviceId==='workshop_repair'?'searchCloth':'confirm');
  };
  return createPortal(<div className="workshop-overlay" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget)onClose()}}>
-  <section className="workshop-dialog" role="dialog" aria-label="修理工坊與防具保養" aria-modal="true">
+  <section ref={dialogRef} tabIndex={-1} className="workshop-dialog" role="dialog" aria-label="修理工坊與防具保養" aria-modal="true">
    <header className="workshop-dialog__header"><span className="workshop-dialog__mark"><Wrench size={23}/></span>
     <div><small>WORKSHOP / ARMOR REPAIR</small><h2>修理工坊</h2></div>
     <button type="button" onClick={onClose} aria-label="關閉修理工坊"><X size={21}/></button>

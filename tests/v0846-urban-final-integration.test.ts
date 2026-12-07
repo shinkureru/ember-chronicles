@@ -219,8 +219,8 @@ describe('v0.8.46 — last-batch full integration and visual performance',()=>{
   expect(memory.has('ember-chronicles-prototype-v1')).toBe(false);
  });
  it('finishes with synchronized version and unchanged v1 save schema / story lock',()=>{
-  expect(JSON.parse(read('package.json')).version).toBe('0.8.55');
-  expect(JSON.parse(read('package-lock.json')).packages[''].version).toBe('0.8.55');
+  expect(JSON.parse(read('package.json')).version).toBe('0.8.56');
+  expect(JSON.parse(read('package-lock.json')).packages[''].version).toBe('0.8.56');
   const storage=read('src/game/state/storage.ts');
   expect(storage).toContain("const KEY='ember-chronicles-prototype-v1'");
   expect(storage).toContain('state.version!==1');

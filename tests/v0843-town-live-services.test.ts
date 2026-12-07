@@ -178,8 +178,8 @@ describe('v0.8.43 — playable city facility access and district interactions',(
   expect(app).toContain("if(state.mode!=='home'&&location.pathname!=='/chapter')");
   expect(css.trimEnd()).toMatch(/@import "v0855-lifecycle-performance-glow";$/);
   expect(read('src/styles/_v0842-city-shelter.scss')).toContain('.shelter-stage-fit');
-  expect(JSON.parse(read('package.json')).version).toBe('0.8.55');
-  expect(JSON.parse(read('package-lock.json')).packages[''].version).toBe('0.8.55');
+  expect(JSON.parse(read('package.json')).version).toBe('0.8.56');
+  expect(JSON.parse(read('package-lock.json')).packages[''].version).toBe('0.8.56');
   expect(read('src/game/state/storage.ts')).toContain('localStorage');
  });
 });

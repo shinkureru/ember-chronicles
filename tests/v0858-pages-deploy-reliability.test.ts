@@ -31,7 +31,9 @@ describe('GitHub Pages deployment reliability after v0.8.58',()=>{
   expect(validate).toContain('run: npm run perf:smoke');
   expect(yaml).toContain('run: npm run perf:smoke');
   expect(yaml).toContain('name: performance-main');
-  expect(yaml).toContain('path: perf-report.json');
+  for(const workflow of [yaml,validate]){
+   expect(workflow).toMatch(/path:\s*\|\s*\n\s+perf-report\.json\s*\n\s+perf-market-\*\.json/);
+  }
   const perf=read('scripts/perf/browser-smoke.mjs');
   for(const k of ['PerformanceObserver','requestAnimationFrame(tick)','iphone-market-gold-reselect',
    'iphone-district-open','desktop-mission-scene','maxFrameMs'])

@@ -3,7 +3,7 @@ import {writeFileSync} from 'node:fs';
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const gold='.market-v0853-gold',purple='.market-v0853-purple';
 export const audioProbeSource=`(()=>{
- const stats=window.__perfAudio={construct:[],resume:[],decode:[],fetches:0};
+ const stats=window.__perfAudio={construct:[],resume:[],decode:[],fetches:0,documentId:performance.timeOrigin};
  const wrap=(target,key,arr)=>{const old=target?.[key];if(typeof old!=='function')return;
   target[key]=function(...args){const at=performance.now();try{return old.apply(this,args)}
    finally{arr.push(performance.now()-at)}};
@@ -55,7 +55,7 @@ async function traceClick(cdp,name){
  let finish;
  const completed=new Promise(r=>{finish=r});
  const off=cdp.listen((data)=>{
-  if(data.method==='Tracing.dataCollected')events.push(...data.params.value);
+  if(data.method==='Tracing.dataCollected')data.params.value.forEach(event=>events.push(event));
   if(data.method==='Tracing.tracingComplete')finish(data.params);
  });
  try{
@@ -88,8 +88,13 @@ export async function marketDiagnostics(cdp,rootUrl,ready){
   for(let i=1;i<=2;i++){
    // Each cold sample reloads the document: no pre-existing JS audio graph.
    await cdp.eval(`localStorage.setItem('ember-audio-v03',JSON.stringify({muted:${muted}}))`);
+   const previous=await cdp.eval('window.__perfAudio?.documentId');
    await cdp.send('Page.navigate',{url:rootUrl+'#/black-market'});
    await cdp.send('Page.reload',{ignoreCache:true});
+   const deadline=Date.now()+28000;
+   let fresh=false;
+   while(Date.now()<deadline){try{fresh=await cdp.eval('Boolean(window.__perfAudio && window.__perfAudio.documentId!=='+JSON.stringify(previous)+')');if(fresh)break}catch{}await wait(100)}
+   if(!fresh)throw Error('Cold document reload timed out');
    await ready(cdp,gold,28000);
    await wait(300);
    if(!(await cdp.eval("document.querySelector('.market-v0853-gold')?.getAttribute('aria-pressed')==='false' && window.__perfAudio?.construct.length===0")))throw Error('Cold sample was not reset');

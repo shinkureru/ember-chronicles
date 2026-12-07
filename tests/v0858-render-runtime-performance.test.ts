@@ -56,6 +56,11 @@ describe('v0.8.58 — immutable clock save guard, stable visual rendering and br
   const marketArt=renderToStaticMarkup(createElement(BlackMarketSceneArt,{vendor:imageVendor}));
   expect(marketArt).toContain('market-v0829__frame');
   expect(read('src/features/market/BlackMarketSceneArt.tsx')).toContain('setActive(old=>(old+1)%imageUrls.length)');
+  const market=read('src/features/market/BlackMarketPage.tsx');
+  expect(market).toContain('const MarketOfferButton=memo(function MarketOfferButton');
+  expect(market).toContain('<MarketOfferButton offer={offer} mode={mode} selected={selectedId===offer.id} onSelect={selectOffer}/>');
+  expect(market).toContain("const selectOffer=useCallback((id:string)=>{setSelectedId(id);playCue('select')},[])");
+  expect(market).toContain('onClick={()=>onSelect(offer.id)}');
  });
  it('keeps the original seven town hotspots and light effects but memoizes image/light geometry independently',()=>{
   const scene=read('src/features/town/TownDistrictPage.tsx');

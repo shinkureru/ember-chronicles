@@ -64,7 +64,7 @@ describe('v0.8.31 React markup, trigger lifecycle and visual isolation',()=>{
    'as CSSProperties',
    'market-v0822__product--${appearance.tier}',
    "offer.canTrade?'':'is-unavailable'",
-   'onClick={()=>{setSelectedId(offer.id);playCue(\'select\')}}',
+   'onClick={()=>onSelect(offer.id)}',
    'title={offer.canTrade?',
    'aria-label={`${offer.name}',
    'market-v0822__product-name',

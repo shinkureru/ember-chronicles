@@ -78,7 +78,7 @@ describe('v0.8.45 — staged adoption in actual gameplay UI without new economy'
    'className="market-v0822__product-top"',
    'className="market-v0822__product-footer"',
    'className="market-v0822__quantity"',
-   "onClick={()=>{setSelectedId(offer.id);playCue('select')}}",
+   "onClick={()=>onSelect(offer.id)}",
    "disabled={!selected.canTrade}",
   ])expect(market).toContain(t);
   expect(market).not.toContain('<SquareRaritySlot');

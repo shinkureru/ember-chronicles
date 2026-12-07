@@ -83,7 +83,8 @@ describe('v0.8.43 — playable city facility access and district interactions',(
   expect(src).toContain("dispatch({type:'TOWN_SERVICE',serviceId})");
   expect(src).toContain("playCue('select')");
   expect(src).toContain("playCue('confirm')");
-  expect(src).toContain('dialog?.querySelector<HTMLElement>');
+  expect(src).not.toContain("document.addEventListener('keydown',trapFocus,true)");
+  expect(read('src/features/town/TownFacilityDialog.tsx')).toContain('useModalFocus<HTMLElement>(true,onClose)');
   expect(src).toContain('trigger.current?.focus({preventScroll:true})');
   expect(src).toContain("setActive(null);setListOpen(false);setRestCinematic(null)");
   const original=read('src/features/town/TownPage.tsx');

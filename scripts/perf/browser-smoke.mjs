@@ -213,6 +213,11 @@ async function main(){
  await pageReady(cdp,'.market-v081__catalog',28000);
  report.samples.push(await sample(cdp,'iphone-market-selected',
   'document.querySelector(".market-v0853-gold")?.click()',1800));
+ // Compare the first cold selection with a second warmed real selection.
+ // This separates first-use media/paint initialization from repeated jank.
+ await cdp.eval('document.querySelector(".market-v0853-purple")?.click()');
+ report.samples.push(await sample(cdp,'iphone-market-gold-reselect',
+  'document.querySelector(".market-v0853-gold")?.click()',1800));
  await setViewport(cdp,false);
  await cdp.eval('location.hash="#/town"');
  await pageReady(cdp,'[data-town-district]');

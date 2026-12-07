@@ -6,6 +6,8 @@ import { DAMAGE_FEEDBACK_MS } from '../features/chapter/combatFeedbackTiming';
 import {REALTIME_CLOCK_REFRESH_MS} from '../game/engine/taipeiClock';
 import {usePageVisible} from '../hooks/usePageLifecycle';
 import {isClockOnlyUpdate} from './clockOnlyUpdate';
+import {GameSlicesProvider} from './GameSlices';
+export {useGameNavigation,useGameScene,useGameWorld,useGameVitals,useGameActions} from './GameSlices';
 
 // Real wall-clock refresh, without game-time acceleration.
 /** Central phase timing. The reducer is the single source of truth; timers never roll damage. */
@@ -57,7 +59,7 @@ export const GameProvider=({children}:PropsWithChildren)=>{
   return()=>window.clearTimeout(timer);
  },[state.mode,state.enemyCounter?.id,state.enemyCounter?.phase]);
  const value=useMemo(()=>({state,dispatch,pauseClock}),[state,pauseClock]);
- return <GameContext.Provider value={value}>{children}</GameContext.Provider>;
+ return <GameContext.Provider value={value}><GameSlicesProvider state={state} dispatch={dispatch} pauseClock={pauseClock}>{children}</GameSlicesProvider></GameContext.Provider>;
 };
 export const useGame=()=>{
  const ctx=useContext(GameContext);

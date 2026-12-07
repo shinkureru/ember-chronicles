@@ -1,7 +1,7 @@
 import { HashRouter, Route, Routes, Navigate, useLocation } from 'react-router-dom';
 import { RotateCcw, ShieldAlert } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
-import { GameProvider, useGame } from './GameContext';
+import { memo, useState, type ReactNode } from 'react';
+import { GameProvider, useGameNavigation } from './GameContext';
 import BootSplash from './BootSplash';
 import {resetPrototypeAndReload} from '../game/state/storage';
 import ViewTabs from '../components/ViewTabs';
@@ -31,8 +31,8 @@ function SettingsPage(){
 }
 function NotFound(){return <section className="surface-card"><h2>找不到這個頁面</h2><a href="#/">返回避難所</a></section>}
 /** Prevent players from bypassing the in-mission navigation lock by editing the URL. */
-function GameRoutes(){
- const {state}=useGame(),location=useLocation();
+const GameRoutes=memo(function GameRoutes(){
+ const state=useGameNavigation(),location=useLocation();
  // All first-run screens are controlled by persisted onboarding progress, never URL navigation.
  if(state.onboarding.phase!=='complete')return <OnboardingPage/>;
  if(state.mode!=='home'&&location.pathname!=='/chapter')return <Navigate to="/chapter" replace/>;
@@ -52,7 +52,7 @@ function GameRoutes(){
   <Route path="/dev" element={<DevPage/>}/>
   <Route path="*" element={<NotFound/>}/>
  </Routes>;
-}
+});
 /** Keep the cover outside Frame so no HUD, route or game UI appears beneath it. */
 function GameBootGate({children}:{children:ReactNode}){
  const [booting,setBooting]=useState(true);

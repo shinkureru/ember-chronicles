@@ -1,3 +1,4 @@
+import {CURRENT_RELEASE} from './releaseContract';
 import {describe,expect,it} from 'vitest';
 import {readFileSync} from 'node:fs';
 import {createElement} from 'react';
@@ -141,8 +142,8 @@ describe('v0.8.44 — reusable cinematic urban UI, isolated visual laboratory',(
   expect(app).toContain('<Route path="/cards" element={<CardsPage/>}/>');
   expect(read('src/features/market/marketProductPresentation.ts')).toContain('UI-only display grades');
   expect(read('src/features/shelter/ShelterScene.tsx')).toContain('background_empty.jpg');
-  expect(JSON.parse(read('package.json')).version).toBe('0.8.58');
-  expect(JSON.parse(read('package-lock.json')).packages[''].version).toBe('0.8.58');
+  expect(JSON.parse(read('package.json')).version).toBe(CURRENT_RELEASE);
+  expect(JSON.parse(read('package-lock.json')).packages[''].version).toBe(CURRENT_RELEASE);
   expect(read('src/game/state/storage.ts')).toContain('localStorage');
  });
 });

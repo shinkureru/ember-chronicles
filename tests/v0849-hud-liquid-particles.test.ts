@@ -1,3 +1,4 @@
+import {CURRENT_RELEASE} from './releaseContract';
 import {describe,expect,it} from 'vitest';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
@@ -90,8 +91,8 @@ describe('v0.8.49 — actual original-PNG HUD, liquid smoke and separate fine pa
   expect(read('src/styles/main.scss').trimEnd()).toMatch(/@import "v0855-lifecycle-performance-glow";$/);
  });
  it('only updates package release and leaves 14 original town/warehouse assets and save schema intact',()=>{
-  expect(JSON.parse(read('package.json')).version).toBe('0.8.58');
-  expect(JSON.parse(read('package-lock.json')).packages[''].version).toBe('0.8.58');
+  expect(JSON.parse(read('package.json')).version).toBe(CURRENT_RELEASE);
+  expect(JSON.parse(read('package-lock.json')).packages[''].version).toBe(CURRENT_RELEASE);
   const old=read('tests/v0846-urban-final-integration.test.ts');
   for(const token of ['city-overview.webp','outer-ring.webp','steam-street.webp','old-core.webp','background_full.jpg','bed.png'])expect(old).toContain(token);
   expect(read('src/game/state/storage.ts')).toContain('ember-chronicles-prototype-v1');

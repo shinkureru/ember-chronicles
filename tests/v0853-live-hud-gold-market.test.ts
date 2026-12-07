@@ -1,3 +1,4 @@
+import {CURRENT_RELEASE} from './releaseContract';
 import {afterEach,describe,expect,it,vi} from 'vitest';
 import {readFileSync} from 'node:fs';
 import {createElement} from 'react';
@@ -142,7 +143,7 @@ describe('v0.8.53 — actual HUD, precious gold preview and iPhone 13 Pro produc
   expect(css).toContain('container-name:iphone-viewport');
   expect(css).toContain('@container iphone-viewport (max-width:420px)');
   expect(read('src/styles/main.scss').trimEnd()).toMatch(/@import "v0855-lifecycle-performance-glow";$/);
-  expect(JSON.parse(read('package.json')).version).toBe('0.8.58');
-  expect(JSON.parse(read('package-lock.json')).packages[''].version).toBe('0.8.58');
+  expect(JSON.parse(read('package.json')).version).toBe(CURRENT_RELEASE);
+  expect(JSON.parse(read('package-lock.json')).packages[''].version).toBe(CURRENT_RELEASE);
  });
 });

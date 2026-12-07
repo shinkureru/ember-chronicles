@@ -1,3 +1,4 @@
+import {CURRENT_RELEASE} from './releaseContract';
 import {afterEach,describe,it,expect,vi} from 'vitest';
 import {readFileSync} from 'node:fs';
 import {getTaipeiClock,taipeiDate,REALTIME_CLOCK_REFRESH_MS} from '../src/game/engine/taipeiClock';
@@ -106,6 +107,6 @@ describe('v0.8.33 Asia/Taipei civil clock as the only source of time',()=>{
   expect(ctx).not.toContain('WORLD_CLOCK_TICK');
   expect(resolve).not.toContain('advanceTime(');
   expect(read('src/game/state/storage.ts')).toContain("clockBasis:'taipei-realtime'");
-  expect(JSON.parse(read('package.json')).version).toBe('0.8.58');
+  expect(JSON.parse(read('package.json')).version).toBe(CURRENT_RELEASE);
  });
 });

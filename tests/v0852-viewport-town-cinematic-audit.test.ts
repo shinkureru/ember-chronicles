@@ -1,3 +1,4 @@
+import {CURRENT_RELEASE} from './releaseContract';
 import {describe,expect,it} from 'vitest';
 import {readFileSync} from 'node:fs';
 import {createElement} from 'react';
@@ -164,8 +165,8 @@ describe('v0.8.52 visual regression — fixed desktop phone geometry and reliabl
   expect(read('tests/v0849-hud-liquid-particles.test.ts')).toContain('108eb1e5f1c3f45f');
   expect(read('src/game/state/storage.ts')).toContain('ember-chronicles-prototype-v1');
   expect(read('src/styles/main.scss').trimEnd()).toMatch(/@import "v0855-lifecycle-performance-glow";$/);
-  expect(JSON.parse(read('package.json')).version).toBe('0.8.58');
-  expect(JSON.parse(read('package-lock.json')).packages[''].version).toBe('0.8.58');
+  expect(JSON.parse(read('package.json')).version).toBe(CURRENT_RELEASE);
+  expect(JSON.parse(read('package-lock.json')).packages[''].version).toBe(CURRENT_RELEASE);
  });
  it('renders a truthful current UI Lab release identifier and reports the smaller metal dimensions',()=>{
   const ui=render(createElement(MemoryRouter,null,createElement(UiShowcasePage)));

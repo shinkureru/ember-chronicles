@@ -1,3 +1,4 @@
+import {CURRENT_RELEASE} from './releaseContract';
 import {describe,expect,it} from 'vitest';
 import {readFileSync} from 'node:fs';
 import {createElement} from 'react';
@@ -58,8 +59,8 @@ describe('v0.8.47 — town glass atlas and directional reveal',()=>{
  });
  it('does not change old routes, playable eight services or content version',()=>{
   expect(TOWN_DISTRICTS.flatMap(d=>d.facilities)).toHaveLength(7);
-  expect(JSON.parse(read('package.json')).version).toBe('0.8.58');
-  expect(JSON.parse(read('package-lock.json')).version).toBe('0.8.58');
+  expect(JSON.parse(read('package.json')).version).toBe(CURRENT_RELEASE);
+  expect(JSON.parse(read('package-lock.json')).version).toBe(CURRENT_RELEASE);
   expect(read('src/app/App.tsx')).toContain('<Route path="/town/:districtId" element={<TownDistrictPage/>}/>');
  });
 });

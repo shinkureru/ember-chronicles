@@ -1,3 +1,4 @@
+import {CURRENT_RELEASE} from './releaseContract';
 import {describe,it,expect} from 'vitest';
 import {readFileSync} from 'node:fs';
 import {MARKET_VENDORS,marketSellPrice} from '../src/game/data/marketVendors';
@@ -122,8 +123,8 @@ describe('v0.8.32 twice-faster regional waves with half bounce',()=>{
   expect(read('src/styles/main.scss').trimEnd()).toMatch(/@import "v0855-lifecycle-performance-glow";$/);
  });
  it('keeps clocks and hunger untouched, with only this minor version updated',()=>{
-  expect(JSON.parse(read('package.json')).version).toBe('0.8.58');
-  expect(JSON.parse(read('package-lock.json')).packages[''].version).toBe('0.8.58');
+  expect(JSON.parse(read('package.json')).version).toBe(CURRENT_RELEASE);
+  expect(JSON.parse(read('package-lock.json')).packages[''].version).toBe(CURRENT_RELEASE);
   expect(read('src/app/GameContext.tsx')).toContain('REALTIME_CLOCK_REFRESH_MS');
   expect(read('src/game/engine/consumables.ts')).toContain('p.hunger-20');
  });

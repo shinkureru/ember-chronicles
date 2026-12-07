@@ -1,3 +1,4 @@
+import {CURRENT_RELEASE} from './releaseContract';
 import {describe,expect,it} from 'vitest';
 import {readFileSync} from 'node:fs';
 import {createElement} from 'react';
@@ -153,7 +154,7 @@ describe('v0.8.40 — real-alpha selectable furniture and non-destructive hint f
   expect(home).toContain('onSelect={selectFurniture}');
   expect(home).toContain("shelterId==='warehouse'||previewWarehouse");
   expect(home).toContain('const activeSelected=selectedId&&owned.includes(selectedId)?selectedId:null');
-  expect(JSON.parse(read('package.json')).version).toBe('0.8.58');
-  expect(JSON.parse(read('package-lock.json')).packages[''].version).toBe('0.8.58');
+  expect(JSON.parse(read('package.json')).version).toBe(CURRENT_RELEASE);
+  expect(JSON.parse(read('package-lock.json')).packages[''].version).toBe(CURRENT_RELEASE);
  });
 });

@@ -1,3 +1,4 @@
+import {CURRENT_RELEASE} from './releaseContract';
 import {afterEach,describe,expect,it,vi} from 'vitest';
 import {readFileSync} from 'node:fs';
 import {createElement} from 'react';
@@ -265,8 +266,8 @@ describe('v0.8.41 — six-batch shelter and first-play integration',()=>{
   expect(css).toContain('@media(max-height:520px)');
   expect(css).toContain('@media(prefers-reduced-motion:reduce)');
   expect(source('src/styles/main.scss').trimEnd()).toMatch(/@import "v0855-lifecycle-performance-glow";$/);
-  expect(JSON.parse(source('package.json')).version).toBe('0.8.58');
-  expect(JSON.parse(source('package-lock.json')).packages[''].version).toBe('0.8.58');
+  expect(JSON.parse(source('package.json')).version).toBe(CURRENT_RELEASE);
+  expect(JSON.parse(source('package-lock.json')).packages[''].version).toBe(CURRENT_RELEASE);
   expect(source('src/app/BootSplash.tsx')).toContain('BOOT_PRESENTATION_MS=1100');
   expect(source('src/styles/_v0836-boot-splash.scss')).toContain('position:fixed;inset:0');
  });

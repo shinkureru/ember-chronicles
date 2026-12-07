@@ -12,11 +12,25 @@ const particles=[
  {x:2,y:50,dx:-13,dy:-2,delay:-6.8,duration:9.2,size:20},
  {x:98,y:51,dx:12,dy:1,delay:-3.2,duration:8.6,size:17},
 ] as const;
-export default function GoldRaritySparks(){
- return <span className="market-gold-sparks" aria-hidden="true">
-  <span className="market-gold-ripple market-gold-ripple--one"/>
-  <span className="market-gold-ripple market-gold-ripple--two"/>
-  {particles.map((p,i)=><i key={i} className={'market-gold-spark market-gold-spark--'+(i%2?'b':'a')}
+const blooms=[
+ {x:4,y:25,dx:-8,dy:-5,delay:-2.9,duration:6.4,size:65},
+ {x:92,y:14,dx:7,dy:-9,delay:-1.1,duration:7.7,size:58},
+ {x:100,y:74,dx:8,dy:7,delay:-5.2,duration:8.3,size:72},
+ {x:15,y:92,dx:-5,dy:8,delay:-4.4,duration:6.9,size:54},
+ {x:53,y:2,dx:1,dy:-7,delay:-.6,duration:9.2,size:61},
+] as const;
+
+export default function GoldRaritySparks({rarity='gold'}:{rarity?:'gold'|'purple'}){
+
+ return <span className={'market-gold-sparks market-rarity-effects--'+rarity} aria-hidden="true">
+  {blooms.map((b,i)=><i key={'bloom-'+i} className="market-gold-bloom"
+   style={{
+    '--bloom-x':b.x+'%','--bloom-y':b.y+'%',
+    '--bloom-dx':b.dx+'px','--bloom-dy':b.dy+'px',
+    '--bloom-delay':b.delay+'s','--bloom-duration':b.duration+'s',
+    '--bloom-size':b.size+'px'
+   } as CSSProperties}/>)}
+  {rarity==='gold'&&particles.map((p,i)=><i key={i} className={'market-gold-spark market-gold-spark--'+(i%2?'b':'a')}
    style={{
     '--spark-x':p.x+'%','--spark-y':p.y+'%',
     '--spark-dx':p.dx+'px','--spark-dy':p.dy+'px',

@@ -157,9 +157,10 @@ describe('v0.8.43 — playable city facility access and district interactions',(
  it('fills each full-bleed scene without stretching the shared hotspot coordinate system',()=>{
   const src=read('src/features/town/TownDistrictPage.tsx');
   const css=read('src/styles/_v0848-town-fullbleed-services.scss');
-  expect(src).toContain('fitPortraitStage(element.clientWidth,element.clientHeight)');
-  expect(src).toContain('coverTownStage(fit,element.clientWidth,element.clientHeight)');
-  expect(src).toContain('new ResizeObserver(measure)');
+  expect(src).toContain('fitPortraitStage(width,height)');
+  expect(src).toContain('coverTownStage(fit,width,height)');
+  expect(src).toContain('useMeasuredStage<HTMLDivElement>');
+  expect(read('src/hooks/usePageLifecycle.ts')).toContain('new ResizeObserver(measure)');
   expect(src).toContain('city-district-scene__stage');
   expect(src).toContain('city-district-scene__image');
   expect(css).toContain('aspect-ratio:768 / 1376');
@@ -175,10 +176,10 @@ describe('v0.8.43 — playable city facility access and district interactions',(
   expect(app).toContain('<Route path="/town/classic" element={<TownPage/>}/>');
   expect(app).toContain('<Route path="/town/:districtId" element={<TownDistrictPage/>}/>');
   expect(app).toContain("if(state.mode!=='home'&&location.pathname!=='/chapter')");
-  expect(css.trimEnd()).toMatch(/@import "v0854-restore-chapters";$/);
+  expect(css.trimEnd()).toMatch(/@import "v0855-lifecycle-performance-glow";$/);
   expect(read('src/styles/_v0842-city-shelter.scss')).toContain('.shelter-stage-fit');
-  expect(JSON.parse(read('package.json')).version).toBe('0.8.54');
-  expect(JSON.parse(read('package-lock.json')).packages[''].version).toBe('0.8.54');
+  expect(JSON.parse(read('package.json')).version).toBe('0.8.55');
+  expect(JSON.parse(read('package-lock.json')).packages[''].version).toBe('0.8.55');
   expect(read('src/game/state/storage.ts')).toContain('localStorage');
  });
 });

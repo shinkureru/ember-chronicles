@@ -9,6 +9,7 @@ import type {ProfessionId,ShelterId} from '../../game/types';
 import GameUtilities from '../../components/GameUtilities';
 import ShelterScene from './ShelterScene';
 import {fitPortraitStage} from '../../components/ui/portraitStageFit';
+import {useMeasuredStage} from '../../hooks/usePageLifecycle';
 import ShelterBuildDemoPanel from './ShelterBuildDemoPanel';
 import ShelterFacilityPanel from './ShelterFacilityPanel';
 import ShelterAttentionPanel from './ShelterAttentionPanel';
@@ -48,23 +49,9 @@ function ProfessionSetup({onSelected}:{onSelected:()=>void}){
 /** The artwork must fit completely inside ONE available viewport. Never crop,
  * overflow or stretch the original 768 x 1376 coordinate system.
  */
+const projectShelterStage=(width:number,height:number)=>fitPortraitStage(width,height);
 function ShelterStageFit({children}:{children:ReactNode}){
- const host=useRef<HTMLDivElement>(null);
- const [dimensions,setDimensions]=useState<{width:number;height:number}|null>(null);
- useEffect(()=>{
-  const node=host.current;
-  if(!node)return;
-  const measure=()=>{
-   const fit=fitPortraitStage(node.clientWidth,node.clientHeight);
-   if(!fit)return;
-   setDimensions(previous=>previous&&Math.abs(previous.width-fit.width)<.1&&Math.abs(previous.height-fit.height)<.1?previous:fit);
-  };
-  measure();
-  const observer=typeof ResizeObserver!=='undefined'?new ResizeObserver(measure):null;
-  observer?.observe(node);
-  window.addEventListener('resize',measure);
-  return()=>{observer?.disconnect();window.removeEventListener('resize',measure)};
- },[]);
+ const {host,dimensions}=useMeasuredStage<HTMLDivElement>(projectShelterStage,.1);
  return <div ref={host} className="shelter-stage-fit" aria-label="自適應避難所場景">
   <div className="shelter-stage-fit__content"
    style={dimensions?{width:dimensions.width,height:dimensions.height}:undefined}>

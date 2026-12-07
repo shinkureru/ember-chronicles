@@ -99,12 +99,13 @@ describe('v0.8.33 Asia/Taipei civil clock as the only source of time',()=>{
   const ctx=read('src/app/GameContext.tsx'),resolve=read('src/game/engine/resolve.ts');
   expect(REALTIME_CLOCK_REFRESH_MS).toBe(1000);
   expect(ctx).toContain("if(action.type!=='WORLD_CLOCK_SYNC')");
-  expect(ctx).toContain("document.addEventListener('visibilitychange'");
+  expect(ctx).toContain('usePageVisible()');
+  expect(read('src/hooks/usePageLifecycle.ts')).toContain("document.addEventListener('visibilitychange'");
   expect(ctx).toContain("window.addEventListener('focus',refresh)");
   expect(ctx).not.toContain('WORLD_TICK_GAME_MINUTES');
   expect(ctx).not.toContain('WORLD_CLOCK_TICK');
   expect(resolve).not.toContain('advanceTime(');
   expect(read('src/game/state/storage.ts')).toContain("clockBasis:'taipei-realtime'");
-  expect(JSON.parse(read('package.json')).version).toBe('0.8.54');
+  expect(JSON.parse(read('package.json')).version).toBe('0.8.55');
  });
 });

@@ -70,3 +70,11 @@
 - PR #81 已 Merge，本批只恢復避難所首頁通往第一章的可見入口；保持第 1～2 關可玩、其他 10 關規劃中。正常職業／進度限制、真實戰鬥/存檔保持。
 - 現場流程：避難所 → 第一章 · 關卡挑戰 → 章節地圖 → 第 1／2 關 → 事前準備 → 任務 → 避難所。補足地圖返回避難所及事前準備返回地圖。
 - 專項 tests/v0854-restore-chapter-access.test.ts，全部歷史測試照跑。使用者自行 Merge 才部署，不自行進下一批。
+
+
+## v0.8.55｜React 生命週期及視覺負擔降低（2026-12-07）
+
+- PR #82 已 Merge；main 504f3db77949ccf044609a2dabcfce15e4444f83。本批單一 PR，由使用者自行 Merge。
+- 城鎮進詳頁變 690ms、回總覽 430ms 收合＋480ms 展開，改 transform/opacity，取消全畫面動態 blur/clip-path。原圖三區毛玻璃、7 熱點保留；新增 3 張圖片快取與 Image.decode。
+- 金色與紫色商品取消同心水波：5 個非同步淡色柔光加金色 8 顆星芒。真實 selected-only 物品、卡牌與技能格換為低亮度級別光暈。
+- useSyncExternalStore/useLayoutEffect/useCallback/useMemo/useRef 及共用 timer/RAF/ResizeObserver Hook，導入城鎮、避難所、正式市場和 GameContext 可見時鐘；文件 docs/REACT_LIFECYCLE_GUIDELINES.md、docs/V0855_PERF_VISUAL_QA.md。

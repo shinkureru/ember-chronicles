@@ -107,18 +107,19 @@ describe('v0.8.48 — three full-bleed scenes, seven calibrated venues, nested n
     'prefers-reduced-motion:reduce','update:slow','forced-colors:active',
     'min-height:44px','overflow-y:auto','[hidden]{display:none!important',
     '.town-v0848-tavern-tabs'])expect(css).toContain(t);
-  expect(scene).toContain('coverTownStage(fit,element.clientWidth,element.clientHeight)');
+  expect(scene).toContain('coverTownStage(fit,width,height)');
+  expect(scene).toContain('useMeasuredStage<HTMLDivElement>(projectDistrictStage)');
   expect(scene).toContain("getTownDistrictHotspots(district.id)");
   expect(scene).not.toContain('backgroundSize:');
   expect(css).not.toContain('url(');
-  expect(read('src/styles/main.scss').trimEnd()).toMatch(/@import "v0854-restore-chapters";$/);
+  expect(read('src/styles/main.scss').trimEnd()).toMatch(/@import "v0855-lifecycle-performance-glow";$/);
  });
  it('keeps game save schema and original 14 asset checksums locked by previous regression',()=>{
   const previous=read('tests/v0846-urban-final-integration.test.ts');
   for(const asset of ['city-overview.webp','outer-ring.webp','steam-street.webp','old-core.webp',
    'background_empty.jpg','background_full.jpg','bed.png','computer.png'])expect(previous).toContain(asset);
   expect(read('src/game/state/storage.ts')).toContain('ember-chronicles-prototype-v1');
-  expect(JSON.parse(read('package.json')).version).toBe('0.8.54');
-  expect(JSON.parse(read('package-lock.json')).packages[''].version).toBe('0.8.54');
+  expect(JSON.parse(read('package.json')).version).toBe('0.8.55');
+  expect(JSON.parse(read('package-lock.json')).packages[''].version).toBe('0.8.55');
  });
 });

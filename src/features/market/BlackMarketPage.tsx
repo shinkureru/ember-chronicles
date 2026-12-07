@@ -226,7 +226,7 @@ export default function BlackMarketPage(){
          <span className="market-v12__offer-type">{appearance.name}</span>
         </span>
         <span className="market-v12__offer-icon urban-v0845-market-art" aria-hidden="true"><RarityArtwork rarity={rarity} icon={offer.previewRarity?offer.emoji:offer.type==='item'?<ItemArt id={offer.id}/>:offer.emoji}/></span>
-        {offer.previewRarity==='gold'&&selectedId===offer.id&&<GoldRaritySparks/>}
+        {offer.previewRarity&&selectedId===offer.id&&<GoldRaritySparks rarity={offer.previewRarity}/>}
         <strong className="market-v0822__product-name" title={offer.name}>{offer.name}</strong>
         <span className="market-v0822__product-footer">
          <small><Coins size={11}/>{offer.price}</small>

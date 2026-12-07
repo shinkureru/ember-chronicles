@@ -51,8 +51,9 @@ describe('v0.8.46 — last-batch full integration and visual performance',()=>{
   expect(fitPortraitStage(400,500,0,1376)).toBeNull();
   for(const path of ['src/features/shelter/ShelterHomePage.tsx','src/features/town/TownDistrictPage.tsx']){
    expect(read(path)).toContain('fitPortraitStage(');
-   expect(read(path)).toContain('new ResizeObserver(measure)');
+   expect(read(path)).toContain('useMeasuredStage<HTMLDivElement>');
   }
+  expect(read('src/hooks/usePageLifecycle.ts')).toContain('new ResizeObserver(measure)');
  });
  it('pins all four original town WebP and all 10 warehouse JPG/PNG checksums',()=>{
   const town={
@@ -169,7 +170,7 @@ describe('v0.8.46 — last-batch full integration and visual performance',()=>{
   ])expect(css).toContain(x);
   expect(css).not.toContain('position:fixed');
   const root=read('src/styles/main.scss');
-  expect(root.trimEnd()).toMatch(/@import "v0854-restore-chapters";$/);
+  expect(root.trimEnd()).toMatch(/@import "v0855-lifecycle-performance-glow";$/);
   expect(root.indexOf('@import "v0845-urban-selective-adoption";'))
    .toBeLessThan(root.indexOf('@import "v0846-urban-final-polish";'));
  });
@@ -218,8 +219,8 @@ describe('v0.8.46 — last-batch full integration and visual performance',()=>{
   expect(memory.has('ember-chronicles-prototype-v1')).toBe(false);
  });
  it('finishes with synchronized version and unchanged v1 save schema / story lock',()=>{
-  expect(JSON.parse(read('package.json')).version).toBe('0.8.54');
-  expect(JSON.parse(read('package-lock.json')).packages[''].version).toBe('0.8.54');
+  expect(JSON.parse(read('package.json')).version).toBe('0.8.55');
+  expect(JSON.parse(read('package-lock.json')).packages[''].version).toBe('0.8.55');
   const storage=read('src/game/state/storage.ts');
   expect(storage).toContain("const KEY='ember-chronicles-prototype-v1'");
   expect(storage).toContain('state.version!==1');

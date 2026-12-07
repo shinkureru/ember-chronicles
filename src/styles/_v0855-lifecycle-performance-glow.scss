@@ -1,0 +1,193 @@
+/* v0.8.55 — compositor-only, lifetime-aware effects.
+ * Root-cause audit: v0852 animated fullscreen filter+clip-path and
+ * backdrop-filter on transformed atlas tiles; these cause repeated
+ * offscreen rasterizations on mobile GPUs. Keep the glass appearance
+ * but never animate a blur radius, filter, clip mask or background.
+ */
+
+/* Blur is STATIC on the source bitmap. The glass veil remains transparent,
+ * preserving original artwork and its independently animated local lights. */
+.city-overview-page--v0852 .city-overview-zone__composite{
+ filter:blur(6px) saturate(.86);transform:scale(1.028);
+ backface-visibility:hidden;
+}
+.city-overview-page--v0852 .city-overview-zone__blur{
+ -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+ background:#10192337;
+}
+/* Only selected zones need promotion; in the idle overview no excessive
+ * pre-allocation of large GPU layers. */
+.city-overview-page--v0852.is-transitioning .city-overview-zone{
+ transition:transform 690ms cubic-bezier(.22,1,.36,1),opacity 550ms ease-out;
+ will-change:transform,opacity;contain:layout paint;
+}
+.city-overview-page--v0852.is-transitioning .city-overview-zone__lights{
+ animation-play-state:paused;
+}
+/* Full-screen WebP remains decoded at one cover ratio. Reveal using only
+ * composited opacity+transform instead of expensive clip-path/blur animation. */
+.city-overview-page--v0852 .city-overview-reveal{
+ clip-path:none!important;filter:none!important;
+ animation:v0855-district-reveal 690ms cubic-bezier(.22,1,.36,1) both!important;
+ will-change:transform,opacity;
+ transform-origin:center center;
+}
+.city-overview-page--v0852 .city-overview-reveal img{
+ animation:none!important;transform:none!important;
+ object-fit:cover;object-position:center;
+}
+.city-overview-page--v0852 .city-overview-reveal__light{
+ animation:v0855-district-softlight 690ms ease-out both!important;
+ mix-blend-mode:normal;
+}
+@keyframes v0855-district-reveal{
+ 0%{opacity:0;transform:translate3d(0,9px,0) scale(1.025)}
+ 45%{opacity:.63;transform:translate3d(0,3px,0) scale(1.008)}
+ 100%{opacity:1;transform:translate3d(0,0,0) scale(1)}
+}
+@keyframes v0855-district-softlight{
+ 0%{opacity:0;transform:translateY(6px)}
+ 50%{opacity:.39}
+ 100%{opacity:0;transform:none}
+}
+/* Return shutters slide exactly once: never animate filter or scale of a
+ * fullscreen image, and do not animate a fullscreen scene's raster. */
+.city-district-page--v0852 .city-district-return-curtain__half{
+ filter:none!important;
+ transition:transform 430ms cubic-bezier(.22,1,.36,1)!important;
+ backface-visibility:hidden;
+}
+.city-district-page--v0852.is-returning .city-district-return-curtain__half{
+ filter:none!important;will-change:transform;
+}
+.city-district-page--v0852.is-returning .city-district-scene{
+ transform:none!important;transition:opacity 430ms ease-out!important;
+ opacity:.65;
+}
+.city-overview-page--v0852 .city-overview-return-curtain__half{
+ filter:none!important;
+ animation-duration:480ms!important;
+ animation-timing-function:cubic-bezier(.22,1,.36,1)!important;
+}
+@keyframes v0852-return-left{
+ 0%{transform:translate3d(0,0,0);opacity:1}
+ 100%{transform:translate3d(-105%,0,0);opacity:0}
+}
+@keyframes v0852-return-right{
+ 0%{transform:translate3d(0,0,0);opacity:1}
+ 100%{transform:translate3d(105%,0,0);opacity:0}
+}
+/* Static blur already reads as glass; panel animation stays transform/opacity.
+ * Re-declare existing keyframes to disable frame-by-frame filter changes. */
+@keyframes v0852-open-panel-left{
+ 0%{opacity:0;transform:translate3d(-11%,4%,0)}
+ 70%{opacity:1;transform:translate3d(-1%,0,0)}
+ 100%{opacity:1;transform:none}
+}
+@keyframes v0852-open-panel-right{
+ 0%{opacity:0;transform:translate3d(11%,-4%,0)}
+ 70%{opacity:1;transform:translate3d(1%,0,0)}
+ 100%{opacity:1;transform:none}
+}
+@keyframes v0852-open-panel{
+ 0%{opacity:0;transform:translate3d(0,10%,0)}
+ 70%{opacity:1;transform:translate3d(0,1%,0)}
+ 100%{opacity:1;transform:none}
+}
+.city-overview-page--v0852.is-opening-town:not(.is-transitioning) .city-overview-zone{
+ animation-duration:660ms!important;
+}
+.city-overview-page--v0852.is-opening-town:not(.is-transitioning) :is(.city-overview-heading,.city-overview-subhead,.city-overview-footer){
+ animation-duration:670ms!important;
+}
+.city-overview-page--v0852.is-return-arrival .city-overview-glass{
+ animation-duration:480ms!important;
+}
+/* Visual updates pause when hidden or reduced motion. No JS RAF loop. */
+.city-overview-page--v0852.is-visual-paused .city-overview-zone__lights,
+.city-district-page--v0852[data-effects-enabled="false"] .city-district-scene__light,
+.city-district-page--v0852[data-effects-enabled="false"] .city-district-scene__atmosphere{
+ animation-play-state:paused!important;
+}
+
+/* Background tabs freeze selected decorative effects instead of consuming frames. */
+.market-gold-sparks.is-visual-paused .market-gold-bloom,
+.market-gold-sparks.is-visual-paused .market-gold-spark{animation-play-state:paused!important}
+
+/* All real selected merchandise, cards and skill squares retain their grade
+ * colored face and edge. Remove the cheap-looking circular sweeping rim. */
+.market-v13 .market-v081__catalog .urban-v0845-market-product .urban-slot__rim::after,
+.cards-viewport .card-library-grid--scroll .urban-v0845-codex-card .urban-slot__rim::after,
+.skill-tile.urban-v0845-skill-tile .urban-slot__rim::after{
+ animation:none!important;opacity:0!important;
+}
+/* A gentle diffuse colored aura replaces rings on selected squares.
+ * Only the compositing layer's opacity/transform changes. */
+.market-v13 .market-v081__catalog .urban-v0845-market-product.is-selected .urban-rarity-artwork,
+.cards-viewport .card-library-grid--scroll .urban-v0845-codex-card.is-selected .urban-rarity-artwork,
+.skill-tile.urban-v0845-skill-tile.is-selected .urban-rarity-artwork{isolation:isolate}
+.market-v13 .market-v081__catalog .urban-v0845-market-product.is-selected .urban-rarity-artwork::after,
+.cards-viewport .card-library-grid--scroll .urban-v0845-codex-card.is-selected .urban-rarity-artwork::after,
+.skill-tile.urban-v0845-skill-tile.is-selected .urban-rarity-artwork::after{
+ content:"";position:absolute;z-index:1;inset:-10px;
+ border-radius:16px;pointer-events:none;opacity:0;
+ background:
+  radial-gradient(ellipse 30% 28% at 12% 24%,color-mix(in srgb,var(--urban-slot-glow) 35%,transparent),transparent 94%),
+  radial-gradient(ellipse 28% 26% at 92% 79%,color-mix(in srgb,var(--urban-slot-glow) 29%,transparent),transparent 95%),
+  radial-gradient(ellipse 25% 36% at 49% 6%,color-mix(in srgb,var(--urban-slot-glow) 25%,transparent),transparent 94%);
+ animation:v0855-ambient-plate 7.9s ease-in-out -2.8s infinite;
+}
+@keyframes v0855-ambient-plate{
+ 0%,100%{opacity:0;transform:translate3d(-2px,1px,0) scale(.96)}
+ 31%{opacity:.52;transform:translate3d(1px,-1px,0) scale(1.025)}
+ 67%{opacity:.17;transform:translate3d(2px,1px,0) scale(1)}
+}
+/* Remove both former repeating-radial-gradient rings entirely, not just
+ * hide them under another effect: the DOM now renders light blooms instead. */
+.market-v13 .market-v081__catalog .market-gold-ripple{display:none!important;animation:none!important}
+.market-v13 .market-v081__catalog .market-gold-sparks{
+ mix-blend-mode:normal;contain:layout style;
+}
+.market-v13 .market-v081__catalog .market-gold-bloom{
+ position:absolute;z-index:4;display:block;pointer-events:none;
+ left:var(--bloom-x);top:var(--bloom-y);
+ width:var(--bloom-size);height:var(--bloom-size);
+ border:0;border-radius:50%;opacity:0;
+ background:radial-gradient(ellipse,#ffe8ac42 0%,#ffd68d24 27%,#f9c87610 49%,transparent 72%);
+ transform:translate(-50%,-50%) scale(.74);
+ animation:v0855-gold-bloom var(--bloom-duration) ease-in-out var(--bloom-delay) infinite;
+}
+.market-v13 .market-v081__catalog .market-rarity-effects--purple .market-gold-bloom{
+ background:radial-gradient(ellipse,#e6b9ff40 0%,#ba91e521 31%,#ab74d010 52%,transparent 76%);
+}
+@keyframes v0855-gold-bloom{
+ 0%,13%,100%{opacity:0;transform:translate(-50%,-50%) scale(.75)}
+ 36%{opacity:.83;transform:translate(calc(-50% + var(--bloom-dx)),calc(-50% + var(--bloom-dy))) scale(1.12)}
+ 65%{opacity:.39;transform:translate(calc(-50% + var(--bloom-dx)),calc(-50% + var(--bloom-dy))) scale(1.03)}
+ 81%{opacity:0;transform:translate(-50%,-50%) scale(.86)}
+}
+.market-v13 .market-v081__catalog .market-v0853-gold .market-gold-spark{
+ animation-duration:var(--spark-duration);opacity:0;
+}
+@media(prefers-reduced-motion:reduce),(update:slow){
+ .city-overview-page--v0852 .city-overview-reveal,
+ .city-overview-page--v0852 .city-overview-reveal__light,
+ .city-overview-page--v0852 .city-overview-zone,
+ .city-overview-page--v0852.is-opening-town .city-overview-zone,
+ .city-overview-page--v0852 .city-overview-return-curtain__half,
+ .city-district-page--v0852 .city-district-return-curtain__half,
+ .market-v13 .market-v081__catalog .market-gold-bloom,
+ .market-v13 .market-v081__catalog .urban-rarity-artwork::after{
+  animation:none!important;transition:none!important;
+ }
+ .market-v13 .market-v081__catalog .market-gold-bloom{opacity:0!important}
+}
+@media(forced-colors:active){
+ .market-v13 .market-v081__catalog .market-gold-bloom,
+ .market-v13 .market-v081__catalog .urban-rarity-artwork::after{display:none!important}
+}
+
+/* Load indicator only while decoding; never block the nav for animation. */
+.city-overview-page--v0852 .city-overview-zone.is-preparing .city-overview-glass__action{
+ opacity:1;color:#f6e2bf;transition:none;
+}

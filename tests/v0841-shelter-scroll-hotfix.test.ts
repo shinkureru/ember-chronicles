@@ -16,7 +16,7 @@ describe('v0.8.41 regression contract, updated for v0.8.42 fixed single-screen s
   expect(oldRepair).toContain('flex-shrink:0');
   expect(oldRepair).toContain('overflow-y:auto!important');
   expect(main.indexOf('@import "v0841-shelter-scroll-hotfix"')).toBeLessThan(main.indexOf('@import "v0842-city-shelter"'));
-  expect(main.trimEnd()).toMatch(/@import "v0854-restore-chapters";$/);
+  expect(main.trimEnd()).toMatch(/@import "v0855-lifecycle-performance-glow";$/);
  });
  it('user-requested one-screen home replaces vertical dragging with its own high-priority CSS',()=>{
   expect(home).toContain('className="shelter-home-page shelter-home-page--compact viewport-page"');
@@ -30,8 +30,9 @@ describe('v0.8.41 regression contract, updated for v0.8.42 fixed single-screen s
  });
  it('the 768×1376 scene is resized to fit its visible frame, never flex-shrunk to zero',()=>{
   expect(home).toContain('function ShelterStageFit(');
-  expect(home).toContain('new ResizeObserver(measure)');
-  expect(home).toContain('fitPortraitStage(node.clientWidth,node.clientHeight)');
+  expect(home).toContain('useMeasuredStage<HTMLDivElement>');
+  expect(read('src/hooks/usePageLifecycle.ts')).toContain('new ResizeObserver(measure)');
+  expect(home).toContain('fitPortraitStage(width,height)');
   expect(read('src/components/ui/portraitStageFit.ts')).toContain('const scale=Math.min(containerWidth/artWidth,containerHeight/artHeight)');
   expect(current).toContain('.shelter-home-scene-panel--compact');
   expect(current).toContain('flex:1 1 auto');
@@ -58,7 +59,7 @@ describe('v0.8.41 regression contract, updated for v0.8.42 fixed single-screen s
   expect(read('src/components/useVerticalDragScroll.ts')).toContain('suppressClick.current=true');
  });
  it('keeps the former art-layout and save version unchanged except for deliberate v0.8.42 bump',()=>{
-  expect(JSON.parse(read('package.json')).version).toBe('0.8.54');
+  expect(JSON.parse(read('package.json')).version).toBe('0.8.55');
   expect(read('src/game/data/shelter/warehouse-layout.json')).toContain('"width": 768');
   expect(read('src/game/data/shelter/warehouse-layout.json')).toContain('"height": 1376');
   expect(current).toContain('@media(prefers-reduced-motion:reduce)');

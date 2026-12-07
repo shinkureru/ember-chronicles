@@ -63,6 +63,18 @@ export function useManagedTransitionTimer(){
  return {schedule,cancel,finish};
 }
 
+/** Tracks one-frame focus/layout effects and cancels queued work on unmount. */
+export function useManagedAnimationFrame(){
+ const frames=useRef(new Set<number>());
+ const schedule=useCallback((callback:FrameRequestCallback)=>{
+  const id=requestAnimationFrame(time=>{frames.current.delete(id);callback(time)});
+  frames.current.add(id);
+  return id;
+ },[]);
+ useEffect(()=>()=>{for(const id of frames.current)cancelAnimationFrame(id);frames.current.clear()},[]);
+ return schedule;
+}
+
 /** Measure before paint, then react to dimension changes without polling.
  * Projects client size into the ONE coordinate system used by art and hits.
  * The callback must be stable (module-scoped or useCallback).

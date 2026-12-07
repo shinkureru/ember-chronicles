@@ -110,6 +110,10 @@
  animation-play-state:paused!important;
 }
 
+/* Background tabs freeze selected decorative effects instead of consuming frames. */
+.market-gold-sparks.is-visual-paused .market-gold-bloom,
+.market-gold-sparks.is-visual-paused .market-gold-spark{animation-play-state:paused!important}
+
 /* All real selected merchandise, cards and skill squares retain their grade
  * colored face and edge. Remove the cheap-looking circular sweeping rim. */
 .market-v13 .market-v081__catalog .urban-v0845-market-product .urban-slot__rim::after,

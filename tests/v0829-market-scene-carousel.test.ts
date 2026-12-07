@@ -109,7 +109,10 @@ describe('v0.8.29 predecoded, visibility-aware crossfade',()=>{
    'img.onload=null;img.onerror=null',
    '},[key,attempt])',
    "snapshot.key===key?snapshot.status:'loading'",
-   "retry:()=>{setSnapshot({key,status:'loading'});setAttempt(i=>i+1);}",
+   "const retry=useCallback(()=>{",
+   "setSnapshot({key,status:'loading'})",
+   "setAttempt(i=>i+1)",
+   "},[key])",
   ])expect(loader).toContain(token);
   expect(page).toContain('useMarketSceneLoad(vendor.visual.sceneAssets)');
   expect(page).toContain("if(sceneLoadStatus!=='ready')return <MarketLoadingScreen");

@@ -20,3 +20,7 @@ tests/v0859-architecture-boundary.test.ts 使用 TypeScript AST 解析 import/ex
 
 ## 資料與持久化
 參見 [GAME_DATA_SCHEMA](GAME_DATA_SCHEMA.md)、[GAME_DESIGN](GAME_DESIGN.md)、[永久交接](PROJECT_HANDOFF.md)。目前 storage 保持既有 key 與 version=1、歷史 migration markers；不要照早期 schema 文件盲目升 version。新資料需穩定 ID、引用存在性、數值範圍、場景連結、舊存檔測試。全量內容 schema 驗證屬後續批次。
+
+
+## v0.8.61 訂閱邊界
+GameContext 保留唯一 useReducer；GameSlicesProvider 同一 render 投影五個 Context，primitive deps 避免 structuredClone 造成不必要 identity 變化。導航、場景、世界、HUD vitals、actions 各自訂閱；useGame 保留完整狀態。沒有外部 store 或 effect mirror，不為使用 useSyncExternalStore 而改變狀態所有權。

@@ -61,3 +61,9 @@
 
 - 每批 Chromium 原 smoke 保留；新增 market-input-trace.mjs 的 CDP trusted mouse input、獨立 cold document、audio-on/muted 比較、renderer main trace 與 raw artifact。不能把 .click() 與真實 pointer、不同等待條件的數據混為一談。
 - 音效 service 對已 running 的 graph 避免重複 resume，非關鍵錄音暖機最多三個/120ms；當下 cue 即時 fetch 並維持合成 fallback。mute/dispose 清除未執行預載計時器。React UI 不接手這些音訊資源。
+
+
+## v0.8.61｜Context 訂閱分區
+- useGameNavigation/useGameScene/useGameWorld/useGameVitals/useGameActions 只讀同一 reducer 的 memo projection；頁面需要完整規則預覽仍用 useGame。不要在 consumer 建立鏡像 state。
+- HUD clock/vitals 拆為 memo children；StatBar primitive props 不變時跳過 particle render。Frame/route/utility/return memo 邊界保留 router 與導航鎖。Feedback 略過純時鐘，但其他 gameplay 仍完整處理。
+- CI fixture 量測 legacy 與窄訂閱 render 次數、真 HUD DOM；正式路由性能仍另跑原 smoke/trace。真機未測不可宣稱實機 FPS。

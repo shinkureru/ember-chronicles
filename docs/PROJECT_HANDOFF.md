@@ -1,6 +1,14 @@
 # 餘燼紀事｜永久跨對話開發交接（PROJECT_HANDOFF）
 
-## v0.8.60｜黑市首點診斷與音訊暖機（待最新 HEAD 驗收）
+## v0.8.61｜React 細粒度 Context 訂閱（待最新 HEAD 驗收）
+- #90 已合併、main `7fa0c8f`、Pages 47846571893 成功：621 tests、8 smoke+8 trace，真 pointer max 16.7–33.4ms、0 long task、前100ms audio fetch 2、暖點 resume 0。合成冷點 66.7ms；跨 runner 不宣稱因果。
+- GameProvider 保留唯一 useReducer、存檔與時鐘/戰鬥 effect；GameSlicesProvider 同一 render 透過 primitive deps memoize navigation、scene、world、HUD vitals、actions 五個 Context，無第二 state、無 effect mirror、無外部 store。useGame 舊 API 保留給真正需要完整 state 的頁面。
+- Frame、GameRoutes、GameUtilities、ReturnMainLink 改窄訂閱並 memo；HudClock/HudVitals 分開訂閱，StatBar memo 只依原 props；GameFeedback 只略過 isClockOnlyUpdate。原 HTML/CSS/素材、傷害、金額、存檔、兩關維持。
+- CI 增加 real Chromium 中獨立 test-only production React fixture：完整 useGame vs memoized narrow consumers 的 render count、實際 HUD 時鐘/HP DOM、職業更新；原 8 smoke+8 trace 與原門檻均保留。此 fixture 非正式頁面 profiler，不代表所有頁面零重繪；全 state 頁面與深層 reducer clone 仍待後續逐域改善。版本 0.8.61，真機未驗收；單一 PR，不自行 merge。
+
+---
+
+## v0.8.60｜黑市首點診斷與音訊暖機（已合併／部署）
 - #89 已合併，main `a7710e9`，Pages `47843227606` 成功。原 616 tests、8 Chromium samples。單一 PR、不自行合併。
 - 基準 CI `47844571439`（HEAD `ae21834`）619 tests、原 8 smoke、新 8 trace 全綠；原合成首選金 150ms /159ms long task；8 個真實 pointer 樣本（就緒+300ms）max 16.8ms/0 long task。AudioContext 建構 0.6–1.2ms，audio-on 首次 17 fetch、warm 仍 resume，靜音沒有。不能認定 WebAudio 造成合成長格或根除真機卡頓。
 - 第二階段 runtime：sound.ts 避免 running graph 重複 resume，錄音非關鍵預載分批 3/120ms，當下 cue 立即 fetch＋原合成 fallback，mute/dispose 清理 timer；無更改遊戲、存檔、素材、視覺。版本 0.8.60；舊版本斷言同步。trace 第 1 輪立即、第 2 輪等待 300ms，新增 first 100ms fetch count。QA 見 docs/V0860_MARKET_INPUT_QA.md，實機未執行。

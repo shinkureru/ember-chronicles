@@ -1,13 +1,13 @@
-import { useEffect, type ReactNode } from 'react';
+import { memo, useEffect, type ReactNode } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { playCue, setAudioScene, unlockAudio } from '../audio/sound';
-import { useGame } from '../app/GameContext';
+import { useGameNavigation,useGameScene,useGameActions } from '../app/GameContext';
 import GameFeedback from './GameFeedback';
 import ReturnMainLink from './ReturnMainLink';
 import GameUtilities from './GameUtilities';
 import type { SoundscapeId } from '../audio/soundscapes';
-export default function Frame({children}:{children:ReactNode}){
-  const location=useLocation(),{state,pauseClock}=useGame();
+export default memo(function Frame({children}:{children:ReactNode}){
+  const location=useLocation(),state=useGameNavigation(),{sceneId,stageId,damaged}=useGameScene(),{pauseClock}=useGameActions();
   const inMission=state.mode!=='home';
   const inOnboarding=state.onboarding.phase!=='complete';
   const onMap=location.pathname==='/'||location.pathname==='/world-map';
@@ -17,11 +17,11 @@ export default function Frame({children}:{children:ReactNode}){
    return()=>pauseClock('route',false);
   },[location.pathname,pauseClock]);
   useEffect(()=>{
-    const scene:SoundscapeId=inMission?(state.mode==='result'?'result':state.stageId===2?`alley_${state.sceneId}` as SoundscapeId:state.sceneId):
+    const scene:SoundscapeId=inMission?(state.mode==='result'?'result':stageId===2?`alley_${sceneId}` as SoundscapeId:sceneId):
       location.pathname.startsWith('/town')?'town':location.pathname==='/black-market'?'market':
       location.pathname==='/warehouse'?'warehouse':'map';
     setAudioScene(scene);
-  },[location.pathname,inMission,state.mode,state.sceneId,state.stageId]);
+  },[location.pathname,inMission,state.mode,sceneId,stageId]);
   useEffect(()=>{
     const onPress=(event:PointerEvent)=>{
       const target=event.target;
@@ -39,7 +39,7 @@ export default function Frame({children}:{children:ReactNode}){
       if(target instanceof Element&&target.closest('input,textarea,select,[contenteditable="true"],[role="textbox"]'))return;
       event.preventDefault();
      }}><div className="desktop-world__accent desktop-world__accent--left"/><div className="desktop-world__accent desktop-world__accent--right"/>
-    <div className={`game-frame ${inMission?'game-frame--mission':''} ${state.enemyCounter?.phase==='hit'&&state.enemyCounter.hit?'game-frame--damaged':''}`}>
+    <div className={`game-frame ${inMission?'game-frame--mission':''} ${damaged?'game-frame--damaged':''}`}>
       <main key={location.pathname} className={`app-main ${inMission?'app-main--mission':''}`} id="main">{children}</main>
       {!inMission&&!inOnboarding&&!onMap&&!returnInsidePage&&<nav className="return-main-dock" aria-label="主畫面及系統操作">
        <GameUtilities className="game-utilities--dock"/>
@@ -49,4 +49,4 @@ export default function Frame({children}:{children:ReactNode}){
       <GameFeedback/>
     </div>
   </div>;
-}
+});

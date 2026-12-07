@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { AlertTriangle, HeartCrack, Sparkles, X } from 'lucide-react';
 import { useGame } from '../app/GameContext';
+import {isClockOnlyUpdate} from '../app/clockOnlyUpdate';
 import { playCue } from '../audio/sound';
 import { CARDS } from '../game/data/cards';
 import { ITEMS } from '../game/data/items';
@@ -53,6 +54,7 @@ export default function GameFeedback(){
   if(previous.current===state)return;
   const old=previous.current;
   previous.current=state;
+  if(isClockOnlyUpdate(old,state))return;
   const notable=majorStateChanges(old,state);
   if(state.log.length>old.log.length&&old.mode==='adventure'){
     const line=state.log[state.log.length-1]??'';

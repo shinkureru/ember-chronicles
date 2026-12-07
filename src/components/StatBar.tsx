@@ -1,10 +1,10 @@
-import type {CSSProperties} from 'react';
+import {memo,type CSSProperties} from 'react';
 import {meterPercent} from './ui/urbanUiTokens';
 import {HUD_HEALTH_SPARKS,HUD_STAMINA_SPARKS} from './ui/hudParticles';
 
 /** Keep original StatBar contract for all non-HUD usages. Liquid only runs
  * when the actual HUD explicitly opts in; game data stays untouched. */
-export default function StatBar({value,max,color,label,showValue=true,urban=false,liquid=false}:{
+export default memo(function StatBar({value,max,color,label,showValue=true,urban=false,liquid=false}:{
  value:number;max:number;color:'red'|'mint'|'gold'|'violet';
  label:string;showValue?:boolean;urban?:boolean;liquid?:boolean;
 }){
@@ -35,4 +35,4 @@ export default function StatBar({value,max,color,label,showValue=true,urban=fals
    {fluid&&<span className="statbar__finial statbar__finial--end" aria-hidden="true"/>}
   </div>
  </div>;
-}
+});

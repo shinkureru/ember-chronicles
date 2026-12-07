@@ -1,10 +1,12 @@
 import { AlertTriangle, ArrowLeft, Footprints } from 'lucide-react';
+import {useModalFocus} from '../../hooks/useModalFocus';
 import { useGame } from '../../app/GameContext';
 import { retreatPreview } from '../../game/engine/rules';
 import {HUNGER_DEFEAT_COST} from '../../game/engine/hungerCosts';
 export default function RetreatDialog({onClose}:{onClose:()=>void}){
  const {state,dispatch}=useGame();const r=retreatPreview(state);
- return <div className="overlay" role="presentation"><div className="modal-panel" role="alertdialog" aria-modal="true" aria-labelledby="retreat-title" aria-describedby="retreat-description">
+ const dialogRef=useModalFocus<HTMLElement>(true,onClose);
+ return <div className="overlay" role="presentation"><div ref={dialogRef} tabIndex={-1} className="modal-panel" role="alertdialog" aria-modal="true" aria-labelledby="retreat-title" aria-describedby="retreat-description">
   <div className="modal-panel__icon"><AlertTriangle size={25}/></div><span className="eyebrow">WITHDRAW / CONSEQUENCE</span><h2 id="retreat-title">確定要撤退嗎？</h2><p id="retreat-description">我真的要現在離開嗎？這會留下新的心理負擔，而且我還沒看清楚所有線索。</p>
   <div className="modal-panel__line"><span>逃離成功率</span><strong>{r.chance}%</strong></div>
   <div className="modal-panel__line"><span>確定代價</span><strong>體力 -{r.staminaCost} ／ 膽量 -{r.courageLoss} ／ 飢餓 +{r.projectedHunger-state.player.hunger}（原成本 +{r.hungerCost}，{state.player.hunger}→{r.projectedHunger}）</strong></div>

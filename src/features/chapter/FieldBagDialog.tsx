@@ -1,5 +1,6 @@
 import {HUNGER_FIELD_GEAR_COST,hungerRisk,projectedHunger} from '../../game/engine/hungerCosts';
 import {useEffect,useState} from 'react';
+import {useModalFocus} from '../../hooks/useModalFocus';
 import {createPortal} from 'react-dom';
 import {Backpack,HeartPulse,Shield,Package,LockKeyhole,X} from 'lucide-react';
 import {useGame} from '../../app/GameContext';
@@ -13,14 +14,10 @@ import {armorHits,armorStage,ARMOR_DAMAGE_STAGES,armorSlotForItem} from '../../g
 
 export default function FieldBagDialog({onClose}:{onClose:()=>void}){
  const {state:s,dispatch,pauseClock}=useGame();
+ const dialogRef=useModalFocus<HTMLElement>(true,onClose);
  const [tab,setTab]=useState<'supplies'|'gear'>('supplies');
  const [slot,setSlot]=useState<EquipmentSlot>('body');
- useEffect(()=>{
-  pauseClock('dialog',true);
-  const escape=(e:KeyboardEvent)=>{if(e.key==='Escape')onClose()};
-  document.addEventListener('keydown',escape);
-  return()=>{pauseClock('dialog',false);document.removeEventListener('keydown',escape)};
- },[pauseClock,onClose]);
+ useEffect(()=>{pauseClock('dialog',true);return()=>pauseClock('dialog',false)},[pauseClock]);
  const locked=!!s.enemyCounter;
  const supplies=CONSUMABLE_IDS.filter(id=>(s.bag[id]??0)>0);
  const selected=EQUIPMENT_SLOTS.find(x=>x.id===slot)!;
@@ -29,7 +26,7 @@ export default function FieldBagDialog({onClose}:{onClose:()=>void}){
   dispatch(a);playCue(a.type==='USE_ITEM'?'searchCloth':'confirm');
  };
  return createPortal(<div className="field-bag-overlay" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget)onClose()}}>
-   <section className="field-bag-dialog" role="dialog" aria-modal="true" aria-label="任務背包">
+   <section ref={dialogRef} tabIndex={-1} className="field-bag-dialog" role="dialog" aria-modal="true" aria-label="任務背包">
     <header><Backpack size={21}/><div><small>MISSION / FIELD INVENTORY</small><h2>隨身背包</h2></div>
       <button type="button" onClick={onClose} aria-label="關閉隨身背包"><X size={19}/></button></header>
     <div className="field-bag__status"><span><HeartPulse size={14}/> HP {s.player.health}/{s.player.maxHealth}</span>

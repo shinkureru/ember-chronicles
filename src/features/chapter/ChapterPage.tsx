@@ -26,6 +26,7 @@ import FieldBagDialog from './FieldBagDialog';
 import {useVerticalDragScroll} from '../../components/useVerticalDragScroll';
 import { DAMAGE_FEEDBACK_MS } from './combatFeedbackTiming';
 import {useScheduledTimeouts} from '../../hooks/useScheduledTimeouts';
+import {useModalFocus} from '../../hooks/useModalFocus';
 export default function ChapterPage(){
  const {state:s,dispatch}=useGame();
  const navigate=useNavigate();
@@ -43,6 +44,11 @@ export default function ChapterPage(){
  const [skipSkillPrompt,setSkipSkillPrompt]=useState(()=>{try{return localStorage.getItem('ember-skip-skill-warning-v08')==='yes'}catch{return false}});
  const [rememberSkip,setRememberSkip]=useState(false);
  const [pendingOrigin,setPendingOrigin]=useState<{x:number;y:number}|null>(null);
+ // Hook order stays unconditional across all four inline dialogs.
+ const lootDialogRef=useModalFocus<HTMLElement>(confirmLootExit,()=>setConfirmLootExit(false));
+ const skillDialogRef=useModalFocus<HTMLElement>(showHand&&!!chosenId,()=>setShowHand(false));
+ const promptDialogRef=useModalFocus<HTMLElement>(skillPrompt,()=>{setSkillPrompt(false);setPendingOrigin(null)});
+ const storyDialogRef=useModalFocus<HTMLElement>(showStory,()=>setShowStory(false));
  const [flight,setFlight]=useState<AttackFlight|null>(null);
  const [executing,setExecuting]=useState(false);
  const executingRef=useRef(false);
@@ -171,7 +177,7 @@ export default function ChapterPage(){
     onExecute={requestUse}
     onRetreat={()=>setShowRetreat(true)}/>
   {confirmLootExit&&<div className="mission-exit-overlay" role="presentation">
-   <section className="mission-exit-dialog" role="alertdialog" aria-modal="true" aria-label="確認結束搜查">
+   <section ref={lootDialogRef} tabIndex={-1} className="mission-exit-dialog" role="alertdialog" aria-modal="true" aria-label="確認結束搜查">
     <h3>現在結束搜查？</h3>
     <p>「如果現在離開，就沒辦法繼續翻找這一輪的物資了。我確定都看完了嗎？」</p>
     <small>已獲得的物資不會因結束搜查而消失。</small>
@@ -182,7 +188,7 @@ export default function ChapterPage(){
    </section>
   </div>}
   {showHand&&current&&<div className="game-sheet-backdrop game-sheet-backdrop--ritual" role="presentation" onClick={()=>setShowHand(false)}>
-    <div className="game-sheet game-sheet--ritual" role="dialog" aria-label="附加技能卡" aria-modal="true" onClick={e=>e.stopPropagation()}>
+    <div ref={skillDialogRef} tabIndex={-1} className="game-sheet game-sheet--ritual" role="dialog" aria-label="附加技能卡" aria-modal="true" onClick={e=>e.stopPropagation()}>
       <div className="game-sheet__top"><h3>附加技能卡 <small>SKILL / ATTACHMENT</small></h3><button type="button" aria-label="關閉技能面板" onClick={()=>setShowHand(false)}><X size={20}/></button></div>
       <SkillComparison choice={current} skillId={skillId}/>
       <SkillHand choice={current} skillId={skillId} layoutSeed={handOpenCount} onChange={id=>{setSkillId(id);playCue('card')}}/>
@@ -194,7 +200,7 @@ export default function ChapterPage(){
   {cinematic&&<MissionTransition kind={cinematic} enemyName={s.enemy.name} stageId={s.stageId??1} onFinish={()=>setCinematic(null)}/>}
   {flight&&<AttackProjectile flight={flight}/>}
   {skillPrompt&&<div className="skill-confirm-overlay" role="presentation">
-   <section className="skill-confirm-dialog" role="alertdialog" aria-modal="true" aria-label="提醒附加技能卡">
+   <section ref={promptDialogRef} tabIndex={-1} className="skill-confirm-dialog" role="alertdialog" aria-modal="true" aria-label="提醒附加技能卡">
     <Layers3 size={27}/><h3>還有可用的附加技能</h3>
     <p>我現在有 {usableSkillCount} 張技能卡能強化這次行動。要先看看，還是直接執行？</p>
     <label className="skill-confirm-dialog__check"><input type="checkbox" checked={rememberSkip} onChange={e=>setRememberSkip(e.target.checked)}/>不再提醒</label>
@@ -202,7 +208,7 @@ export default function ChapterPage(){
      <button type="button" onClick={confirmWithoutSkill}>仍然直接使用</button></div>
    </section>
   </div>}
-  {showStory&&<div className="game-sheet-backdrop" role="presentation" onClick={()=>setShowStory(false)}><div className="game-story-modal" role="dialog" aria-label="劇情與警告詳情" aria-modal="true" onClick={e=>e.stopPropagation()}><div className="game-sheet__top"><h3><BookOpenText size={17}/>劇情紀錄</h3><button onClick={()=>setShowStory(false)} aria-label="關閉劇情詳情"><X size={19}/></button></div><p>{scene.narration}</p>{scene.npcText&&<blockquote>{s.stageId===2?'守望者':'阿忠'}：{scene.npcText}</blockquote>}{s.lastEvent&&<p>{s.lastEvent}</p>}{current&&<section className="story-action-details"><h4>目前選擇：{current.title}</h4><p>{current.thought}</p><p>{current.detail}</p></section>}<h4>場景心聲</h4>{ambientLines.map((line,i)=><p key={i}>「{line}」</p>)}{preview?.warnings.map(w=><div className="warning-panel" key={w.title}><ShieldAlert size={17}/><div><strong>{w.title}</strong><p>{w.detail}</p><small>恢復：{w.remedy}</small></div></div>)}{s.clues.length>0&&<p className="story-clues"><Sparkles size={14}/>已掌握 {s.clues.length} 條線索</p>}</div></div>}
+  {showStory&&<div className="game-sheet-backdrop" role="presentation" onClick={()=>setShowStory(false)}><div ref={storyDialogRef} tabIndex={-1} className="game-story-modal" role="dialog" aria-label="劇情與警告詳情" aria-modal="true" onClick={e=>e.stopPropagation()}><div className="game-sheet__top"><h3><BookOpenText size={17}/>劇情紀錄</h3><button onClick={()=>setShowStory(false)} aria-label="關閉劇情詳情"><X size={19}/></button></div><p>{scene.narration}</p>{scene.npcText&&<blockquote>{s.stageId===2?'守望者':'阿忠'}：{scene.npcText}</blockquote>}{s.lastEvent&&<p>{s.lastEvent}</p>}{current&&<section className="story-action-details"><h4>目前選擇：{current.title}</h4><p>{current.thought}</p><p>{current.detail}</p></section>}<h4>場景心聲</h4>{ambientLines.map((line,i)=><p key={i}>「{line}」</p>)}{preview?.warnings.map(w=><div className="warning-panel" key={w.title}><ShieldAlert size={17}/><div><strong>{w.title}</strong><p>{w.detail}</p><small>恢復：{w.remedy}</small></div></div>)}{s.clues.length>0&&<p className="story-clues"><Sparkles size={14}/>已掌握 {s.clues.length} 條線索</p>}</div></div>}
   {showBag&&<FieldBagDialog onClose={()=>setShowBag(false)}/>}
   {showRetreat&&<RetreatDialog onClose={()=>setShowRetreat(false)}/>}
   {showSettings&&<GameSettingsDialog onClose={()=>setShowSettings(false)}/>}

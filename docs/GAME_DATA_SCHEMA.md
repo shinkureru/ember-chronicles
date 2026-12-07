@@ -1,3 +1,13 @@
+# 現行資料驗證入口（v0.8.63）
+
+下方 Prototype v0.1 內容為歷史參考；現行以 types/index.ts、實際 data/engine、永久交接為準。現有存檔 key 與 version=1 保留，既有 hpRulesVersion=2、growthRulesVersion=2、clockBasis 遷移標記不改。新增欄位須按實際相容性設計 migration，不照舊文盲目升 version。
+
+- `game/data/validateCatalog.ts`：讀真實型別資料，輸出 `{path,message}`；CI 檢查 key/id、跨表引用、合理數值、商人/物品/卡牌/診所/城鎮/掉落/正式兩關/場景路徑與變體。NPC ID 以兩個真實 encounter enemy 為準，城鎮 NPC 目前是文字欄位，沒有杜撰 NPC registry。關卡圖檢查不等同所有遊戲條件可通關；未實作關卡不要求虛構場景。
+- `game/state/saveDiagnostics.ts`：唯讀檢查已遷移的現行存檔，非完整 schema 或修復器；不改原 loader、autosave、玩家資料。不在正式 UI 或每次 reducer/存檔執行。無效 raw save 自動備份/復原尚未實作，現 loader fallback 不保證之後 autosave 不覆寫原檔。
+- `tests/v0863-data-save-validation.test.ts`：正負資料 fixture、實際 loadGame/saveGame、舊 HP/體力/裝備/時間遷移與重讀不二次轉換。CI build/Vitest 阻止已涵蓋的資料錯誤發布。
+
+---
+
 # 程式資料結構（Prototype v0.1）
 
 ## 檔案與擴充位置

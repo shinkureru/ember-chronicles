@@ -28,3 +28,7 @@ GameContext 保留唯一 useReducer；GameSlicesProvider 同一 render 投影五
 
 ## v0.8.62｜核心 action 分域
 `resolve.ts` 保留 gameReducer 統一入口，`actions.ts` 定義 GameAction（舊路徑 re-export）。`marketReducer.ts` 處理交易，`townReducer.ts` 處理城鎮/診所/委託/休息，`inventoryReducer.ts` 處理裝備/倉庫/消耗品，`growthReducer.ts` 處理能力點/卡牌升級。內部 domain handlers 接受原 state 與 dispatcher 已建立的 draft；不持有另一份狀態、不自行 clone、不由 UI 呼叫、不引入 runtime 環形依賴。拒絕回傳原 state；有結果或原有提示回傳 draft。戰鬥與 RNG 暫留原入口，既有規則函式仍共用。
+
+
+## v0.8.63｜資料完整性
+唯讀 validateCatalog 與 saveDiagnostics 回傳具路徑的 diagnostics；僅由 CI 或後續 DEV 工具按需調用，不增加玩家 render/save path 開銷。原資料、schema、loader 與 reducer 行為不變。原始存檔異常的自動備份/修復另議，不將 diagnostics 當作全量 schema。

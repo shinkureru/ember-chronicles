@@ -163,8 +163,7 @@
  81%{opacity:0;transform:translate(-50%,-50%) scale(.86)}
 }
 .market-v13 .market-v081__catalog .market-v0853-gold .market-gold-spark{
- animation-duration:calc(var(--spark-duration) * 1.2);
- opacity:0;
+ animation-duration:var(--spark-duration);opacity:0;
 }
 @media(prefers-reduced-motion:reduce),(update:slow){
  .city-overview-page--v0852 .city-overview-reveal,

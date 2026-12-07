@@ -1,6 +1,14 @@
 # 餘燼紀事｜永久跨對話開發交接（PROJECT_HANDOFF）
 
-## v0.8.61｜React 細粒度 Context 訂閱（待最新 HEAD 驗收）
+## v0.8.62｜核心領域模組化（待最新 HEAD 驗收）
+- #91 已合併、main `71ab68c`、Pages `47850630497` 成功：624 tests、8 smoke+8 trusted trace+React 訂閱 fixture。合成黑市冷點 249.9ms/257ms Long Task；真輸入一次 66.6ms/76ms Long Task，其他 16.7–16.8ms，不能稱已根除卡頓。暖選 16.8ms。
+- 本批由原 resolve.ts 712 行降為 453 行，搬移 19 個 action 分支至 marketReducer、townReducer、inventoryReducer、growthReducer，原 case body 逐字保留；GameAction 抽至 actions.ts，原 resolve.ts type re-export 相容。原 gameReducer 仍唯一入口、仍在原位置 structuredClone 一次，domain handler 接受原 state + reducer-owned draft，原拒絕/提示/成功回傳語意不變。無新增套件。
+- 本批刻意保留戰鬥、搜刮、RNG、任務結果、開場與時鐘於原 dispatcher；不更改規則、UI、存檔 schema 或資產；不將 clone 策略同批重寫。新增跨域行為測試及原始輸入 immutability/rejected identity 驗證。歷史字串斷言如涉及搬移的程式，改指新位置，不刪除驗證。
+- 版本 0.8.62；原 8 smoke+8 trace+React fixture 與原預算保留；真機未測。單一 PR，最新 HEAD 全綠才由使用者自行 merge。
+
+---
+
+## v0.8.61｜React 細粒度 Context 訂閱（已合併／部署）
 - #90 已合併、main `7fa0c8f`、Pages 47846571893 成功：621 tests、8 smoke+8 trace，真 pointer max 16.7–33.4ms、0 long task、前100ms audio fetch 2、暖點 resume 0。合成冷點 66.7ms；跨 runner 不宣稱因果。
 - GameProvider 保留唯一 useReducer、存檔與時鐘/戰鬥 effect；GameSlicesProvider 同一 render 透過 primitive deps memoize navigation、scene、world、HUD vitals、actions 五個 Context，無第二 state、無 effect mirror、無外部 store。useGame 舊 API 保留給真正需要完整 state 的頁面。
 - Frame、GameRoutes、GameUtilities、ReturnMainLink 改窄訂閱並 memo；HudClock/HudVitals 分開訂閱，StatBar memo 只依原 props；GameFeedback 只略過 isClockOnlyUpdate。原 HTML/CSS/素材、傷害、金額、存檔、兩關維持。

@@ -24,3 +24,7 @@ tests/v0859-architecture-boundary.test.ts 使用 TypeScript AST 解析 import/ex
 
 ## v0.8.61 訂閱邊界
 GameContext 保留唯一 useReducer；GameSlicesProvider 同一 render 投影五個 Context，primitive deps 避免 structuredClone 造成不必要 identity 變化。導航、場景、世界、HUD vitals、actions 各自訂閱；useGame 保留完整狀態。沒有外部 store 或 effect mirror，不為使用 useSyncExternalStore 而改變狀態所有權。
+
+
+## v0.8.62｜核心 action 分域
+`resolve.ts` 保留 gameReducer 統一入口，`actions.ts` 定義 GameAction（舊路徑 re-export）。`marketReducer.ts` 處理交易，`townReducer.ts` 處理城鎮/診所/委託/休息，`inventoryReducer.ts` 處理裝備/倉庫/消耗品，`growthReducer.ts` 處理能力點/卡牌升級。內部 domain handlers 接受原 state 與 dispatcher 已建立的 draft；不持有另一份狀態、不自行 clone、不由 UI 呼叫、不引入 runtime 環形依賴。拒絕回傳原 state；有結果或原有提示回傳 draft。戰鬥與 RNG 暫留原入口，既有規則函式仍共用。

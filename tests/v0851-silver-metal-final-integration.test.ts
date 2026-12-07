@@ -141,7 +141,8 @@ describe('v0.8.51 — final metal texture and entire seventh-round regression',(
   expect(css).toContain('.urban-slot--gold.is-selected');
   expect(css).toContain('v0850-gold-star');
   expect(css).toContain('v0850-gold-ripple');
-  expect(read('src/features/market/BlackMarketPage.tsx')).toContain('aria-pressed={selectedId===offer.id}');
+  expect(read('src/features/market/BlackMarketPage.tsx')).toContain('aria-pressed={selected}');
+   expect(read('src/features/market/BlackMarketPage.tsx')).toContain('<MarketOfferButton offer={offer} mode={mode} selected={selectedId===offer.id} onSelect={selectOffer}/>');
   expect(read('src/features/cards/CardsPage.tsx')).toContain('aria-pressed={selectedId===variant.id&&selectedLevel===variant.level}');
  });
  it('runs real market, food and tavern-quest engine transitions without mutating inputs',()=>{

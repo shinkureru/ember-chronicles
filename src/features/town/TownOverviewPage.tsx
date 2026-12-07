@@ -62,7 +62,7 @@ export default function TownOverviewPage(){
    aria-busy={selected!==null||preparing!==null} data-selected-district={selected??undefined} data-preparing-district={preparing??undefined}>
    {TOWN_DISTRICTS.map((d,index)=>
     <Link key={d.id} to={'/town/'+d.id}
-      className={'city-overview-zone city-overview-zone--'+d.lighting+(selected===d.id?' is-selected':selected?' is-leaving':'')}
+      className={'city-overview-zone city-overview-zone--'+d.lighting+(preparing===d.id?' is-preparing':'')+(selected===d.id?' is-selected':selected?' is-leaving':'')}
       aria-label={'前往'+d.title+'：'+d.facilityNames.join('、')} data-town-district={d.id}
       onClick={event=>openDistrict(event,d)} onPointerEnter={()=>preload(d.image)} onFocus={()=>preload(d.image)}
       style={{top:(index*100/3)+'%',...(selected?{
@@ -77,7 +77,7 @@ export default function TownOverviewPage(){
      <div className="city-overview-glass">
       <span className="city-overview-glass__number">{d.number} / {d.english}</span>
       <strong>{d.title}</strong>
-      <span className="city-overview-glass__action">進入街區 <ChevronRight size={14} aria-hidden="true"/></span>
+      <span className="city-overview-glass__action">{preparing===d.id?'準備場景…':'進入街區'} <ChevronRight size={14} aria-hidden="true"/></span>
      </div>
     </Link>
    )}

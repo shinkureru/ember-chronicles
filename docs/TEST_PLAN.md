@@ -19,3 +19,6 @@ v0.8.63：資料驗證必跑 `tests/v0863-data-save-validation.test.ts`（全套
 
 
 v0.8.64：正式 dist 排除 DEV marker、#/dev 無入口；獨立 Chromium DEV fixture 驗證診斷、replay、save isolation、監測停止。保留既有所有效能情境。操作參見 V0864_DEV_TOOLS.md。
+
+
+v0.8.65：正式頁面 player journey 新增於 perf:smoke，驗證跨頁操作與存檔重讀；獨立 loot fixture 不等於完整通關。見 V0865_INTEGRATION_QA.md。

@@ -1,0 +1,25 @@
+# React 生命週期與效能規範｜餘燼紀事
+
+此文件是後續所有 React 新功能的標準。不要把純函式或不昂貴的呈現元件強迫包成 Hook。
+
+## 已接入的共用結構
+- **useReducer**：GameContext 仍是遊戲數值唯一來源，不能在 UI 建立第二份貨幣/血量 state。
+- **useSyncExternalStore**：usePageVisible 訂閱 visibilitychange；useVisualEffectsEnabled 同時處理 hidden、prefers-reduced-motion 和 update:slow。沒有輪詢。
+- **useCallback / useMemo**：穩定 dispatch、focus handler 與衍生熱點清單，不應為每一個單純字串隨意加 memo。
+- **useRef**：計時器、導航 token 與焦點觸發器不觸發重新 render。
+- **useManagedTransitionTimer**：計時器卸載清除；進背景時完成待處理路由導航，避免下次返回才突然跳頁。
+- **useManagedAnimationFrame**：卸載時取消所有尚未執行的焦點 RAF，不留下跨頁 callback。
+- **useMeasuredStage**：useLayoutEffect 首繪前測量、ResizeObserver 處理 resize，在卸載 disconnect 並 removeEventListener；避難所用 contain、城鎮詳頁用 cover，來源保持 768×1376。
+- **Image.decode**：town 圖片快取三張，不在 render 中建立圖片，也不複製場景到新檔案。
+
+## 每批程式碼規則
+1. Hook 在元件與自定義 Hook 最上層且無條件呼叫；禁止在 if、map、事件處理器或 useMemo 回呼中呼叫 Hook。
+2. render 要純粹，不在 render 寫 localStorage、操作 DOM、建立計時器或觸發網路請求。
+3. 外部資源包括 timer、rAF、DOM listener、ResizeObserver、訂閱與非同步工作，必須管理卸載時清理；Promise 解碼回來要確認 route token 仍有效。
+4. 畫面裝飾優先 CSS transform/opacity；避免在每影格動畫化滿版 filter、clip-path、background 漸層、box-shadow。
+5. 使用 reduced-motion/update:slow、高對比以及背景 tab 安全降級；裝飾不得破壞真實交易、導航或存檔。
+6. 新畫面直接在正式路由整合，測試需同時覆蓋 React 行為、reducer 與原圖 SHA256；UI Lab 已下線，不再拿實驗室外觀當正式驗收。
+
+## 尚待之後依需求分批檢查
+- ChapterPage 戰鬥動畫計時器、其他 modal focus、Market Loading 的 image decode、長清單的 memo 與 observer 等，未在 v0.8.55 宣稱全量移植。
+- 每個變更先有自動測試及手動驗收標準；存檔與 game reducer 不受純視覺性能遷移影響。

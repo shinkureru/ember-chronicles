@@ -1,5 +1,19 @@
 # 餘燼紀事｜永久跨對話開發交接（PROJECT_HANDOFF）
 
+## 2026-12-07｜v0.8.55：城鎮效能、紫金柔光與 React 生命週期基礎
+
+- **基準**：PR #82 已 Merge；開工 main `504f3db77949ccf044609a2dabcfce15e4444f83`；無其他 Open PR。單一分支 `perf/v0.8.55-town-lifecycle-and-rarity-glow`，只建單一 PR，不自行 Merge。
+- **源碼根因**：v0852 在全畫面圖片轉場同時動畫化 blur/backdrop-filter/clip-path，返回分割圖片也變更 blur；v0853 紫金商品大量 repeating-radial-gradient 同心水波。這些昂貴動畫可能造成手機重繪掉幀；並非已測出的 FPS 數字。
+- **轉場修復**：新最後匯入 `src/styles/_v0855-lifecycle-performance-glow.scss`，保留 3 區原圖的靜態模糊與局部光影；改為 transform/opacity 轉場。進詳頁 690ms、返回先 430ms 收合再 480ms 展開；不再於關鍵影格更新整張圖片 blur/clip-path。7 個實際熱點、酒館公告欄、原圖座標仍保留。
+- **圖片快取**：`src/features/town/preloadTownImage.ts` 非同步 Image.decode()；hover/focus/tap 共用 Promise，最多留 3 張街區原圖，首點最多等待 1800ms，點選時有「準備場景…」。解碼失敗不阻擋導航。
+- **稀有度特效**：`GoldRaritySparks.tsx` 不再輸出任何 market-gold-ripple DOM；紫色與金色展示都改為 5 個淡色不規則柔光，金色另保留 8 顆小星芒。正式商品/卡牌/技能 selected-only 的掃描水波框線停止，改用對應階級的輕柔光暈；未選底色與選中彩框、經濟/正式掉落不變。
+- **React 生命週期**：新 `src/hooks/usePageLifecycle.ts`：useSyncExternalStore 管可見性與減少動態、useManagedTransitionTimer 管路由 timeout 並在 unmount 取消、useManagedAnimationFrame 管焦點 rAF、useMeasuredStage 透過 useLayoutEffect/ResizeObserver 只對尺寸變化更新。城鎮/避難所舞台及真正市場特效已採用；GameContext 用 usePageVisible 讓背景分頁停止時鐘 interval、回到前景才依真實台北時間同步。
+- **維護範圍**：這批建立可重用生命週期架構、改造實際高頻頁面，不代表整個遊戲所有元件的 Effect 都已改寫。詳細 Hook 用法及未來遷移原則在 `docs/REACT_LIFECYCLE_GUIDELINES.md`。
+- **保護**：不更動 14 張原始場景/家具、原 HUD PNG、遊戲數值、原兩個可玩關卡、交易、任務、玩家存檔 key/schema 或新存檔 9999 舊幣。
+- **檢查與停止點**：新增 `tests/v0855-town-lifecycle-performance.test.ts` 與 `docs/V0855_PERF_VISUAL_QA.md`；保留歷史測試，只同步最新版本與變更後的合理斷言。CI build/test 全綠才建議自行 Merge。無法由靜態 CI 證明手機 60fps；實機錄影/Performance trace 仍需人工。不得自行開始 v0.8.56。
+
+---
+
 ## v0.8.54｜恢復正式關卡入口（玩家測試專用）
 
 - **基準**：先前 PR #81 已 Merge，main `5a77aa1d1b56ae7ab457f3b38ef7cab9c517853d`。本批僅一個分支 `fix/v0.8.54-restore-chapter-access`、一個 PR，不自行 Merge。

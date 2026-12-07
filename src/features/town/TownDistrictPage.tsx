@@ -1,4 +1,5 @@
-import {useCallback,useEffect,useLayoutEffect,useRef,useState,type ReactNode} from 'react';
+import {useCallback,useEffect,useMemo,useRef,useState,type ReactNode} from 'react';
+import {useManagedTransitionTimer,useMeasuredStage,useVisualEffectsEnabled} from '../../hooks/usePageLifecycle';
 import type {MouseEvent as ReactMouseEvent} from 'react';
 import {ArrowLeft,ChevronRight,Clock3,Coins,Home,Info,LockKeyhole,MapPinned} from 'lucide-react';
 import {Link,useNavigate,useParams} from 'react-router-dom';
@@ -26,25 +27,12 @@ import {TOWN_DISTRICT_LIGHTS} from './townDistrictLights';
  * edge cropping occurs when the screen ratio differs from 768:1376.
  * The accessible facility drawer remains available when a point is cropped.
  */
+const projectDistrictStage=(width:number,height:number)=>{
+ const fit=fitPortraitStage(width,height);
+ return fit?coverTownStage(fit,width,height):null;
+};
 function DistrictStage({children}:{children:ReactNode}){
- const host=useRef<HTMLDivElement>(null);
- const [dimensions,setDimensions]=useState<{width:number;height:number}|null>(null);
- useLayoutEffect(()=>{
-  const element=host.current;
-  if(!element)return;
-  const measure=()=>{
-   const fit=fitPortraitStage(element.clientWidth,element.clientHeight);
-   if(!fit)return;
-   const cover=coverTownStage(fit,element.clientWidth,element.clientHeight);
-   if(!cover)return;
-   setDimensions(old=>old&&Math.abs(old.width-cover.width)<.5&&Math.abs(old.height-cover.height)<.5?old:cover);
-  };
-  measure();
-  const observer=typeof ResizeObserver!=='undefined'?new ResizeObserver(measure):null;
-  observer?.observe(element);
-  window.addEventListener('resize',measure);
-  return()=>{observer?.disconnect();window.removeEventListener('resize',measure)};
- },[]);
+ const {host,dimensions}=useMeasuredStage<HTMLDivElement>(projectDistrictStage);
  return <div className="city-district-scene" ref={host} role="group" aria-label="街區滿版背景與互動設施">
   <div className="city-district-scene__stage"
    style={dimensions?{width:dimensions.width,height:dimensions.height}:{visibility:'hidden'}}>
@@ -64,18 +52,18 @@ export default function TownDistrictPage(){
  const [active,setActive]=useState<TownFacilityId|null>(null);
  const [listOpen,setListOpen]=useState(false);
  const [isReturning,setIsReturning]=useState(false);
- const returnTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
+ const effectsEnabled=useVisualEffectsEnabled();
+ const {schedule}=useManagedTransitionTimer();
  const [restCinematic,setRestCinematic]=useState<RestServiceId|null>(null);
  const trigger=useRef<HTMLButtonElement|null>(null);
- useEffect(()=>()=>{if(returnTimer.current!==null)clearTimeout(returnTimer.current)},[]);
  const returnToOverview=(event:ReactMouseEvent<HTMLAnchorElement>)=>{
   if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||!district)return;
   event.preventDefault();
   if(isReturning)return;
   const navigateBack=()=>navigate('/town',{state:{fromDistrict:district.id}});
-  if(typeof window==='undefined'||(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches||window.matchMedia?.('(update: slow)').matches)){navigateBack();return}
+  if(!effectsEnabled){navigateBack();return}
   setIsReturning(true);
-  returnTimer.current=setTimeout(navigateBack,640);
+  schedule(navigateBack,640);
  };
 
  const restCommitting=useRef(false);
@@ -134,7 +122,7 @@ export default function TownDistrictPage(){
  </section>;
  const hotspots=getTownDistrictHotspots(district.id);
  return <div className={`city-district-page city-district-page--${district.lighting} city-district-page--live city-district-page--v0848 city-district-page--v0852 viewport-page${isReturning?' is-returning':''}`}
-  data-town-district-page={district.id} data-fullbleed-district="true">
+  data-town-district-page={district.id} data-fullbleed-district="true" data-effects-enabled={effectsEnabled}>
   <DistrictStage>
    <img className="city-district-scene__image" src={townAsset(district.image)}
     alt={district.title+'城市場景'} draggable={false}/>

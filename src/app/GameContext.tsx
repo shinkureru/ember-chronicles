@@ -4,6 +4,7 @@ import { loadGame, saveGame } from '../game/state/storage';
 import type { GameState } from '../game/types';
 import { DAMAGE_FEEDBACK_MS } from '../features/chapter/combatFeedbackTiming';
 import {REALTIME_CLOCK_REFRESH_MS} from '../game/engine/taipeiClock';
+import {usePageVisible} from '../hooks/usePageLifecycle';
 
 // Real wall-clock refresh, without game-time acceleration.
 /** Central phase timing. The reducer is the single source of truth; timers never roll damage. */
@@ -19,6 +20,7 @@ interface GameContextValue {
 const GameContext=createContext<GameContextValue|null>(null);
 export const GameProvider=({children}:PropsWithChildren)=>{
  const [state,rawDispatch]=useReducer(gameReducer,undefined,loadGame);
+ const pageVisible=usePageVisible();
  // Sync before user actions even if a click happens at the exact daily boundary.
  const dispatch=useCallback<Dispatch<GameAction>>((action)=>{
   if(action.type!=='WORLD_CLOCK_SYNC')rawDispatch({type:'WORLD_CLOCK_SYNC'});
@@ -28,20 +30,13 @@ export const GameProvider=({children}:PropsWithChildren)=>{
  const pauseClock=useCallback((_reason:PauseReason,_paused:boolean)=>{},[]);
  useEffect(()=>{saveGame(state)},[state]);
  useEffect(()=>{
+  if(!pageVisible)return; // No interval or DOM event handlers in background tabs.
   const refresh=()=>rawDispatch({type:'WORLD_CLOCK_SYNC'});
-  refresh();
-  const timer=window.setInterval(()=>{
-   if(document.visibilityState==='visible')refresh();
-  },REALTIME_CLOCK_REFRESH_MS);
-  const onVisibility=()=>{if(document.visibilityState==='visible')refresh()};
-  document.addEventListener('visibilitychange',onVisibility);
+  refresh(); // Resynchronize immediately on visibility restore.
+  const timer=window.setInterval(refresh,REALTIME_CLOCK_REFRESH_MS);
   window.addEventListener('focus',refresh);
-  return()=>{
-   window.clearInterval(timer);
-   document.removeEventListener('visibilitychange',onVisibility);
-   window.removeEventListener('focus',refresh);
-  };
- },[]);
+  return()=>{window.clearInterval(timer);window.removeEventListener('focus',refresh)};
+ },[pageVisible]);
  useEffect(()=>{
   if(state.mode!=='adventure'||!state.enemyCounter)return;
   const phase=state.enemyCounter.phase;

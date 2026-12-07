@@ -18,3 +18,13 @@ jobs:
         run: npm run build
       - name: Test game rules
         run: npm test
+      - name: Production Chromium performance and route smoke
+        run: npm run perf:smoke
+      - name: Preserve browser performance report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: performance-v0858
+          path: perf-report.json
+          if-no-files-found: warn
+          retention-days: 30

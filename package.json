@@ -1,14 +1,15 @@
 {
   "name": "narrative-card-rpg",
   "private": true,
-  "version": "0.8.57",
+  "version": "0.8.58",
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host 0.0.0.0",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "perf:smoke": "node scripts/perf/browser-smoke.mjs"
   },
   "dependencies": {
     "bootstrap": "^5.3.3",

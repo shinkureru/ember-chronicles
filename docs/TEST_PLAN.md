@@ -13,3 +13,6 @@
 | 正式發布 | Pages deploy 成功，使用者自行 merge；不重跑已有重複 Pages artifact 的 upload |
 
 真 Chromium 390×844 DPR3 與 1366×900 桌面模擬並非 iPhone Safari 真機。每批要明確記錄未執行的人工測試。冷點金色與暖選分開量測，不能只看 p95。禁止降低原測試門檻以求通過。功能/規則改動補測成功、失敗、邊界與存檔相容性；純視覺改動也必須跑全套。
+
+
+v0.8.63：資料驗證必跑 `tests/v0863-data-save-validation.test.ts`（全套 npm test 已涵蓋）。正向真 catalog 與遷移後 save，負向重複 ID、缺失引用、無勝利出口、無效數字；失敗報告附 path。保留原效能 smoke/trace/React fixture。

@@ -1,6 +1,14 @@
 # 餘燼紀事｜永久跨對話開發交接（PROJECT_HANDOFF）
 
-## v0.8.62｜核心領域模組化（待最新 HEAD 驗收）
+## v0.8.63｜資料驅動與存檔診斷（待最新 HEAD 驗收）
+- #92 已合併、main `277536f`、Pages 47855443982 成功，16 段效能與 React fixture 通過；主要場景 max16.8ms，合成冷點 66.7ms/70ms long task，真輸入 max33.4ms/0 long task；JS gzip234035、CSS134450、圖片7167584 bytes。
+- 新 validateCatalog.ts、validationPrimitives.ts、saveDiagnostics.ts：真實資料 key/id、引用、數值、掉落、商人、設備、診所、城鎮、關卡與場景圖、NPC enemy IDs、輪替選項；診斷輸出 path/message。無套件、原資料/遊戲規則不變。新增 8 項正負 fixture 與真實舊存檔遷移/重讀測試。保留 version=1 及歷史 migration markers，實際 loader/auto-save 未改。
+- 只在 CI/後續 DEV 按需調用，不加入 runtime 每次 render/save。此為分階段資料護欄，非全量 schema 或遊戲可通關證明；未知存檔自動復原/備份、完整 NPC registry 尚未實作，不能宣稱所有壞存檔不白屏。下一批 DEV 可用此唯讀診斷，不在正式版暴露。
+- 版本 0.8.63，保留原 8 smoke+8 trace+React fixture、原預算與素材，真機未測。單一 PR，最新 HEAD 全綠後由使用者自行 merge。
+
+---
+
+## v0.8.62｜核心領域模組化（已合併／部署）
 - #91 已合併、main `71ab68c`、Pages `47850630497` 成功：624 tests、8 smoke+8 trusted trace+React 訂閱 fixture。合成黑市冷點 249.9ms/257ms Long Task；真輸入一次 66.6ms/76ms Long Task，其他 16.7–16.8ms，不能稱已根除卡頓。暖選 16.8ms。
 - 本批由原 resolve.ts 712 行降為 453 行，搬移 19 個 action 分支至 marketReducer、townReducer、inventoryReducer、growthReducer，原 case body 逐字保留；GameAction 抽至 actions.ts，原 resolve.ts type re-export 相容。原 gameReducer 仍唯一入口、仍在原位置 structuredClone 一次，domain handler 接受原 state + reducer-owned draft，原拒絕/提示/成功回傳語意不變。無新增套件。
 - 本批刻意保留戰鬥、搜刮、RNG、任務結果、開場與時鐘於原 dispatcher；不更改規則、UI、存檔 schema 或資產；不將 clone 策略同批重寫。新增跨域行為測試及原始輸入 immutability/rejected identity 驗證。歷史字串斷言如涉及搬移的程式，改指新位置，不刪除驗證。

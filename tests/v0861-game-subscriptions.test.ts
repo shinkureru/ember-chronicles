@@ -28,7 +28,7 @@ describe('game state read-only projections',()=>{
   }
   const html=renderToStaticMarkup(createElement(GameSlicesProvider,{state,dispatch,pauseClock},createElement(Read)));
   expect(html).toContain('aria-valuenow="4"');expect(html).toContain('aria-valuenow="7"');
-  expect(html).toContain('hud__time');
+  expect(html).toContain('hud__time');expect(html).toContain('hud__resource');
  });
  it('keeps memo boundaries on HUD and primitive meter props',()=>{
   expect(Hud.$$typeof).toBe(Symbol.for('react.memo'));

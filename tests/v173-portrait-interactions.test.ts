@@ -36,7 +36,7 @@ describe('v1.7.3 portrait UI readability and interaction contract',()=>{
   expect(new Set(symbols).size).toBe(3);
   expect(symbols.every(s=>s.includes('<svg'))).toBe(true);
   const hud=read('src/components/Hud.tsx');
-  expect(hud).toContain('<ProfessionResourceIcon profession={s.profession}');
+  expect(hud).toContain('<ProfessionResourceIcon profession={p.profession}');
   const skill=read('src/features/chapter/SkillComparison.tsx');
   expect(skill).toContain('<ProfessionResourceIcon profession={state.profession}');
  });

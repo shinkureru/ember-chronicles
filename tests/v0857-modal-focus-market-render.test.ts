@@ -106,7 +106,7 @@ describe('v0.8.57 — focus lifecycle and market re-render optimization',()=>{
   expect(screen).toContain('const MarketLoadingScreen=memo(function MarketLoadingScreen');
   expect(screen).toContain('export default MarketLoadingScreen;');
   expect(screen).toContain('onClick={onRetry}');
-  expect(screen).toContain('role={status===\\'error\\'?\\'alert\\':\\'status\\'}'.replaceAll('\\',''));
+  expect(screen).toContain("role={status==='error'?'alert':'status'}");
  });
  it('preserves game rules, restored two chapters, art and storage contract',()=>{
   const s=makeInitialState('journalist');

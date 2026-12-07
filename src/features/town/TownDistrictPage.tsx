@@ -1,5 +1,5 @@
 import {useCallback,useEffect,useMemo,useRef,useState,type ReactNode} from 'react';
-import {useManagedTransitionTimer,useMeasuredStage,useVisualEffectsEnabled} from '../../hooks/usePageLifecycle';
+import {useManagedAnimationFrame,useManagedTransitionTimer,useMeasuredStage,useVisualEffectsEnabled} from '../../hooks/usePageLifecycle';
 import type {MouseEvent as ReactMouseEvent} from 'react';
 import {ArrowLeft,ChevronRight,Clock3,Coins,Home,Info,LockKeyhole,MapPinned} from 'lucide-react';
 import {Link,useNavigate,useParams} from 'react-router-dom';
@@ -56,6 +56,7 @@ export default function TownDistrictPage(){
  const {schedule}=useManagedTransitionTimer();
  const [restCinematic,setRestCinematic]=useState<RestServiceId|null>(null);
  const trigger=useRef<HTMLButtonElement|null>(null);
+ const scheduleFrame=useManagedAnimationFrame();
  const returnToOverview=(event:ReactMouseEvent<HTMLAnchorElement>)=>{
   if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||!district)return;
   event.preventDefault();
@@ -68,8 +69,8 @@ export default function TownDistrictPage(){
 
  const restCommitting=useRef(false);
  const restoreFocus=useCallback(()=>{
-  window.requestAnimationFrame(()=>trigger.current?.focus({preventScroll:true}));
- },[]);
+  scheduleFrame(()=>trigger.current?.focus({preventScroll:true}));
+ },[scheduleFrame]);
  const closeDialog=useCallback(()=>{setActive(null);restoreFocus()},[restoreFocus]);
  const openFacility=(id:TownFacilityId,event:ReactMouseEvent<HTMLButtonElement>)=>{
   trigger.current=event.currentTarget;

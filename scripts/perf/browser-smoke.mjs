@@ -148,8 +148,13 @@ async function sample(cdp,name,action,duration=2300){
   styleRecalculations:Math.max(0,Math.round((after.RecalcStyleCount??0)-(start.RecalcStyleCount??0))),
  };
  console.log('BROWSER PERF '+JSON.stringify(metrics));
+ // Hard budget on repeated gold selection; initial WebAudio/SVG warm-up is
+ // tracked separately, not allowed to conceal persistent selection jank.
+ const repeatedGold=name==='iphone-market-gold-reselect';
  if(metrics.frames<8||metrics.p95FrameMs>170||metrics.slowFrameRatio>.50||
-   metrics.maxFrameMs>650||metrics.maxLongTaskMs>900)throw new Error('Severe browser-frame regression: '+name+' '+JSON.stringify(metrics));
+   metrics.maxFrameMs>(repeatedGold?100:350)||
+   metrics.maxLongTaskMs>(repeatedGold?120:400))
+  throw new Error('Severe browser-frame regression: '+name+' '+JSON.stringify(metrics));
  return metrics;
 }
 async function main(){

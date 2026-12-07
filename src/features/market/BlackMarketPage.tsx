@@ -54,7 +54,10 @@ export default function BlackMarketPage(){
  const {status:sceneLoadStatus,retry:retrySceneLoad}=useMarketSceneLoad(vendor.visual.sceneAssets);
  const offersScroll=useVerticalDragScroll();
  const phase=worldPhaseToken(s.world.minute);
- const equipped=Object.values(s.equipment);
+ // Derive stock only when its actual inputs change; WORLD_CLOCK_SYNC must not
+ // rebuild the whole catalog unless the scheduled merchant changes.
+ const currentBagWeight=useMemo(()=>bagWeight(s.bag),[s.bag]);
+ const equipped=useMemo(()=>Object.values(s.equipment),[s.equipment]);
  const totalOwned=(id:string)=>(s.bag[id]??0)+(s.warehouse[id]??0);
  const protectedWeapon=(id:string)=>s.attackDeck.some(card=>ATTACK_CARDS[card]?.requiredItemId===id)&&totalOwned(id)<=1;
 
@@ -81,9 +84,9 @@ export default function BlackMarketPage(){
    const price=mode==='buy'?entry.price:marketSellPrice(item.id);
    const accepted=doesVendorAcceptMarketItem(vendor,item.id);
    const protectedItem=s.protectedItems.includes(item.id)||equipped.includes(item.id)||protectedWeapon(item.id);
-   const canTrade=s.mode!=='adventure'&&(mode==='buy'?available>0&&s.economy.coins>=price&&bagWeight(s.bag)+item.weight<=15:available>0&&accepted&&!protectedItem);
+   const canTrade=s.mode!=='adventure'&&(mode==='buy'?available>0&&s.economy.coins>=price&&currentBagWeight+item.weight<=15:available>0&&accepted&&!protectedItem);
    const reason=mode==='buy'?
-    available<=0?'商品已售完':s.economy.coins<price?'舊幣不足':bagWeight(s.bag)+item.weight>15?'背包負重不足':'可購買':
+    available<=0?'商品已售完':s.economy.coins<price?'舊幣不足':currentBagWeight+item.weight>15?'背包負重不足':'可購買':
     available<=0?'背包沒有此物品':!accepted?'這位商人不收購此物品':protectedItem?'裝備中或常用物品不得出售':'可出售';
    return [{id:item.id,name:item.name,emoji:item.emoji,description:item.description,type:'item' as const,category:item.type,
     price,available,owned:mode==='sell'?available:totalOwned(item.id),canTrade,reason}];
@@ -92,7 +95,8 @@ export default function BlackMarketPage(){
   // They cannot be purchased or saved, so no economy/drop migration occurs.
   const previews:Offer[]=mode==='buy'?MARKET_VISUAL_TEST_OFFERS.map(x=>({...x})):[];
   return [...previews,...itemOffers,...cardOffers];
- },[mode,vendor.id,s]);
+ },[mode,vendor.id,s.mode,s.ownedCards,s.bag,s.warehouse,s.equipment,s.attackDeck,
+     s.protectedItems,s.economy.coins,s.economy.marketStock,equipped,currentBagWeight]);
  const filteredOffers=useMemo(()=>offers.filter(o=>{
   if(kind!=='all'&&o.type!==kind)return false;
   if(narrow==='owned'&&o.owned<=0)return false;
@@ -101,7 +105,7 @@ export default function BlackMarketPage(){
   if(narrow==='tools'&&!(o.type==='item'&&['tool','gear'].includes(o.category)))return false;
   return true;
  }),[offers,kind,narrow]);
- const selected=offers.find(o=>o.id===selectedId)??null;
+ const selected=useMemo(()=>offers.find(o=>o.id===selectedId)??null,[offers,selectedId]);
  const closeSelected=useCallback(()=>setSelectedId(null),[]);
  const dialogOpen=!!selected&&!!mode&&!selected.previewRarity;
  const dialogRef=useModalFocus<HTMLElement>(dialogOpen,closeSelected);

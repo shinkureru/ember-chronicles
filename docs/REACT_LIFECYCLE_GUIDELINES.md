@@ -55,3 +55,9 @@
 
 - 不要僅以整個 `offers` useMemo 當作畫面優化。`MarketOfferButton=memo(...)` 必須同時配合 Offer 參照穩定及 `selectOffer=useCallback(...)`，才不會在每次點選時重建整份商品 SVG。
 - CI 首次金色 216.6ms 最長格仍不能視為『完全順暢』；暖機後二次切回金色 16.8ms。新的 `npm run perf:smoke` 會分別量測冷選與暖選，暖選 max frame 超過 100ms 就阻擋 PR；未來需用真實 pointerdown 與 Safari GPU trace 校驗。
+
+
+## v0.8.60｜真實輸入與音效暖機
+
+- 每批 Chromium 原 smoke 保留；新增 market-input-trace.mjs 的 CDP trusted mouse input、獨立 cold document、audio-on/muted 比較、renderer main trace 與 raw artifact。不能把 .click() 與真實 pointer、不同等待條件的數據混為一談。
+- 音效 service 對已 running 的 graph 避免重複 resume，非關鍵錄音暖機最多三個/120ms；當下 cue 即時 fetch 並維持合成 fallback。mute/dispose 清除未執行預載計時器。React UI 不接手這些音訊資源。

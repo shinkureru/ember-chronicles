@@ -41,6 +41,6 @@ describe('GitHub Pages deployment reliability after v0.8.58',()=>{
  });
  it('keeps game engine and persisted save format untouched',()=>{
   expect(read('src/game/state/storage.ts')).toContain("ember-chronicles-prototype-v1");
-  expect(JSON.parse(read('package.json')).version).toBe('0.8.58');
+  expect(JSON.parse(read('package.json')).version).toBe('0.8.60');
  });
 });

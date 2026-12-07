@@ -85,6 +85,28 @@ let fadingMusic:HTMLAudioElement|null=null;
 let musicFade:ReturnType<typeof setInterval>|null=null;
 let fadeStep=0;
 let audioUnlocked=false;
+// Nonessential recorded foley is warmed in small batches after interaction.
+let warmupTimer:ReturnType<typeof setTimeout>|null=null;
+let warmupContext:AudioContext|null=null;
+function stopFoleyWarmup(){
+ if(warmupTimer!==null)clearTimeout(warmupTimer);
+ warmupTimer=null;warmupContext=null;
+}
+function scheduleFoleyWarmup(ctx:AudioContext){
+ if(warmupContext===ctx||config.muted)return;
+ stopFoleyWarmup();warmupContext=ctx;
+ let index=0;
+ const next=()=>{
+  warmupTimer=null;
+  if(context!==ctx||config.muted){stopFoleyWarmup();return;}
+  // The current tap/select cue still fetches immediately via playRecordedFoley.
+  // Prefetch other clips outside the input task, at most three per batch.
+  for(const id of FOLEY_ASSETS.slice(index,index+3))queueFoley(ctx,id);
+  index+=3;
+  if(index<FOLEY_ASSETS.length)warmupTimer=setTimeout(next,120);
+ };
+ warmupTimer=setTimeout(next,120);
+}
 const targetMusicVolume=()=>config.muted?0:Math.max(0,Math.min(1,config.master*config.music*.68));
 let lastTap=0;
 
@@ -95,8 +117,8 @@ export const updateAudioSettings=(change:Partial<AudioSettings>)=>{
   config={...config,...change};
   for(const k of ['master','music','ambience','effects'] as const)config[k]=clamp01(config[k]);
   try{localStorage.setItem(KEY,JSON.stringify(config));}catch{/* Storage optional */}
-  if(config.muted){activeMusic?.pause();fadingMusic?.pause();}
-  else if(audioUnlocked){if(activeMusic?.paused)void activeMusic.play().catch(()=>{});startScene();}
+  if(config.muted){stopFoleyWarmup();activeMusic?.pause();fadingMusic?.pause();}
+  else if(audioUnlocked){if(activeMusic?.paused)void activeMusic.play().catch(()=>{});startScene();if(context)scheduleFoleyWarmup(context);}
   applyVolumes();
   if(typeof window!=='undefined')window.dispatchEvent(new Event('ember-audio-settings'));
 };
@@ -235,14 +257,19 @@ export const setAudioScene=(id:SoundscapeId)=>{desiredScene=id;if(audioUnlocked)
 export const unlockAudio=()=>{
  if(config.muted)return;
  const ctx=createContext();if(!ctx)return;
+ // A running, unlocked graph does not need another resume on every pointerdown.
+ // Suspended/interrupted contexts and paused music still retry on a gesture.
+ if(audioUnlocked&&ctx.state==='running'&&!activeMusic?.paused){scheduleFoleyWarmup(ctx);return;}
  audioUnlocked=true;
- void ctx.resume().then(()=>{
-  FOLEY_ASSETS.forEach(id=>queueFoley(ctx,id));
-  if(activeMusic?.paused)void activeMusic.play().catch(()=>{audioUnlocked=false;});
+ const resumed=ctx.state==='running'?Promise.resolve():ctx.resume();
+ void resumed.then(()=>{
+  if(context!==ctx||config.muted)return;
+  scheduleFoleyWarmup(ctx);
+  if(activeMusic?.paused)void activeMusic.play().catch(()=>{if(context===ctx)audioUnlocked=false;});
   startScene();
- }).catch(()=>{/* Browsers require a gesture */});
+ }).catch(()=>{if(context===ctx)audioUnlocked=false;});
 };
-export const disposeAudio=()=>{stopScene();audioUnlocked=false;if(context)void context.close();context=null;musicGain=null;ambienceGain=null;effectsGain=null;};
+export const disposeAudio=()=>{stopFoleyWarmup();stopScene();audioUnlocked=false;if(context)void context.close();context=null;musicGain=null;ambienceGain=null;effectsGain=null;};
 
 /** Original short lullaby composed from simple sine/triangle voices: no third-party
  * recording, no loop, no licensing obligations. Plays only after a user gesture. */

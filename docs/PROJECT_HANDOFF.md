@@ -1,7 +1,9 @@
 # 餘燼紀事｜永久跨對話開發交接（PROJECT_HANDOFF）
 
-## v0.8.60｜黑市首點診斷（進行中）
+## v0.8.60｜黑市首點診斷與音訊暖機（待最新 HEAD 驗收）
 - #89 已合併，main `a7710e9`，Pages `47843227606` 成功。原 616 tests、8 Chromium samples。單一 PR、不自行合併。
+- 基準 CI `47844571439`（HEAD `ae21834`）619 tests、原 8 smoke、新 8 trace 全綠；原合成首選金 150ms /159ms long task；8 個真實 pointer 樣本（就緒+300ms）max 16.8ms/0 long task。AudioContext 建構 0.6–1.2ms，audio-on 首次 17 fetch、warm 仍 resume，靜音沒有。不能認定 WebAudio 造成合成長格或根除真機卡頓。
+- 第二階段 runtime：sound.ts 避免 running graph 重複 resume，錄音非關鍵預載分批 3/120ms，當下 cue 立即 fetch＋原合成 fallback，mute/dispose 清理 timer；無更改遊戲、存檔、素材、視覺。版本 0.8.60；舊版本斷言同步。trace 第 1 輪立即、第 2 輪等待 300ms，新增 first 100ms fetch count。QA 見 docs/V0860_MARKET_INPUT_QA.md，實機未執行。
 - 第一階段：保留原 smoke 及門檻，加入 CDP mousePressed/mouseReleased 真實瀏覽器輸入、兩次 audio-on 與 muted 冷/暖獨立 document reload，trace renderer main thread 分類（script/style/layout/paint/composite，區間可重疊，不是 GPU 或 React 專屬成本），測 AudioContext constructor/resume/decode 同步呼叫時間及 fetch 次數；raw trace 上傳。先量測再修正，不宣稱已優化。
 
 ---

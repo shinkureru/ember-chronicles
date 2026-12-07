@@ -3,7 +3,7 @@ import {writeFileSync} from 'node:fs';
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const gold='.market-v0853-gold',purple='.market-v0853-purple';
 export const audioProbeSource=`(()=>{
- const stats=window.__perfAudio={construct:[],resume:[],decode:[],fetches:0,documentId:performance.timeOrigin};
+ const stats=window.__perfAudio={construct:[],resume:[],decode:[],fetches:0,fetchTimes:[],documentId:performance.timeOrigin};
  const wrap=(target,key,arr)=>{const old=target?.[key];if(typeof old!=='function')return;
   target[key]=function(...args){const at=performance.now();try{return old.apply(this,args)}
    finally{arr.push(performance.now()-at)}};
@@ -16,7 +16,7 @@ export const audioProbeSource=`(()=>{
   }});
  }
  const oldFetch=window.fetch;window.fetch=function(input,...args){
-  if(String(input).includes('/audio/'))stats.fetches++;
+  if(String(input).includes('/audio/')){stats.fetches++;stats.fetchTimes.push(performance.now());}
   return oldFetch.call(this,input,...args);
  };
 })()`;
@@ -66,6 +66,7 @@ async function traceClick(cdp,name){
     const tick=t=>{if(p.last)p.frames.push(t-p.last);p.last=t;p.id=requestAnimationFrame(tick)};
     p.id=requestAnimationFrame(tick);return new Promise(r=>requestAnimationFrame(()=>{performance.mark('ember-perf-input-start');r(true)}))})()`);
   const before=await cdp.eval('JSON.parse(JSON.stringify(window.__perfAudio))');
+  const clickAt=await cdp.eval('performance.now()');
   await click(cdp,gold);
   await wait(850);
   const sample=await cdp.eval(`(()=>{performance.mark('ember-perf-input-end');const p=window.__marketProbe;
@@ -76,6 +77,7 @@ async function traceClick(cdp,name){
   if(!sample.activated||sample.selected!=='true'||sample.frames.length<8)throw Error('Invalid trusted-input sample '+name);
   const audio=Object.fromEntries(['construct','resume','decode'].map(k=>[k,sample.audio[k].slice(before[k].length)]));
   audio.fetches=sample.audio.fetches-before.fetches;
+  audio.fetchesFirst100Ms=sample.audio.fetchTimes.slice(before.fetchTimes.length).filter(t=>t-clickAt<=100).length;
   const result={name,maxFrameMs:Number(Math.max(...sample.frames).toFixed(1)),maxLongTaskMs:Number(Math.max(0,...sample.tasks).toFixed(1)),frames:sample.frames.length,audio,...summarizeTrace(events)};
   writeFileSync('perf-market-'+name+'.json',JSON.stringify({traceEvents:events}));
   console.log('MARKET TRACE '+JSON.stringify(result));
@@ -96,7 +98,8 @@ export async function marketDiagnostics(cdp,rootUrl,ready){
    while(Date.now()<deadline){try{fresh=await cdp.eval('Boolean(window.__perfAudio && window.__perfAudio.documentId!=='+JSON.stringify(previous)+')');if(fresh)break}catch{}await wait(100)}
    if(!fresh)throw Error('Cold document reload timed out');
    await ready(cdp,gold,28000);
-   await wait(300);
+   // First repetition is as soon as the catalog is ready; second is settled.
+   if(i===2)await wait(300);
    if(!(await cdp.eval("document.querySelector('.market-v0853-gold')?.getAttribute('aria-pressed')==='false' && window.__perfAudio?.construct.length===0")))throw Error('Cold sample was not reset');
    const prefix=(muted?'muted':'audio')+'-'+i;
    results.push(await traceClick(cdp,prefix+'-cold'));

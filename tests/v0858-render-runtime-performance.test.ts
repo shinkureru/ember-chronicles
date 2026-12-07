@@ -97,7 +97,7 @@ describe('v0.8.58 — immutable clock save guard, stable visual rendering and br
   }
   expect(script).toContain('Math.round(document.querySelector(".game-frame")');
   expect(script).toContain('Severe browser-frame regression');
-  expect(packageJson.version).toBe('0.8.58');
-  expect(JSON.parse(read('package-lock.json')).packages[''].version).toBe('0.8.58');
+  expect(packageJson.version).toBe('0.8.60');
+  expect(JSON.parse(read('package-lock.json')).packages[''].version).toBe('0.8.60');
  });
 });

@@ -39,7 +39,8 @@ describe('v0.8.55 — lifecycle-correct town navigation, smooth visuals and rari
   expect((html.match(/data-town-district="/g)??[])).toHaveLength(3);
   expect((html.match(/class="city-overview-zone__composite"/g)??[])).toHaveLength(3);
   expect(html).toContain('data-town-overview-version="0.8.55"');
-  expect(html).toContain('data-preparing-district');
+  expect(html).toContain('aria-busy="false"');
+  expect(read('src/features/town/TownOverviewPage.tsx')).toContain('data-preparing-district={preparing??undefined}');
   expect(TOWN_OVERVIEW_TRANSITION_MS).toBe(690);
   expect([0,1,2].map(i=>getTownOverviewShiftRows(1,i))).toEqual([-2.1,0,2.1]);
   const src=read('src/features/town/TownOverviewPage.tsx');

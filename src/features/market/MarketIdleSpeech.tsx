@@ -1,4 +1,5 @@
 import {useEffect,useState} from 'react';
+import {usePageVisible} from '../../hooks/usePageLifecycle';
 import type {MarketVendor} from '../../game/data/marketVendors';
 import {getMarketIdleLine,MARKET_IDLE_INTERVAL_MS} from './marketIdleLines';
 
@@ -7,20 +8,11 @@ import {getMarketIdleLine,MARKET_IDLE_INTERVAL_MS} from './marketIdleLines';
  */
 export default function MarketIdleSpeech({vendor}:{vendor:MarketVendor}){
  const [index,setIndex]=useState(0);
+ const visible=usePageVisible();
  useEffect(()=>{
-  let timer:ReturnType<typeof setInterval>|undefined;
-  const syncVisibility=()=>{
-   if(timer!==undefined){clearInterval(timer);timer=undefined;}
-   if(!document.hidden){
-    timer=setInterval(()=>setIndex(previous=>(previous+1)%10),MARKET_IDLE_INTERVAL_MS);
-   }
-  };
-  syncVisibility();
-  document.addEventListener('visibilitychange',syncVisibility);
-  return ()=>{
-   if(timer!==undefined)clearInterval(timer);
-   document.removeEventListener('visibilitychange',syncVisibility);
-  };
- },[vendor.id]);
+  if(!visible)return;
+  const timer=setInterval(()=>setIndex(previous=>(previous+1)%10),MARKET_IDLE_INTERVAL_MS);
+  return ()=>clearInterval(timer);
+ },[vendor.id,visible]);
  return <span className="market-v0825__speech-text" key={index}>{getMarketIdleLine(vendor,index)}</span>;
 }

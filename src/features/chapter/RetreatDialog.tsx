@@ -5,7 +5,7 @@ import { retreatPreview } from '../../game/engine/rules';
 import {HUNGER_DEFEAT_COST} from '../../game/engine/hungerCosts';
 export default function RetreatDialog({onClose}:{onClose:()=>void}){
  const {state,dispatch}=useGame();const r=retreatPreview(state);
- const dialogRef=useModalFocus<HTMLElement>(true,onClose);
+ const dialogRef=useModalFocus<HTMLDivElement>(true,onClose);
  return <div className="overlay" role="presentation"><div ref={dialogRef} tabIndex={-1} className="modal-panel" role="alertdialog" aria-modal="true" aria-labelledby="retreat-title" aria-describedby="retreat-description">
   <div className="modal-panel__icon"><AlertTriangle size={25}/></div><span className="eyebrow">WITHDRAW / CONSEQUENCE</span><h2 id="retreat-title">確定要撤退嗎？</h2><p id="retreat-description">我真的要現在離開嗎？這會留下新的心理負擔，而且我還沒看清楚所有線索。</p>
   <div className="modal-panel__line"><span>逃離成功率</span><strong>{r.chance}%</strong></div>

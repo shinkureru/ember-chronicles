@@ -31,3 +31,12 @@
 - 暖機後從紫色切回金色：16.8ms 最大影格、沒有 Long Task；城鎮進/出與關卡當輪 p95 約 16.7–16.8ms，沒有超過 50ms 的影格。
 - 主要 JS gzip 233,202 bytes、CSS gzip 134,450 bytes；public WebP/PNG/SVG 等場景圖約 7.17 MB，並非全部首屏傳輸量。
 - **剩餘風險**：首次金色選取仍有一次 200ms 以上的長格；CI synthetic `.click()` 不等同實機 touch/pointerdown，可能包含 WebAudio 冷啟動；請用 Safari Inspector 記錄實際首次點擊。
+
+
+## 發布熱修復（v0.8.58）
+
+- [ ] 不要再重跑舊 run `47839069643` 的 build-deploy：同一個 run 已累積兩份 `github-pages` artifact，會永遠得到 Duplicate artifact error。
+- [ ] 本修復單一 PR：合併前 610 個 Vitest（若無其他變動）、真 Chromium 8 段場景測試均成功。部署 workflow 應是 `build`＋`deploy needs: build` 兩個 jobs。
+- [ ] 使用者 Merge 新 PR 後，正式 push main 觸發 **新** Deploy run：build job 先跑 npm run build/test/perf:smoke，upload-pages-artifact 上傳一次；deploy job 用 gh api polling 查恰好一份後發布。
+- [ ] 新 run `Deploy to Pages` 成功，GitHub Pages 新網站確實呈現 v0.8.58；任何失敗只重跑單獨 `deploy` job，不能重新上傳同名 artifact。
+- [ ] 完成上述步驟後確認 `performance-main` JSON artifact 與 PR 的 `performance-v0858` 各有實測結果；iOS Safari 真機仍須人工測試。

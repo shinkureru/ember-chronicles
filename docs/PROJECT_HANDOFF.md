@@ -1,5 +1,16 @@
 # 餘燼紀事｜永久跨對話開發交接（PROJECT_HANDOFF）
 
+## 2026-12-07｜v0.8.58 發布熱修復：GitHub Pages artifact 索引競態與重跑重複檔
+
+- **前一個 PR #86**：使用者已 Merge（main `c83fe9e85f27fb5b4e678d725adcfd73f4bf9d59`），其 HEAD `5e04ae628ef8929a5dfec81180c81137826924c4` 全數通過 TypeScript/Vite、606 Vitest／88 測試檔與 8 段實際 Chromium 瀏覽器測試。含一次冷選金 200ms Long Task、暖選 16.8ms、三街區及關卡沒有 >50ms 影格；不能宣稱真機已測。
+- **發布問題（不是遊戲程式）**：PR 合併後 push 觸發的 `Deploy game to GitHub Pages` run `47839069643` 建置和測試成功、Pages artifact 上傳成功，但 `actions/deploy-pages@v4` 下一瞬間報 `Found 0 artifact(s)`（GitHub Actions artifact indexing eventual-consistency race）。單純 re-run 同一 build-deploy job 會重傳同名 github-pages，導致 `Multiple artifacts named github-pages... Artifact count is 2`（已重現）。這個已知 upstream 問題追蹤於 `https://github.com/actions/deploy-pages/issues/451`。**同一 run 不應再重新上傳。**
+- **本熱修復**：唯一分支 `fix/v0.8.58-pages-deploy-race`、單一 PR，自行 Merge，不動遊戲。`.github/workflows/deploy.yml` 將原一個 `build-deploy` 拆成 `build`（建置、Vitest、真 Chromium `npm run perf:smoke`、保存 `performance-main` 報告、Pages archive upload）及 `deploy`（`needs: build` 後，以 `gh api .../artifacts` 輪詢 30×2s 檢查**恰好一個**可用 `github-pages` artifact，再使用 `actions/deploy-pages@v4`）。重跑失敗只需要重跑 `deploy` job，不會產生第二個同名 artifact；`concurrency.cancel-in-progress: false` 避免途中被下一次發布中斷。工作流 token 增加 `actions:read` 用於安全查詢。
+- **效能每批必跑的保證**：PR `validate-pr.yml` 已固定 Chromium smoke；本修復又在正式 main push 的 `build` job 加入同一 `npm run perf:smoke` 以及性能 artifact，避免正式發布漏掉運行速度／畫面流暢度檢查。CI 可比主執行緒與 rAF，但 Safari GPU 真機仍需人工驗收。
+- **測試與操作**：新增 `tests/v0858-pages-deploy-reliability.test.ts`，四個測試防止合併成單 job、缺漏 artifact 等待、缺漏 CI + main Chromium 基準或改變存檔契約。本熱修復 PR #87 完成自動測試後給使用者自行 Merge，再以**新 workflow run**發布。舊失敗 run `47839069643` 已含兩份 artifact，不要再按 re-run failed jobs。
+- **停止點**：不自行 Merge、也不為了部署變更任何 src/game、玩家存檔 schema、原 WebP/PNG 或遊戲特效，等新 PR 合併後檢查 `Deploy game to GitHub Pages` 新 run 的 deploy job 成功狀態。
+
+---
+
 ### v0.8.58 補強｜瀏覽器實測驅動的金色商品格局部更新
 
 - **首次瀏覽器量測發現的問題**：未拆分商品格時，CI Chrome 390×844 DPR3 的首次金色點擊測到最大 283.3ms 影格、276ms Long Task（其餘 6 段主要畫面均為 16.7~16.8ms p95）。不能因 p95 正常就忽略單次明顯卡頓。

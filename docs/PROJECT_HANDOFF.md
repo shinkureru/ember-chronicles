@@ -1,5 +1,16 @@
 # 餘燼紀事｜永久跨對話開發交接（PROJECT_HANDOFF）
 
+## 工程批次 v0.8.59｜永久規範及自動化架構邊界（待 PR 驗收）
+
+- **起點**：#87 已 Merge，main `d7f2fedd7256842d7b98edd4938e1a97a2b85353`，Pages run `47841794858` build/deploy 成功，610 Vitest、8 Chromium 樣本、0 JS exceptions。無其他 open PR。關聯 Issue #88。
+- **實作**：根目錄 AGENTS.md；AI_CONTEXT 的新入口明確標記舊內容；新增 ARCHITECTURE、TEST_PLAN、DECISIONS、ASSET_REGISTER 索引。TypeScript AST 測試掃描 engine/data/types/initial 的實際依賴，拒絕核心外層、storage、非字串模組與直接 browser/timer 名稱；含正反 fixtures，並非全量純函式分析。既有 data→engine 與 initial→engine 依賴不強拆。
+- **CI**：確認 manifest/lock 根依賴一致後，PR 與 Pages build 改 npm ci；既有 build、全部 Vitest、Chromium smoke、artifact 與部署競態保護維持。沒有新套件。
+- **工程批次命名**：v0.8.59 為工作批次名稱；本批不變更玩家 runtime，package 仍 0.8.58，避免無意義的版本斷言 churn。沒有變更 src、素材、玩法、存檔、初始 9999 或視覺。
+- **基準**：main 發布 run 的冷選金 83.4ms / 77ms long task、暖選 16.8ms / 0 long tasks，JS gzip 233204 bytes、CSS 134450 bytes；跨 runner 變動不代表已根除首點卡頓。最新 PR CI 與實機待驗證，不能冒充完成。
+- **停止點**：單一 branch `refactor/v0.8.59-engineering-architecture`、單一 PR，latest HEAD 經 build/Vitest/Chromium 全綠才由使用者自行 Merge。下一批再做冷選 trace，不自行啟動。
+
+---
+
 ## 2026-12-07｜v0.8.58 發布熱修復：GitHub Pages artifact 索引競態與重跑重複檔
 
 - **前一個 PR #86**：使用者已 Merge（main `c83fe9e85f27fb5b4e678d725adcfd73f4bf9d59`），其 HEAD `5e04ae628ef8929a5dfec81180c81137826924c4` 全數通過 TypeScript/Vite、606 Vitest／88 測試檔與 8 段實際 Chromium 瀏覽器測試。含一次冷選金 200ms Long Task、暖選 16.8ms、三街區及關卡沒有 >50ms 影格；不能宣稱真機已測。

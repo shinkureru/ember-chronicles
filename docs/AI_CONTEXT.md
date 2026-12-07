@@ -1,3 +1,11 @@
+# 跨對話開發入口｜先讀此段
+
+本檔下方保留歷史快照，**不是當前版本或待辦**。當前狀態以 GitHub main/package.json、open PR、CI/Pages 和 [PROJECT_HANDOFF.md](PROJECT_HANDOFF.md) 最上方為準。先讀根目錄 [AGENTS.md](../AGENTS.md)、[ARCHITECTURE](ARCHITECTURE.md)、[React 生命週期](REACT_LIFECYCLE_GUIDELINES.md)、[TEST_PLAN](TEST_PLAN.md)，再讀相關程式與版本 QA。不得把以下 v0.4/Prototype v0.1 誤作現況。
+
+---
+
+## 歷史快照（保留供追溯）
+
 # 最新開發交接（v0.4）
 
 前一版本為 v0.3。本版本已在既有 React/Vite/TypeScript 專案新增卡牌 3×4 圖鑑與卡牌故事、固定裝備按鈕空間、地圖六格選單、場景主導布局、120 段場景心聲、可用技能脈衝提示、關卡設定／手動存檔、倉庫每頁 15 筆與較清晰音效。地圖頁因已集中入口，所以隱藏重複的底部導覽，放大關卡地圖。

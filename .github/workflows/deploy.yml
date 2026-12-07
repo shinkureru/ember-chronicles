@@ -5,17 +5,15 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
   pages: write
   id-token: write
 concurrency:
   group: github-pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
-  build-deploy:
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -27,10 +25,50 @@ jobs:
         run: npm run build
       - name: Run engine tests
         run: npm test
+      - name: Check production browser speed and smoothness
+        run: npm run perf:smoke
+      - name: Save production performance report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: performance-main
+          path: perf-report.json
+          if-no-files-found: warn
+          retention-days: 30
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      # GitHub's upload API can finish before the Actions artifacts index is
+      # visible. With a separate completed build job, a failed deploy retry
+      # never uploads another artifact with the name github-pages.
+      - name: Wait for exactly one indexed Pages artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for attempt in $(seq 1 30); do
+            count="$(gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/artifacts?per_page=100" \
+              --jq '[.artifacts[] | select(.name == "github-pages" and (.expired | not))] | length' 2>/dev/null || echo 0)"
+            if [ "$count" = "1" ]; then
+              echo "Pages artifact is visible and unique (attempt $attempt)"
+              exit 0
+            fi
+            if [ "$count" -gt 1 ] 2>/dev/null; then
+              echo "::error::Multiple github-pages artifacts found. Start a new workflow run; do not rerun the upload job."
+              exit 1
+            fi
+            echo "Waiting for GitHub artifact index (attempt $attempt)"
+            sleep 2
+          done
+          echo "::error::The github-pages artifact was not indexed within the retry window."
+          exit 1
       - name: Deploy to Pages
         id: deployment
         uses: actions/deploy-pages@v4

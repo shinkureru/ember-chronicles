@@ -1,5 +1,19 @@
 # 餘燼紀事｜永久跨對話開發交接（PROJECT_HANDOFF）
 
+## 2026-12-07｜v0.8.58：靜態場景跳過重繪＋真實 Chromium 效能門檻（合併前必測）
+
+- **起點**：PR #85 已由使用者自行 Merge；main `f779496a0509d2bcf337c34c9fcf7d2c6cabd82f`、開工時無 Open PR。本批單一分支 `perf/v0.8.58-render-runtime-smoke`、一個 PR，絕不自行 Merge。
+- **玩家新增永久規範**：每一批都要檢查**運行速度與網站流暢度**。本批把 `npm run perf:smoke` 寫入 `.github/workflows/validate-pr.yml`（在 build＋Vitest 後執行），以真正已編譯的 Vite 生產網站和 headless Chrome CDP 實測；任何後續 PR 仍需此 CI 必經步驟。即使原本 v0.8.58 已有單元測試，沒有 Chromium 報告不得稱完成效能驗收。
+- **量測方式**：`scripts/perf/browser-smoke.mjs` 不會隨玩家網站打包；Node 22＋Vite 內部 esbuild 產生隔離的有效測試存檔，啟動 `vite preview`，使用 GitHub runner 安裝的 Chrome devtools protocol／WebSocket。測試兩種 viewport：iPhone 13 Pro 邏輯尺寸 390×844、DPR3、mobile=true，以及桌機 1366×900（遊戲 frame 應鎖定 390px）。實際訪問總覽、三區之一的進出動畫、黑市金色展示品、關卡正式場景。以 rAF 測 frame median/p95/慢格比例、PerformanceObserver longtask、Performance.getMetrics 的 Layout/Style/Task 時間、瀏覽器 JS runtime error 與 gzip JS/CSS 傳輸量。報告產生 `perf-report.json`，由 GitHub Actions upload-artifact 30 日保存。
+- **CI 可移植與誤差**：GitHub Actions headless Chromium 及軟體 GPU 非 Safari/Android 真機；CI 只阻擋明顯長格/超大資產/路由不成功，**絕不自動宣稱 60FPS**。可用 Chrome DevTools Performance、iOS Safari Web Inspector 與影片人工對照，但未實機驗證不能寫『手機流暢』。穩態記錄負載前後與工程參數，保留每次報告以供相同 runner 比較。
+- **本批實作節省 render**：`SceneArtwork`（第一關大 SVG）、`AlleySceneArtwork`（第二關）、`MarketPortrait`、`BlackMarketSceneArt`、`MarketIdleSpeech` 均以 `React.memo` 包裝；場景只依實際 `scene` 或 vendor props 更新，動畫/隨機敘事自己的 state/effect 仍正常。`TownDistrictPage.tsx` 新 `memo(DistrictBackdrop)` 只含原街區 WebP+大面積霧光/局部光點，不會因每分鐘日夜時鐘或點選設施而重建影像/光點 DOM；熱點開店標籤依正確時鐘照常更新。
+- **修復重複焦點工作**：v0857 已把 7 類設施/任務 dialog 掛到 useModalFocus，但 `TownDistrictPage` 仍保留舊 trapFocus document listener 和多餘首幀 focus，造成功能重複。此批移除該重複 listener／frame，保留 dialog 自己的 Tab/Escape/focus restore，返回休息過場仍保留必要的 trigger 焦點。
+- **本機存檔性能**：GameContext 原本 `useEffect(saveGame,[state])` 在純 `WORLD_CLOCK_SYNC` 的分鐘變更也進行整個 JSON.stringify＋localStorage.setItem；現用 `src/app/clockOnlyUpdate.ts` immutable shallow comparison 專門略過『只有 world day/minute 改變，weather/clockBasis 及所有其他 state 都相同』的存檔寫入，`loadGame()` 每次都會重新投影現在的台北真實時鐘。實際戰鬥、裝備、金額、天候、任務、設定改變仍照舊同步持久化；不改儲存鍵/schema/dispatch 語意。
+- **測試**：`tests/v0858-render-runtime-performance.test.ts` 驗證 clock-only vs real gameplay mutation、memoized stage SSR/原七熱點、無 duplicate listener、及 CI 有真正 Chrome rAF/longtask/資產體積檢查。歷史 602 tests 均維持，僅升 0.8.58 版號/一個過期的 duplicate focus 斷言。`docs/V0858_PERFORMANCE_QA.md` 是人工基準與實機紀錄格式。
+- **停止點**：本批單一 PR，latest HEAD 經 TypeScript/Vite、全部 Vitest、Chromium 性能檢查及 report artifact 全綠，才通知使用者自行 Merge；不要未授權開始下一批或自行 Merge。
+
+---
+
 ## 2026-12-07｜v0.8.57：全遊戲關卡／城鎮彈窗焦點及黑市渲染生命週期第三階段
 
 - **基準**：PR #84 已經由使用者 Merge；最新 main `502692cec21968c87517d251d9faf931f157b0d8`；開工時沒有任何 Open PR。本輪唯一分支 `refactor/v0.8.57-modal-focus-market-render`、單一 PR、不得自行 Merge。

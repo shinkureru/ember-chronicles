@@ -94,3 +94,10 @@
 - useModalFocus 最新 callback ref + RAF cancel cleanup，7 個正式獨立模態窗及 4 個 ChapterPage inline 模態窗統一 Tab / Shift+Tab / Escape / focus restore；共用純焦點邊界判斷測試。
 - 黑市 useMemo 依商品真正相關 state 欄位，不再讓世界時鐘同時重算全部商品；場景重試 callback 用 useCallback，MarketLoadingScreen React.memo。經濟、原圖、存檔不變。
 - tests/v0857-modal-focus-market-render.test.ts + docs/V0857_DIALOG_MARKET_RENDER_QA.md、永久交接及 React Hook 生命週期規範同步。
+
+
+## v0.8.58｜靜態場景 memo＋Chromium 真實網頁效能門檻（2026-12-07）
+
+- PR #85 已 Merge，main f779496a0509d2bcf337c34c9fcf7d2c6cabd82f。新增 `npm run perf:smoke` 必經 GitHub Actions，在正式 Vite preview 上實測兩種 viewport 的城鎮選擇/返回、黑市和關卡 rAF/long tasks、Layout/Styles/資產大小，輸出 artifact。**後續所有批次保留此門檻**。
+- 第一／二關 SVG、商人肖像／輪播與城鎮 WebP+光影獨立 React.memo，減少 Context 世界時鐘更新及選取時場景的重建。移除城鎮舊的重複鍵盤監聽，讓 v0857 focus Hook 為唯一來源。
+- 避免台北時鐘僅分鐘更新觸發整份 localStorage 同步序列化，其他遊戲存檔與貨幣不變。新 `tests/v0858-render-runtime-performance.test.ts`、`docs/V0858_PERFORMANCE_QA.md`、永久交接及效能準則更新。

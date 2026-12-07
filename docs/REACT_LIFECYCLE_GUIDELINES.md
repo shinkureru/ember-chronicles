@@ -40,3 +40,12 @@
 - 7 個獨立模態窗 + ChapterPage 4 個 inline 模態窗在 React 元件最上層無條件呼叫 Hook，掛到真實 `role="dialog"/"alertdialog" aria-modal="true"` 的可聚焦 DOM，確保螢幕閱讀器／鍵盤可達。
 - 市場 `offers` 的 useMemo 僅依賴能實際改變售價、庫存或可交易性的欄位，不依賴整個 `s`（因時間同步會產生新 state）。世界時間仍透過 vendor.id 判斷輪班，原 reducer/交易檢查不變。
 - `useMarketSceneLoad.retry` 應使用 useCallback([key])，配合 memo 的 MarketLoadingScreen；不能對失敗場景自動跳過 15 秒 timeout 與明確重試畫面。真正 FPS 改善仍以實機 profiler 比對，不可僅靠來源碼推論。
+
+
+## v0.8.58｜每批必測執行速度與網站流暢度
+
+- React.memo 只包真正 render 成本高、props 穩定的靜態 SVG 或 WebP 光影場景；本批 `SceneArtwork`、`AlleySceneArtwork`、`MarketPortrait`、`BlackMarketSceneArt`、`MarketIdleSpeech` 與 `DistrictBackdrop`。所有局部 state 仍由元件自己管理，若 `scene/vendor` props 改變必須重繪。不要用 memo 取代真正資料依賴。
+- 負載與量測：每個 PR 必須跑 `npm run build`、`npm test` 和 **`npm run perf:smoke`**，最後一項操作真 Chromium、原始 WebP/CSS 動畫、實際路由；由 GitHub Actions 將 `perf-report.json` 保存 30 天。查 median/p95 frame、超過 66.7ms 的慢格、JS longtasks、Style/Layout 工作及 gzip JS/CSS。CI runner 軟體 GPU 只作退步警報，不能宣稱 iPhone 實機 FPS。
+- `WORLD_CLOCK_SYNC` 每秒查一次時鐘但同分鐘 reducer 自動保持 state reference；**純分鐘換日**不再對 localStorage 寫整份 JSON，重新載入的時鐘由 `loadGame` 重新投影。經濟/生命/存檔等任何真實變更仍保存。此用途只用明確的 `isClockOnlyUpdate`，不可因為『看起來相同』跳過玩家行動。
+- 城鎮詳頁的 modal focus 已由各 dialog 的 useModalFocus 完整管理，不可在父 `TownDistrictPage` 再安裝第二組 document keydown trap。
+- 每批完成標準：CI 真瀏覽器 performance report + 人工手機/桌機 QA 條目；若未做實機，明確標示未測，並將收集到的同設備 trace 用於下批調優。

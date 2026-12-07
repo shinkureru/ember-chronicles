@@ -1,11 +1,6 @@
-import { getScheduledVendorId } from '../data/marketSchedule';
-import { CLINIC_SUPPLIES,clinicBuyBlock,clinicUnitPrice,clinicQuestBlock,ensureClinicProgress,getClinicQuest } from './clinic';
-import { previewConsumable } from './consumables';
-import { awardExperience,allocatePoint } from './progression';
-import { TOWN_QUESTS, townQuestReady } from '../data/town';
-import { applyTownService,ensureTownProgress,ensureConditions } from './townActions';
-import type { AttributeId } from '../types';
-import { CARDS, getUpgradeRequirement } from '../data/cards';
+import { awardExperience } from './progression';
+import { ensureTownProgress,ensureConditions } from './townActions';
+import { CARDS } from '../data/cards';
 import { ATTACK_CARDS, attackStatus, getAttackDamage, MAX_ATTACK_DECK, makeInitialEnemy } from '../data/attacks';
 import { rememberCombatDefeat } from '../data/npcDefeatMemory';
 import { ITEMS, LOOT_POOLS, INITIAL_NPC_GEAR } from '../data/items';
@@ -13,61 +8,21 @@ import { calculateActionPreview, bagWeight, getVisibleActions, isSkillCompatible
 import { makeInitialState } from '../state/initial';
 import { remainingSearches } from './lootLimits';
 import {currentEnemyId,maySearchSource} from './encounterAccess';
-import { EQUIPMENT_SLOTS } from '../data/equipment';
 import { getEquippedDefense, mitigateCounterDamage } from '../data/equipmentEffects';
 import { applyArmorImpact,ARMOR_DAMAGE_STAGES,ARMOR_SLOT_NAMES,expirePerfectRepairs } from './armor';
-import { getVendorStockKey, marketSellPrice, vendorById } from '../data/marketVendors';
-import type { GameState, Outcome, ProfessionId, ShelterId, LootDrop } from '../types';
+import type { GameState, Outcome, LootDrop } from '../types';
 import {getTaipeiClock} from './taipeiClock';
 import {isShelterId,INTRO_STORY_PAGES,TUTORIAL_PLACEHOLDER_STEPS} from './onboarding';
 import {isShelterFurnitureId,normalizeShelterOwned} from './shelterVisuals';
 import {normalizeShelterBuildOrder,nextShelterBuildItem} from './shelterBuild';
-import {applyHungerCost,HUNGER_CLINIC_PURCHASE_COST,HUNGER_DEFEAT_COST,HUNGER_FIELD_GEAR_COST,HUNGER_QUEST_HANDIN_COST} from './hungerCosts';
+import {applyHungerCost,HUNGER_DEFEAT_COST} from './hungerCosts';
 
-export type GameAction =
-  | {type:'SELECT_PROFESSION';profession:ProfessionId}
-  | {type:'ONBOARDING_STORY_NEXT'}
-  | {type:'ONBOARDING_STORY_SKIP'}
-  | {type:'ONBOARDING_TUTORIAL_NEXT'}
-  | {type:'ONBOARDING_TUTORIAL_DEFEAT'}
-  | {type:'ONBOARDING_SELECT_SHELTER';shelterId:ShelterId}
-  /** Temporary furniture testing commands; all are free and allowed only at the warehouse home. */
-  | {type:'SHELTER_DEMO_SET_ORDER';order:readonly string[]}
-  | {type:'SHELTER_DEMO_ADD_NEXT'}
-  | {type:'SHELTER_DEMO_TOGGLE';furnitureId:string}
-  | {type:'SHELTER_DEMO_SET_OWNED';owned:readonly string[];order?:readonly string[]}
-  | {type:'START_ATTEMPT'}
-  | {type:'SELECT_STAGE';stageId:1|2}
-  | {type:'WORLD_CLOCK_SYNC';nowMs?:number}
-  | {type:'ENEMY_COUNTER_WINDUP'}
-  | {type:'ENEMY_COUNTER_THROW'}
-  | {type:'ENEMY_COUNTER_HIT'}
-  | {type:'ENEMY_COUNTER_FINISH'}
-  | {type:'PREPARE_ATTACK_CARD';cardId:string}
-  | {type:'CHOOSE';choiceId:string;skillId:string|null}
-  | {type:'RETREAT'}
-  | {type:'RETURN_HUB'}
-  | {type:'UPGRADE_CARD';cardId:string}
-  | {type:'MARKET_SELL_ITEM';vendorId:string;itemId:string}
-  | {type:'MARKET_BUY_ITEM';vendorId:string;itemId:string}
-  | {type:'MARKET_SELL';vendorId:string;cardId:string}
-  | {type:'MARKET_BUY';vendorId:string;cardId:string}
-  | {type:'ALLOCATE_POINT';attribute:AttributeId}
-  | {type:'REST_TOWN'}
-  | {type:'TOWN_SERVICE';serviceId:string;attribute?:AttributeId;itemId?:string}
-  | {type:'CLINIC_BUY_ITEM';itemId:string}
-  | {type:'CLINIC_ACCEPT_DAILY'}
-  | {type:'CLINIC_COMPLETE_DAILY'}
-  | {type:'TOWN_ACCEPT_QUEST';questId:string}
-  | {type:'TOWN_COMPLETE_QUEST';questId:string}
-  | {type:'EQUIP_ITEM';slot:string;itemId:string}
-  | {type:'UNEQUIP_ITEM';slot:string}
-  | {type:'PROTECT_ITEM';itemId:string}
-  | {type:'WITHDRAW_ITEM';itemId:string}
-  | {type:'DEPOSIT_ITEM';itemId:string}
-  | {type:'USE_ITEM';itemId:string}
-  | {type:'DEBUG';patch:{kind:'health'|'stamina'|'courage'|'resource';value:number}}
-  | {type:'RESET'};
+export type {GameAction} from './actions';
+import type {GameAction} from './actions';
+import {resolveMarketAction} from './marketReducer';
+import {resolveTownAction} from './townReducer';
+import {resolveInventoryAction} from './inventoryReducer';
+import {resolveGrowthAction} from './growthReducer';
 
 const activeNpc=(s:GameState)=>s.stageId===2?(s.alleyNpc??s.npc):s.npc;
 const nextRand=(state:GameState)=>{
@@ -461,243 +416,29 @@ export const gameReducer=(state:GameState,action:GameAction):GameState=>{
       s.mode='home';s.lastEvent=bagWeight(s.bag)>0?'已自動整理戰利品；部分物品因保護設定或倉庫容量，仍保留在背包中。':'戰利品已自動入倉，常用裝備會保留在身上。';
       return s;
     }
-    case 'MARKET_BUY_ITEM':{
-      if(s.mode==='adventure')return state;
-      if(action.vendorId!==getScheduledVendorId(s.world.minute))return state;
-      const vendor=vendorById(action.vendorId);
-      const offer=vendor?.sellItems.find(x=>x.id===action.itemId),item=ITEMS[action.itemId];
-      if(!vendor||!offer||!item)return state;
-      const stockKey=getVendorStockKey(vendor.id,item.id);
-      if((s.economy.marketStock[stockKey]??0)>=offer.stock||s.economy.coins<offer.price)return state;
-      if(bagWeight(s.bag)+item.weight>15){s.lastEvent='背包已接近負重上限，現在裝不下這件商品。';return s;}
-      s.economy.coins-=offer.price;
-      s.economy.marketStock[stockKey]=(s.economy.marketStock[stockKey]??0)+1;
-      s.economy.marketPurchases+=1;
-      s.bag[item.id]=(s.bag[item.id]??0)+1;
-      s.lastEvent=`我向「${vendor.name}」購買了「${item.name}」，花掉 ${offer.price} 枚舊幣。`;
-      awardExperience(s,`market:buy-item:${vendor.id}:${item.id}`,3);
-      return s;
-    }
-    case 'MARKET_SELL_ITEM':{
-      if(s.mode==='adventure')return state;
-      if(action.vendorId!==getScheduledVendorId(s.world.minute))return state;
-      const vendor=vendorById(action.vendorId),item=ITEMS[action.itemId];
-      if(!vendor||!item||!vendor.buyItems.includes(action.itemId))return state;
-      if(s.protectedItems.includes(item.id)||Object.values(s.equipment).includes(item.id))return state;
-      // Keep selected weapon cards functional; never silently sell a prepared weapon.
-      if(s.attackDeck.some(id=>ATTACK_CARDS[id]?.requiredItemId===item.id)&&
-        (s.warehouse[item.id]??0)+(s.bag[item.id]??0)<=1)return state;
-      // The sell list is the backpack: a sale must never consume warehouse stock.
-      if((s.bag[item.id]??0)<=0)return state;
-      s.bag[item.id]=(s.bag[item.id]??0)-1;
-      if(s.bag[item.id]===0)delete s.bag[item.id];
-      const gain=marketSellPrice(item.id);
-      s.economy.coins+=gain;
-      s.economy.blackMarketFavor=Math.min(100,s.economy.blackMarketFavor+1);
-      s.lastEvent=`我把「${item.name}」賣給「${vendor.name}」，得到 ${gain} 枚舊幣。`;
-      awardExperience(s,`market:sell-item:${vendor.id}:${item.id}`,3);
-      return s;
-    }
-    case 'MARKET_SELL':{
-      if(s.mode==='adventure')return state;
-      if(action.vendorId!==getScheduledVendorId(s.world.minute))return state;
-      const vendor=vendorById(action.vendorId);
-      if(!vendor||!vendor.cardIds.includes(action.cardId))return state;
-      const card=CARDS[action.cardId],owned=s.ownedCards[action.cardId];
-      if(!card||!owned||owned.copies<1)return state;
-      const earnings=card.rarity==='normal'?18:card.rarity==='rare'?55:120;
-      owned.copies-=1;s.economy.coins+=earnings;
-      s.economy.blackMarketFavor=Math.min(100,s.economy.blackMarketFavor+(card.rarity==='normal'?2:5));
-      s.lastEvent=`黑市收下了「${card.name}」重複卡，支付 ${earnings} 枚舊幣。`;
-      awardExperience(s,`market:sell-card:${vendor.id}:${card.id}`,3);
-      return s;
-    }
-    case 'MARKET_BUY':{
-      if(s.mode==='adventure')return state;
-      if(action.vendorId!==getScheduledVendorId(s.world.minute))return state;
-      const vendor=vendorById(action.vendorId);
-      if(!vendor||!vendor.cardIds.includes(action.cardId))return state;
-      const card=CARDS[action.cardId];if(!card||!s.ownedCards[action.cardId])return state;
-      const price=card.rarity==='normal'?360:card.rarity==='rare'?980:4000;
-      if(s.economy.coins<price)return state;
-      s.economy.coins-=price;s.economy.marketPurchases+=1;
-      s.ownedCards[action.cardId]!.copies+=1;
-      s.lastEvent=`我花了 ${price} 枚舊幣取得「${card.name}」重複卡。這筆錢本來可以換很多補給。`;
-      awardExperience(s,`market:buy-card:${vendor.id}:${card.id}`,3);
-      return s;
-    }
-    case 'TOWN_SERVICE':{
-       if(!applyTownService(s,action.serviceId,action.attribute,action.itemId))return state;
-      awardExperience(s,`town:${action.serviceId}`,6);
-      return s;
-    }
-    case 'CLINIC_BUY_ITEM':{
-      if(clinicBuyBlock(s,action.itemId))return state;
-      const item=CLINIC_SUPPLIES.find(x=>x.id===action.itemId)!;
-      const price=clinicUnitPrice(s,item.id);
-      ensureTownProgress(s);
-      const clinic=ensureClinicProgress(s);
-      const stockKey=`${s.world.day}:${item.id}`;
-      s.economy.coins-=price;
-      clinic.purchases[stockKey]=(clinic.purchases[stockKey]??0)+1;
-      s.bag[item.id]=(s.bag[item.id]??0)+1;
-      s.town!.visits.clinic=(s.town!.visits.clinic??0)+1;
-      s.lastEvent=`我向診所購買了「${ITEMS[item.id]?.name}」，花費 ${price} 枚舊幣。`;
-      awardExperience(s,`clinic:buy:${item.id}`,5);
-      applyHungerCost(s,HUNGER_CLINIC_PURCHASE_COST);
-      return s;
-    }
-    case 'CLINIC_ACCEPT_DAILY':{
-      if(clinicQuestBlock(s,false))return state;
-      ensureTownProgress(s);
-      const clinic=ensureClinicProgress(s),q=getClinicQuest(s);
-      clinic.acceptedDay=s.world.day;
-      s.lastEvent=`我接下診所今日委託「${q.title}」。`;
-      awardExperience(s,'clinic:accept-daily',4);
-      return s;
-    }
-    case 'CLINIC_COMPLETE_DAILY':{
-      if(clinicQuestBlock(s,true))return state;
-      ensureTownProgress(s);
-      const clinic=ensureClinicProgress(s),q=getClinicQuest(s);
-      let remaining:number=q.quantity;
-      for(const storage of [s.bag,s.warehouse]){
-        const qty=Math.min(remaining,storage[q.id]??0);
-        if(qty){storage[q.id]=(storage[q.id]??0)-qty;remaining-=qty;if(storage[q.id]===0)delete storage[q.id];}
-      }
-      if(remaining!==0)throw Error('clinic quest inventory mismatch');
-      clinic.completedDay=s.world.day;
-      clinic.favor=Math.min(30,clinic.favor+q.favor);
-      s.economy.coins+=q.coins;
-      s.town!.visits.clinic=(s.town!.visits.clinic??0)+1;
-      s.lastEvent=`我完成「${q.title}」，取得 ${q.coins} 舊幣，診所好感 +${q.favor}；藥品折扣改善了。`;
-      awardExperience(s,'clinic:complete-daily',14);
-      applyHungerCost(s,HUNGER_QUEST_HANDIN_COST);
-      return s;
-    }
-    case 'TOWN_ACCEPT_QUEST':{
-      if(s.mode!=='home')return state;
-      const quest=TOWN_QUESTS.find(q=>q.id===action.questId),town=ensureTownProgress(s);
-      if(!quest||town.quests[quest.id])return state;
-      town.quests[quest.id]='accepted';
-      s.lastEvent=`我接下了「${quest.title}」。完成條件後，再回公告欄交付即可。`;
-      s.log.push(`承接委託：${quest.title}`);
-      awardExperience(s,`quest:accept:${quest.id}`,8);
-      return s;
-    }
-    case 'TOWN_COMPLETE_QUEST':{
-      if(s.mode!=='home')return state;
-      const quest=TOWN_QUESTS.find(q=>q.id===action.questId),town=ensureTownProgress(s);
-      if(!quest||town.quests[quest.id]!=='accepted'||!townQuestReady(s,quest))return state;
-      if(quest.requirement.kind==='item'){
-        const id=quest.requirement.itemId??'',qty=quest.requirement.quantity??1;
-        let left=qty;
-        for(const bucket of [s.bag,s.warehouse]){
-          const n=Math.min(left,bucket[id]??0);bucket[id]=(bucket[id]??0)-n;
-          if(bucket[id]===0)delete bucket[id];left-=n;
-        }
-        if(left!==0)throw Error('Quest inventory preview drift');
-      }
-      town.quests[quest.id]='completed';
-      s.economy.coins+=quest.rewardCoins;
-      s.player.attributes[quest.rewardAttribute]=Math.min(20,s.player.attributes[quest.rewardAttribute]+1);
-      s.lastEvent=quest.ending+` 得到 ${quest.rewardCoins} 舊幣及一項永久屬性成長。`;
-      s.log.push(`委託完成：「${quest.title}」。`);
-      awardExperience(s,`quest:complete:${quest.id}`,22);
-      applyHungerCost(s,HUNGER_QUEST_HANDIN_COST);
-      return s;
-    }
-    case 'REST_TOWN':{
-       if(!applyTownService(s,'rest_cot'))return state;
-      awardExperience(s,'town:rest_cot',6);
-      return s;
-    }
-    case 'ALLOCATE_POINT':{
-      if(!allocatePoint(s,action.attribute))return state;
-      s.lastEvent='我將升級獲得的一點能力點數投入了永久屬性。';
-      return s;
-    }
-    case 'EQUIP_ITEM':{
-      if(s.mode==='result'||s.mode==='adventure'&&s.enemyCounter)return state;
-      const hasBag=(s.bag[action.itemId]??0)>0,hasStock=s.mode==='home'&&(s.warehouse[action.itemId]??0)>0;
-      if(!ITEMS[action.itemId]||(!hasBag&&!hasStock)||!EQUIPMENT_SLOTS.some(slot=>slot.id===action.slot&&slot.allowed.includes(action.itemId)))return state;
-      if(Object.entries(s.equipment).some(([slot,id])=>slot!==action.slot&&id===action.itemId))return state;
-      if(s.equipment[action.slot]===action.itemId)return state;
-      if(!hasBag){
-        if(bagWeight(s.bag)+ITEMS[action.itemId]!.weight>15){s.lastEvent='裝備後背包會超過負重上限，請先整理物品。';return s;}
-        s.warehouse[action.itemId]=(s.warehouse[action.itemId]??0)-1;if(s.warehouse[action.itemId]===0)delete s.warehouse[action.itemId];
-        s.bag[action.itemId]=(s.bag[action.itemId]??0)+1;
-      }
-      const previous=s.equipment[action.slot];
-      s.equipment[action.slot]=action.itemId;
-      if(previous&&!Object.values(s.equipment).includes(previous))s.protectedItems=s.protectedItems.filter(id=>id!==previous);
-      if(!s.protectedItems.includes(action.itemId))s.protectedItems.push(action.itemId);
-      s.lastEvent=`我將「${ITEMS[action.itemId]!.name}」指定為常用裝備。`;
-      if(s.mode==='adventure')applyHungerCost(s,HUNGER_FIELD_GEAR_COST);
-      return s;
-    }
-    case 'UNEQUIP_ITEM':{
-      if(s.mode==='result'||s.mode==='adventure'&&s.enemyCounter)return state;
-      const id=s.equipment[action.slot];if(!id)return state;
-      s.equipment[action.slot]=null;
-      if(!Object.values(s.equipment).includes(id))s.protectedItems=s.protectedItems.filter(item=>item!==id);
-      s.lastEvent='我卸下了常用裝備。';
-      if(s.mode==='adventure')applyHungerCost(s,HUNGER_FIELD_GEAR_COST);
-      return s;
-    }
-    case 'UPGRADE_CARD':{
-      const card=CARDS[action.cardId]??ATTACK_CARDS[action.cardId];const owned=s.ownedCards[action.cardId];
-      if(!card||!owned)return state;
-      const cost=getUpgradeRequirement(card.rarity,owned.level);
-      if(cost===null||owned.copies<cost)return state;
-      owned.copies-=cost;owned.level+=1;
-      s.lastEvent=`「${card.name}」已升級至 ${['','I','II','III','IV','V'][owned.level]}。`;
-      return s;
-    }
-    case 'PROTECT_ITEM':{
-      if(Object.values(s.equipment).includes(action.itemId))return state;
-      if((s.bag[action.itemId]??0)<=0 && (s.warehouse[action.itemId]??0)<=0)return state;
-      if(s.protectedItems.includes(action.itemId))s.protectedItems=s.protectedItems.filter(id=>id!==action.itemId);
-      else s.protectedItems.push(action.itemId);
-      return s;
-    }
-    case 'DEPOSIT_ITEM':{
-      if(s.mode!=='home')return state;
-      const item=ITEMS[action.itemId];
-      if(!item||(s.bag[action.itemId]??0)<=0)return state;
-      if(Object.values(s.equipment).includes(action.itemId)){
-        s.lastEvent='這件裝備目前正在穿戴，必須先卸下才能存進倉庫。';return s;
-      }
-      if(s.protectedItems.includes(action.itemId)){
-        s.lastEvent='這是常用隨身物品。先取消常用標記，才能手動入倉。';return s;
-      }
-      if(bagWeight(s.warehouse)+item.weight>s.warehouseCapacity+1e-8){
-        s.lastEvent='倉庫容量已滿。物品仍安全留在背包裡。';return s;
-      }
-      s.bag[action.itemId]=(s.bag[action.itemId]??0)-1;
-      if(s.bag[action.itemId]===0)delete s.bag[action.itemId];
-      s.warehouse[action.itemId]=(s.warehouse[action.itemId]??0)+1;
-      s.lastEvent=`我把「${item.name}」存進了倉庫。`;
-      return s;
-    }
-    case 'WITHDRAW_ITEM':{
-      if((s.warehouse[action.itemId]??0)<=0||!ITEMS[action.itemId])return state;
-      if(bagWeight(s.bag)+ITEMS[action.itemId]!.weight>15){s.lastEvent='目前背包負重不足，無法領出這件物品。';return s;}
-      s.warehouse[action.itemId]=(s.warehouse[action.itemId]??0)-1;if(s.warehouse[action.itemId]===0)delete s.warehouse[action.itemId];
-      s.bag[action.itemId]=(s.bag[action.itemId]??0)+1;
-      s.lastEvent=`我從倉庫領出了「${ITEMS[action.itemId]!.name}」。`;return s;
-    }
-    case 'USE_ITEM':{
-      if(s.mode==='result'||s.mode==='adventure'&&s.enemyCounter||(s.bag[action.itemId]??0)<=0)return state;
-      const preview=previewConsumable(s,action.itemId);
-      if(!preview?.canUse)return state;
-      s.player=preview.player;s.conditions=preview.conditions;
-      s.bag[action.itemId]=(s.bag[action.itemId]??0)-1;
-      if(s.bag[action.itemId]===0)delete s.bag[action.itemId];
-      s.lastEvent=`我使用了「${ITEMS[action.itemId]!.name}」：${preview.changes.map(x=>x.label+(x.amount>0?'+':'')+x.amount).join('、')}。`;
-      awardExperience(s,`use:${action.itemId}`,1);
-      return s;
-    }
+    case 'MARKET_BUY_ITEM':
+    case 'MARKET_SELL_ITEM':
+    case 'MARKET_SELL':
+    case 'MARKET_BUY':
+      return resolveMarketAction(state,s,action);
+    case 'TOWN_SERVICE':
+    case 'CLINIC_BUY_ITEM':
+    case 'CLINIC_ACCEPT_DAILY':
+    case 'CLINIC_COMPLETE_DAILY':
+    case 'TOWN_ACCEPT_QUEST':
+    case 'TOWN_COMPLETE_QUEST':
+    case 'REST_TOWN':
+      return resolveTownAction(state,s,action);
+    case 'ALLOCATE_POINT':
+    case 'UPGRADE_CARD':
+      return resolveGrowthAction(state,s,action);
+    case 'EQUIP_ITEM':
+    case 'UNEQUIP_ITEM':
+    case 'PROTECT_ITEM':
+    case 'DEPOSIT_ITEM':
+    case 'WITHDRAW_ITEM':
+    case 'USE_ITEM':
+      return resolveInventoryAction(state,s,action);
     case 'DEBUG':{
       if(!import.meta.env.DEV)return state;
       if(action.patch.kind==='resource')s.player.resource=clamp(action.patch.value,0,s.player.maxResource);

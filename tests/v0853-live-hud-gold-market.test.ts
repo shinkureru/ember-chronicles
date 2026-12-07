@@ -62,7 +62,7 @@ describe('v0.8.53 — actual HUD, precious gold preview and iPhone 13 Pro produc
   expect(page).toContain("previewRarity==='gold'");
   expect(page).toContain('market-v0853-gold');
   expect(page).toContain('market-v0853-purple');
-  expect(page).toContain('<GoldRaritySparks/>');
+  expect(page).toContain('<GoldRaritySparks rarity={offer.previewRarity}/>');
   expect(page).toContain('disabled={!selected.canTrade}');
   expect(page).toContain('selected&&mode&&!selected.previewRarity');
   expect(page).toContain("aria-haspopup={offer.previewRarity?undefined:'dialog'}");
@@ -79,8 +79,9 @@ describe('v0.8.53 — actual HUD, precious gold preview and iPhone 13 Pro produc
   }
   const h=render(createElement(GoldRaritySparks));
   expect((h.match(/class="market-gold-spark market-gold-spark--/g)??[])).toHaveLength(8);
-  expect(h).toContain('market-gold-ripple--one');
-  expect(h).toContain('market-gold-ripple--two');
+  expect(h).not.toContain('market-gold-ripple--one');
+  expect(h).not.toContain('market-gold-ripple--two');
+  expect((h.match(/class="market-gold-bloom"/g)??[])).toHaveLength(5);
   expect(h).toContain('--spark-dx:');
   expect(h).toContain('--spark-dy:');
   const css=read('src/styles/_v0853-live-hud-gold-market.scss');
@@ -92,7 +93,7 @@ describe('v0.8.53 — actual HUD, precious gold preview and iPhone 13 Pro produc
   expect(css).not.toContain('requestAnimationFrame(');
   expect(css).not.toContain('setInterval(');
  });
- it('retains grade-colored plate WHILE the item is selected and ripples only in gold state',()=>{
+ it('retains grade-colored plate while replacing concentric waves with low-cost selected glows',()=>{
   const css=read('src/styles/_v0853-live-hud-gold-market.scss');
   expect(css).toContain('.urban-v0845-market-product.is-selected .urban-rarity-artwork');
   expect(css).toContain('var(--urban-slot-face)');
@@ -140,8 +141,8 @@ describe('v0.8.53 — actual HUD, precious gold preview and iPhone 13 Pro produc
   expect(css).toContain('height:min(844px,100dvh)');
   expect(css).toContain('container-name:iphone-viewport');
   expect(css).toContain('@container iphone-viewport (max-width:420px)');
-  expect(read('src/styles/main.scss').trimEnd()).toMatch(/@import "v0854-restore-chapters";$/);
-  expect(JSON.parse(read('package.json')).version).toBe('0.8.54');
-  expect(JSON.parse(read('package-lock.json')).packages[''].version).toBe('0.8.54');
+  expect(read('src/styles/main.scss').trimEnd()).toMatch(/@import "v0855-lifecycle-performance-glow";$/);
+  expect(JSON.parse(read('package.json')).version).toBe('0.8.55');
+  expect(JSON.parse(read('package-lock.json')).packages[''].version).toBe('0.8.55');
  });
 });

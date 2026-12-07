@@ -54,9 +54,10 @@ describe('v0.8.52 visual regression — fixed desktop phone geometry and reliabl
  it('matches reveal image crop to the actual single coordinate-space cover-fit stage, with no second jump',()=>{
   const css=read('src/styles/_v0852-viewport-town-cinematic-audit.scss');
   const src=read('src/features/town/TownDistrictPage.tsx');
-  expect(src).toContain('useLayoutEffect(()=>');
+  expect(src).toContain('useMeasuredStage<HTMLDivElement>(projectDistrictStage)');
+  expect(read('src/hooks/usePageLifecycle.ts')).toContain('useLayoutEffect(()=>');
   expect(src).toContain("style={dimensions?{width:dimensions.width,height:dimensions.height}:{visibility:'hidden'}}");
-  expect(src).toContain('coverTownStage(fit,element.clientWidth,element.clientHeight)');
+  expect(src).toContain('coverTownStage(fit,width,height)');
   expect(css).toContain('.city-overview-page--v0852 .city-overview-reveal img');
   expect(css).toContain('object-fit:cover;object-position:center');
   expect(css).toContain('.city-district-page--v0852 .city-district-scene__image');
@@ -69,7 +70,7 @@ describe('v0.8.52 visual regression — fixed desktop phone geometry and reliabl
   }
  });
  it('uses smooth ease-out curves, softly staged keyframes and a direction-preserving atlas exit',()=>{
-  expect(TOWN_OVERVIEW_TRANSITION_MS).toBe(1050);
+  expect(TOWN_OVERVIEW_TRANSITION_MS).toBe(690);
   expect([0,1,2].map(n=>getTownOverviewShiftRows(0,n))).toEqual([1,2.1,2.1]);
   expect([0,1,2].map(n=>getTownOverviewShiftRows(1,n))).toEqual([-2.1,0,2.1]);
   expect([0,1,2].map(n=>getTownOverviewShiftRows(2,n))).toEqual([-2.1,-2.1,-1]);
@@ -77,7 +78,7 @@ describe('v0.8.52 visual regression — fixed desktop phone geometry and reliabl
   const css=read('src/styles/_v0852-viewport-town-cinematic-audit.scss');
   expect(src).toContain('data-transition-destination={chosen.id}');
   expect(src).toContain('city-overview-reveal__light');
-  expect(css).toContain('1050ms cubic-bezier(.22,1,.36,1)');
+  expect(read('src/styles/_v0855-lifecycle-performance-glow.scss')).toContain('690ms cubic-bezier(.22,1,.36,1)');
   for(const token of ['v0852-detail-reveal','v0852-detail-image','v0852-soft-light',
    '0%,12%','36%','67%','100%'])expect(css).toContain(token);
   expect(css).toContain('transform:scale(1)');
@@ -92,7 +93,7 @@ describe('v0.8.52 visual regression — fixed desktop phone geometry and reliabl
   const src=read('src/features/town/TownDistrictPage.tsx');
   expect(src).toContain("navigate('/town',{state:{fromDistrict:district.id}})");
   expect(src).toContain('setIsReturning(true)');
-  expect(src).toContain('setTimeout(navigateBack,640)');
+  expect(src).toContain('schedule(navigateBack,430)');
   expect(src).toContain('onClick={returnToOverview}');
   const css=read('src/styles/_v0852-viewport-town-cinematic-audit.scss');
   for(const token of ['v0852-open-panel-left','v0852-open-panel-right','v0852-open-panel',
@@ -162,9 +163,9 @@ describe('v0.8.52 visual regression — fixed desktop phone geometry and reliabl
   expect(read('tests/v0846-urban-final-integration.test.ts')).toContain('city-overview.webp');
   expect(read('tests/v0849-hud-liquid-particles.test.ts')).toContain('108eb1e5f1c3f45f');
   expect(read('src/game/state/storage.ts')).toContain('ember-chronicles-prototype-v1');
-  expect(read('src/styles/main.scss').trimEnd()).toMatch(/@import "v0854-restore-chapters";$/);
-  expect(JSON.parse(read('package.json')).version).toBe('0.8.54');
-  expect(JSON.parse(read('package-lock.json')).packages[''].version).toBe('0.8.54');
+  expect(read('src/styles/main.scss').trimEnd()).toMatch(/@import "v0855-lifecycle-performance-glow";$/);
+  expect(JSON.parse(read('package.json')).version).toBe('0.8.55');
+  expect(JSON.parse(read('package-lock.json')).packages[''].version).toBe('0.8.55');
  });
  it('renders a truthful current UI Lab release identifier and reports the smaller metal dimensions',()=>{
   const ui=render(createElement(MemoryRouter,null,createElement(UiShowcasePage)));

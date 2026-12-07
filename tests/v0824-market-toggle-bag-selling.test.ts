@@ -11,7 +11,7 @@ const read=(path:string)=>readFileSync(new URL('../'+path,import.meta.url),'utf8
 const ui=read('src/features/market/BlackMarketPage.tsx');
 const css=read('src/styles/_v0824-market-toggle.scss');
 const icon=read('src/features/market/MarketTradeSwitchIcon.tsx');
-const reducer=read('src/game/engine/resolve.ts');
+const reducer=read('src/game/engine/marketReducer.ts');
 
 describe('v0.8.24 black market whole-rail switch',()=>{
  it('has exactly one accessible mode toggle and uses the original switch/reset flow',()=>{

@@ -48,7 +48,7 @@ describe('v0.8.57 — focus lifecycle and market re-render optimization',()=>{
   ];
   for(const path of paths){
    const source=read(path);
-   expect(source).toContain('useModalFocus<HTMLElement>(true,onClose)');
+   expect(source).toMatch(/useModalFocus<(HTMLElement|HTMLDivElement)>\(true,onClose\)/);
    expect(source).toContain('ref={dialogRef} tabIndex={-1}');
    expect(source).toContain('aria-modal="true"');
    expect(source).not.toContain("document.addEventListener('keydown'");
@@ -63,9 +63,9 @@ describe('v0.8.57 — focus lifecycle and market re-render optimization',()=>{
   const c=read('src/features/chapter/ChapterPage.tsx');
   for(const k of [
    'useModalFocus<HTMLElement>(confirmLootExit',
-   'useModalFocus<HTMLElement>(showHand&&!!chosenId',
+   'useModalFocus<HTMLDivElement>(showHand&&!!chosenId',
    'useModalFocus<HTMLElement>(skillPrompt',
-   'useModalFocus<HTMLElement>(showStory',
+   'useModalFocus<HTMLDivElement>(showStory',
    'ref={lootDialogRef} tabIndex={-1}',
    'ref={skillDialogRef} tabIndex={-1}',
    'ref={promptDialogRef} tabIndex={-1}',

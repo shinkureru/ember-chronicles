@@ -103,7 +103,7 @@ describe('v0.8.56 — real combat & market lifecycle ownership',()=>{
   const modal=read('src/hooks/useModalFocus.ts');
   for(const keyword of ['useManagedAnimationFrame','document.activeElement',
    "event.key==='Escape'","event.key!=='Tab'",
-   'dialog.contains(current)','dialog.addEventListener','previous.focus']){
+   'resolveModalTabWrap(items.length,currentIndex,event.shiftKey)','dialog.addEventListener','previous.focus']){
    if(keyword==='dialog.addEventListener')expect(modal).not.toContain(keyword);
    else expect(modal).toContain(keyword);
   }

@@ -130,7 +130,7 @@ describe('v0.8.24 seller catalog equals the actual backpack, not vendor whitelis
    "type:'MARKET_BUY_ITEM'","type:'MARKET_SELL_ITEM'",
    "type:'MARKET_BUY'","type:'MARKET_SELL'",
    'getVendorStockKey(vendor.id,item.id)',
-   'bagWeight(s.bag)+item.weight<=15',
+   'currentBagWeight+item.weight<=15',
    's.protectedItems.includes(item.id)',
    'equipped.includes(item.id)','protectedWeapon(item.id)',
    'market-v13__filters','market-v13__extra-filters',

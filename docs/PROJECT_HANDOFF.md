@@ -1,6 +1,13 @@
 # 餘燼紀事｜永久跨對話開發交接（PROJECT_HANDOFF）
 
-## v0.8.64｜DEV 隔離診斷與可重現沙盒（待最新 HEAD 驗收）
+## v0.8.65｜第一階段工程總驗收（待最新 HEAD 驗收）
+- #94 已合併、main 22ad936、Pages 47944485966 成功，643 tests、16 samples、React/DEV fixture 全綠；JS gzip233974、CSS134450、圖片7167584；真輸入16.7–16.8ms/0 Long Task，合成冷點283.4ms/282ms Long Task，暖選16.8ms。工程七批均已部署，仍追蹤冷點波動。
+- 新 production player-journey.mjs：CI 專屬 profile/固定午間 clock offset、實際正式 UI 合成 button.click，驗證倉庫存領、黑市購買、消耗品、旅店付費、路由、兩關準備進入/導航鎖/背包/劇情/觀察、撤退取消與確認、獨立 loot boundary fixture 解鎖、第三關 planned、reload 進度/經濟/物資/RNG。原 16 samples、React/DEV fixture 與門檻保留；2 項合約測試。非完整通關、所有分支或真機驗收。
+- docs/V0865_INTEGRATION_QA.md 記錄範圍；本批只改 QA、版本與文件，不調玩法/素材/存檔 schema。單一 PR、最新 HEAD 全綠後使用者自行 merge。後續依實測處理關卡體驗。
+
+---
+
+## v0.8.64｜DEV 隔離診斷與可重現沙盒（已合併／部署）
 - #93 已合併、main a635463、Pages 47940606724 成功：637 tests、16 段效能及 React fixture；城鎮/關卡16.8ms、真輸入max33.4ms/0 long task，合成冷點233.4ms/233ms long task，桌面城鎮33.3ms；JS gzip234035、CSS134450、圖片7167584 bytes。
 - 原 DevPage 直接 dispatch DEBUG 與清除存檔，改為玩家唯讀＋按需 catalog/current save 診斷＋獨立記憶體 sandbox；固定 seed、職業、兩關五場景、固定台北時間，原 reducer action/反擊步進、100步紀錄及重播比對，不修改活躍存檔。不是完整 UI/技能/跨頁 replay。
 - Opt-in DEV rAF/Long Task 監測約每秒更新，背景/停用/卸載清理；不支援明示。DEV lazy route build gate，正式 /dev NotFound，dist marker 檢查；原原型設定重設與家具示範不在本批移除範圍。新增 6 Vitest、獨立 Chromium DEV fixture；原16效能+React fixture及門檻保留。無新依賴、玩法、素材、存檔 key/version 改動。

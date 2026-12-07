@@ -11,6 +11,7 @@ import {gzipSync} from 'node:zlib';
 import {build} from 'esbuild';
 import {subscriptionSmoke} from './subscription-smoke.mjs';
 import {devToolsSmoke} from './dev-tools-smoke.mjs';
+import {playerJourney} from './player-journey.mjs';
 import {audioProbeSource,marketDiagnostics} from './market-input-trace.mjs';
 
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -247,6 +248,8 @@ async function main(){
  report.samples.push(await sample(cdp,'desktop-mission-scene','void 0',2000));
  if(report.samples.find(x=>x.name==='desktop-locked-iphone-overview')?.viewportWidth!==390)
   throw new Error('Desktop no longer uses 390px iPhone frame');
+ await setViewport(cdp,true);
+ report.playerJourney=await playerJourney(cdp,rootUrl,seeds,pageReady,waitFor);
  report.reactSubscriptions=await subscriptionSmoke(cdp);
  report.devTools=await devToolsSmoke(cdp);
  if(collectedErrors.length)throw new Error('Browser runtime exceptions: '+JSON.stringify(collectedErrors));

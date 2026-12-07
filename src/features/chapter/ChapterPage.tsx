@@ -46,9 +46,9 @@ export default function ChapterPage(){
  const [pendingOrigin,setPendingOrigin]=useState<{x:number;y:number}|null>(null);
  // Hook order stays unconditional across all four inline dialogs.
  const lootDialogRef=useModalFocus<HTMLElement>(confirmLootExit,()=>setConfirmLootExit(false));
- const skillDialogRef=useModalFocus<HTMLElement>(showHand&&!!chosenId,()=>setShowHand(false));
+ const skillDialogRef=useModalFocus<HTMLDivElement>(showHand&&!!chosenId,()=>setShowHand(false));
  const promptDialogRef=useModalFocus<HTMLElement>(skillPrompt,()=>{setSkillPrompt(false);setPendingOrigin(null)});
- const storyDialogRef=useModalFocus<HTMLElement>(showStory,()=>setShowStory(false));
+ const storyDialogRef=useModalFocus<HTMLDivElement>(showStory,()=>setShowStory(false));
  const [flight,setFlight]=useState<AttackFlight|null>(null);
  const [executing,setExecuting]=useState(false);
  const executingRef=useRef(false);

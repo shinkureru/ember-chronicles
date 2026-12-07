@@ -116,7 +116,7 @@ describe('v0.8.57 — focus lifecycle and market re-render optimization',()=>{
   expect(read('src/game/state/storage.ts')).toContain('ember-chronicles-prototype-v1');
   expect(read('src/features/chapter/ChapterPage.tsx')).toContain('useScheduledTimeouts()');
   expect(read('src/styles/main.scss').trimEnd()).toMatch(/@import "v0855-lifecycle-performance-glow";$/);
-  expect(JSON.parse(read('package.json')).version).toBe('0.8.57');
-  expect(JSON.parse(read('package-lock.json')).packages[''].version).toBe('0.8.57');
+  expect(JSON.parse(read('package.json')).version).toBe('0.8.58');
+  expect(JSON.parse(read('package-lock.json')).packages[''].version).toBe('0.8.58');
  });
 });

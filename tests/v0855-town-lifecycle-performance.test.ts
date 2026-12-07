@@ -157,7 +157,7 @@ describe('v0.8.55 — lifecycle-correct town navigation, smooth visuals and rari
   expect(read('tests/v0846-urban-final-integration.test.ts')).toContain('city-overview.webp');
   expect(read('tests/v0849-hud-liquid-particles.test.ts')).toContain('108eb1e5f1c3f45f');
   expect(read('src/styles/main.scss').trimEnd()).toMatch(/@import "v0855-lifecycle-performance-glow";$/);
-  expect(JSON.parse(read('package.json')).version).toBe('0.8.57');
-  expect(JSON.parse(read('package-lock.json')).packages[''].version).toBe('0.8.57');
+  expect(JSON.parse(read('package.json')).version).toBe('0.8.58');
+  expect(JSON.parse(read('package-lock.json')).packages[''].version).toBe('0.8.58');
  });
 });

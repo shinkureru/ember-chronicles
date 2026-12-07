@@ -1,5 +1,6 @@
 import {useEffect,useRef} from 'react';
 import {useManagedAnimationFrame} from './usePageLifecycle';
+import {resolveModalTabWrap} from './modalFocusNavigation';
 
 /** Traps Tab inside the *actual* trading dialog, handles Escape, and returns
  * focus to the invoking item after the dialog closes. No document listeners
@@ -25,12 +26,9 @@ export function useModalFocus<T extends HTMLElement>(open:boolean,onDismiss:()=>
    if(event.key!=='Tab')return;
    const items=focusable();
    if(items.length===0){event.preventDefault();dialog.focus();return}
-   const first=items[0]!,last=items[items.length-1]!,current=document.activeElement;
-   if(event.shiftKey&&(current===first||!dialog.contains(current))){
-    event.preventDefault();last.focus();
-   }else if(!event.shiftKey&&(current===last||!dialog.contains(current))){
-    event.preventDefault();first.focus();
-   }
+   const currentIndex=items.indexOf(document.activeElement as HTMLElement);
+   const wrapTo=resolveModalTabWrap(items.length,currentIndex,event.shiftKey);
+   if(wrapTo!==null){event.preventDefault();items[wrapTo]!.focus()}
   };
   document.addEventListener('keydown',keydown,true);
   return()=>{

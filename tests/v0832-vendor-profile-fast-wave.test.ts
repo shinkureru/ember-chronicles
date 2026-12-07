@@ -122,8 +122,8 @@ describe('v0.8.32 twice-faster regional waves with half bounce',()=>{
   expect(read('src/styles/main.scss').trimEnd()).toMatch(/@import "v0855-lifecycle-performance-glow";$/);
  });
  it('keeps clocks and hunger untouched, with only this minor version updated',()=>{
-  expect(JSON.parse(read('package.json')).version).toBe('0.8.55');
-  expect(JSON.parse(read('package-lock.json')).packages[''].version).toBe('0.8.55');
+  expect(JSON.parse(read('package.json')).version).toBe('0.8.56');
+  expect(JSON.parse(read('package-lock.json')).packages[''].version).toBe('0.8.56');
   expect(read('src/app/GameContext.tsx')).toContain('REALTIME_CLOCK_REFRESH_MS');
   expect(read('src/game/engine/consumables.ts')).toContain('p.hunger-20');
  });

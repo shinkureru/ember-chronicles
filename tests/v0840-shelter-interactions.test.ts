@@ -153,7 +153,7 @@ describe('v0.8.40 — real-alpha selectable furniture and non-destructive hint f
   expect(home).toContain('onSelect={selectFurniture}');
   expect(home).toContain("shelterId==='warehouse'||previewWarehouse");
   expect(home).toContain('const activeSelected=selectedId&&owned.includes(selectedId)?selectedId:null');
-  expect(JSON.parse(read('package.json')).version).toBe('0.8.55');
-  expect(JSON.parse(read('package-lock.json')).packages[''].version).toBe('0.8.55');
+  expect(JSON.parse(read('package.json')).version).toBe('0.8.56');
+  expect(JSON.parse(read('package-lock.json')).packages[''].version).toBe('0.8.56');
  });
 });

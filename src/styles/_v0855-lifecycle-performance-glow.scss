@@ -186,3 +186,8 @@
  .market-v13 .market-v081__catalog .market-gold-bloom,
  .market-v13 .market-v081__catalog .urban-rarity-artwork::after{display:none!important}
 }
+
+/* Load indicator only while decoding; never block the nav for animation. */
+.city-overview-page--v0852 .city-overview-zone.is-preparing .city-overview-glass__action{
+ opacity:1;color:#f6e2bf;transition:none;
+}

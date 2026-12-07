@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import {usePageVisible} from '../../hooks/usePageLifecycle';
 import { getAmbientThoughts } from '../../game/data/ambientThoughts';
 import type { GameState } from '../../game/types';
 
@@ -18,16 +19,18 @@ const contextualThoughts=(s:GameState):string[]=>{
 };
 export default function ThoughtWhisper({state,paused}:{state:GameState;paused:boolean}){
  const [visible,setVisible]=useState<Whisper[]>([]);
+ const pageVisible=usePageVisible();
  const scene=state.sceneId,attempt=state.attempt,minute=Math.floor(state.world.minute/60);
  const danger=state.player.health<=Math.ceil(state.player.maxHealth*.35)||state.player.courage<40;
  useEffect(()=>{
   setVisible([]);
-  if(paused||state.mode!=='adventure')return;
+  if(paused||!pageVisible||state.mode!=='adventure')return;
   let active=true,sequence=0;
   let lastText='';
-  const timers:ReturnType<typeof setTimeout>[]=[];
+  let revealTimer:ReturnType<typeof setTimeout>|null=null;
+  let hideTimer:ReturnType<typeof setTimeout>|null=null;
   const schedule=(delay:number)=>{
-   const timer=setTimeout(()=>{
+   revealTimer=setTimeout(()=>{
     if(!active)return;
     const pool=contextualThoughts(state);
     const options=[...new Set(pool)].filter(line=>line!==lastText);
@@ -35,17 +38,21 @@ export default function ThoughtWhisper({state,paused}:{state:GameState;paused:bo
     lastText=text;
     const whisper:Whisper={id:++sequence,text,x:8+Math.random()*47,y:15+Math.random()*66,tilt:-8+Math.random()*15};
     setVisible([whisper]);
-    timers.push(setTimeout(()=>{if(active)setVisible([])},3900));
-    // One thought at a time, with a longer clear gap before the next.
+    if(hideTimer!==null)clearTimeout(hideTimer);
+    hideTimer=setTimeout(()=>{if(active)setVisible([])},3900);
+    // Reuse two timeout slots, instead of accumulating handles every cycle.
     schedule(19000+Math.random()*9000);
    },delay);
-   timers.push(timer);
   };
   schedule(6500+Math.random()*5500);
-  return()=>{active=false;timers.forEach(clearTimeout);};
+  return()=>{
+   active=false;
+   if(revealTimer!==null)clearTimeout(revealTimer);
+   if(hideTimer!==null)clearTimeout(hideTimer);
+  };
  // Reseed only for a new location, attempt, hour or relevant health thresholds.
  // eslint-disable-next-line react-hooks/exhaustive-deps
- },[scene,attempt,minute,danger,paused,state.mode]);
+ },[scene,attempt,minute,danger,paused,pageVisible,state.mode]);
  if(!visible.length)return null;
  return <div className="thought-whisper-layer" aria-hidden="true">
   {visible.map((whisper,index)=><span className="thought-whisper" key={whisper.id}

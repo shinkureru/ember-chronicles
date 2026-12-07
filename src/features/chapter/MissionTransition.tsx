@@ -1,4 +1,6 @@
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
+import {useScheduledTimeouts} from '../../hooks/useScheduledTimeouts';
+import {usePageVisible} from '../../hooks/usePageLifecycle';
 import EnemyPresence from './EnemyPresence';
 export type MissionTransitionKind='entry'|'enemy'|'victory'|'defeat'|'retreat';
 /** No timeout for defeat. The player must explicitly press the exit button. */
@@ -9,13 +11,23 @@ export default function MissionTransition({
  kind:MissionTransitionKind;enemyName:string;onFinish:()=>void;summary?:string|null;stageId?:1|2;
 }){
  const finishRef=useRef(onFinish);
+ const finished=useRef(false);
+ const visible=usePageVisible();
+ const {schedule,cancel,cancelAll}=useScheduledTimeouts();
  useEffect(()=>{finishRef.current=onFinish},[onFinish]);
+ useEffect(()=>{finished.current=false;cancelAll()},[kind,stageId,cancelAll]);
+ const finishOnce=useCallback(()=>{
+  if(finished.current)return; // Skip button and automatic finish cannot double-dispatch.
+  finished.current=true;
+  cancelAll();
+  finishRef.current();
+ },[cancelAll]);
  useEffect(()=>{
   const duration=TRANSITION_DURATION[kind];
-  if(duration===null)return;
-  const timer=window.setTimeout(()=>finishRef.current(),duration);
-  return()=>window.clearTimeout(timer);
- },[kind]);
+  if(duration===null||!visible)return; // Defeat remains a manual exit.
+  const timer=schedule(finishOnce,duration);
+  return()=>cancel(timer);
+ },[kind,stageId,visible,schedule,cancel,finishOnce]);
  const completed=kind==='victory'||kind==='defeat'||kind==='retreat';
  return <div className={`mission-cinematic mission-cinematic--${kind} ${completed?'mission-cinematic--ending':''}`}
   role="status" aria-live="polite" aria-label={
@@ -45,6 +57,6 @@ export default function MissionTransition({
     <p>{summary??(kind==='victory'?'終於可以離開這裡了。':'我至少還記得這次發生的事。')}</p>
     <small>{kind==='victory'?'戰利品將自動整理至倉庫。':kind==='defeat'?'本次新線索已記錄，物品不會遺失。':'撤退代價與現有情報已保存。'}</small>
    </div>}
-  <button type="button" className="mission-cinematic__skip" onClick={()=>finishRef.current()}>{kind==='defeat'?'結束戰敗 · 返回地圖':completed?'立即返回地圖':'略過'} <span>›</span></button>
+  <button type="button" className="mission-cinematic__skip" onClick={finishOnce}>{kind==='defeat'?'結束戰敗 · 返回地圖':completed?'立即返回地圖':'略過'} <span>›</span></button>
  </div>;
 }

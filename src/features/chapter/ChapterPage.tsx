@@ -25,6 +25,7 @@ import EnemyTaunt from './EnemyTaunt';
 import FieldBagDialog from './FieldBagDialog';
 import {useVerticalDragScroll} from '../../components/useVerticalDragScroll';
 import { DAMAGE_FEEDBACK_MS } from './combatFeedbackTiming';
+import {useScheduledTimeouts} from '../../hooks/useScheduledTimeouts';
 export default function ChapterPage(){
  const {state:s,dispatch}=useGame();
  const navigate=useNavigate();
@@ -44,6 +45,8 @@ export default function ChapterPage(){
  const [pendingOrigin,setPendingOrigin]=useState<{x:number;y:number}|null>(null);
  const [flight,setFlight]=useState<AttackFlight|null>(null);
  const [executing,setExecuting]=useState(false);
+ const executingRef=useRef(false);
+ const {schedule:queueVisual,cancelAll:cancelVisuals}=useScheduledTimeouts();
  const [combatHold,setCombatHold]=useState(false);
  const [lastStrike,setLastStrike]=useState<GameState['enemyStrike']>(null);
  const [cinematic,setCinematic]=useState<MissionTransitionKind|null>(()=>s.mode==='adventure'&&s.sceneId==='gate'?'entry':null);
@@ -55,8 +58,7 @@ export default function ChapterPage(){
   }
  },[s.sceneId]);
 
- const flightTimer=useRef<number|null>(null);
- const afterTimer=useRef<number|null>(null);
+
  const scene=getSceneContent(s), actions=getVisibleActions(s);
  const ambientLines=useMemo(()=>getAmbientThoughts(s.sceneId,s.attempt,s.world.minute,6,s.stageId),[s.sceneId,s.attempt,Math.floor(s.world.minute/60),s.stageId]);
  const current:ActionChoice|null=actions.find(a=>a.id===chosenId)??null;
@@ -64,12 +66,24 @@ export default function ChapterPage(){
  const usableSkillCount=current?s.hand.filter(id=>{const card=CARDS[id];return !!card&&isSkillCompatible(current,card)&&s.player.resource>=card.resourceCost}).length:0;
  useEffect(()=>{setChosenId(null);setSkillId(null);setShowHand(false);setConfirmLootExit(false);},[s.sceneId,s.attempt]);
 
- useEffect(()=>()=>{if(flightTimer.current!==null)window.clearTimeout(flightTimer.current);if(afterTimer.current!==null)window.clearTimeout(afterTimer.current);},[]);
+ // A new attempt/stage or ending invalidates ONLY presentation timers.
+ // The CHOOSE reducer itself stays authoritative for combat and rewards.
+ useEffect(()=>{
+  cancelVisuals();
+  executingRef.current=false;
+  setFlight(null);setExecuting(false);setCombatHold(false);
+ },[s.attempt,s.stageId,cancelVisuals]);
+ useEffect(()=>{
+  if(s.mode!=='result'&&s.mode!=='home')return;
+  cancelVisuals();
+  executingRef.current=false;
+  setFlight(null);setExecuting(false);setCombatHold(false);
+ },[s.mode,cancelVisuals]);
  // Preserve the on-screen damage number after the reducer clears its short attack phase.
  useEffect(()=>{if(s.enemyStrike)setLastStrike(s.enemyStrike);},[s.enemyStrike?.id]);
  useEffect(()=>setLastStrike(null),[s.attempt,s.stageId]);
  const performUse=(origin:{x:number;y:number},choice:ActionChoice,chosenSkill:string|null)=>{
-  if(executing||s.enemyCounter)return;
+  if(executingRef.current||executing||s.enemyCounter)return;
   const dispatchChoice=()=>{
    dispatch({type:'CHOOSE',choiceId:choice.id,skillId:chosenSkill});
    setChosenId(null);setSkillId(null);
@@ -79,18 +93,21 @@ export default function ChapterPage(){
    const enemyRect=document.querySelector('[data-combat-target="true"]')?.getBoundingClientRect();
    if(!enemyRect){dispatchChoice();return;}
    const kind=ATTACK_CARDS[choice.attackCardId]?.requiredItemId??'pen';
+   executingRef.current=true;
    setExecuting(true);
    setFlight({id:Date.now(),kind,x:origin.x,y:origin.y,targetX:enemyRect.left+enemyRect.width*.50,targetY:enemyRect.top+enemyRect.height*.52});
-   flightTimer.current=window.setTimeout(()=>{
+   queueVisual(()=>{
     setCombatHold(true);setFlight(null);
     dispatchChoice();
-    afterTimer.current=window.setTimeout(()=>{setCombatHold(false);setExecuting(false)},DAMAGE_FEEDBACK_MS.enemyFallHold);
+    queueVisual(()=>{
+     setCombatHold(false);setExecuting(false);executingRef.current=false;
+    },DAMAGE_FEEDBACK_MS.enemyFallHold);
    },510);
    playCue('card');
   }else dispatchChoice();
  };
  const requestUse=(origin:{x:number;y:number})=>{
-  if(!current||executing||s.enemyCounter){if(s.enemyCounter)playCue('warning');return;}
+  if(!current||executingRef.current||executing||s.enemyCounter){if(s.enemyCounter)playCue('warning');return;}
   if(usableSkillCount>0&&!skillId&&!skipSkillPrompt){
    setPendingOrigin(origin);setRememberSkip(false);setSkillPrompt(true);playCue('warning');return;
   }

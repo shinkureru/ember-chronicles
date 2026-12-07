@@ -157,8 +157,8 @@ describe('v0.8.35 final integration: real time, hunger, equipment, market and UI
   expect(ctx).toContain("type:'WORLD_CLOCK_SYNC'");
   expect(ctx).not.toContain('WORLD_CLOCK_TICK');
   expect(resolver).not.toContain('advanceTime(');
-  expect(JSON.parse(read('package.json')).version).toBe('0.8.56');
-  expect(JSON.parse(read('package-lock.json')).packages[''].version).toBe('0.8.56');
+  expect(JSON.parse(read('package.json')).version).toBe('0.8.57');
+  expect(JSON.parse(read('package-lock.json')).packages[''].version).toBe('0.8.57');
  });
  it('keeps warnings visible, mobile cost lines untruncated, scrollable short modals and reduced motion',()=>{
   const css=read('src/styles/_v0835-final-integrated.scss');

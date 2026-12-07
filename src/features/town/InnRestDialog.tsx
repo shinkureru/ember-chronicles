@@ -1,4 +1,5 @@
 import {BedDouble,HeartPulse,Utensils,Coins,X} from 'lucide-react';
+import {useModalFocus} from '../../hooks/useModalFocus';
 import {createPortal} from 'react-dom';
 import {useEffect,useState} from 'react';
 import { useGame } from '../../app/GameContext';
@@ -11,22 +12,18 @@ import {useVerticalDragScroll} from '../../components/useVerticalDragScroll';
 const BED_OPTIONS:RestServiceId[]=['rest_cot','rest_private','rest_short'];
 export default function InnRestDialog({serviceId,onClose,onConfirm}:{serviceId:RestServiceId;onClose:()=>void;onConfirm:(selected:RestServiceId)=>void}){
  const {state:s,pauseClock}=useGame();
+ const dialogRef=useModalFocus<HTMLElement>(true,onClose);
  const [selected,setSelected]=useState<RestServiceId>(serviceId);
  const innerScroll=useVerticalDragScroll();
  const preview=previewInnRest(s,selected);
   const hunger=townHungerProjection(s,selected);
   const hungerWarning=hungerRisk(s.player.hunger,hunger.projectedHunger);
- useEffect(()=>{
-  pauseClock('dialog',true);
-  const onEscape=(event:KeyboardEvent)=>{if(event.key==='Escape')onClose()};
-  document.addEventListener('keydown',onEscape);
-  return()=>{document.removeEventListener('keydown',onEscape);pauseClock('dialog',false)};
- },[onClose,pauseClock]);
+ useEffect(()=>{pauseClock('dialog',true);return()=>pauseClock('dialog',false)},[pauseClock]);
  const service=TOWN_SERVICES.find(x=>x.id===selected)!;
  const blocked=getTownServiceLock(s,selected);
  const percent=(x:number,max:number)=>Math.round(x/Math.max(1,max)*100);
  return createPortal(<div className="inn-rest-backdrop" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget)onClose()}}>
-  <section className="inn-rest-dialog" role="dialog" aria-modal="true" aria-label="出租床位恢復預測">
+  <section ref={dialogRef} tabIndex={-1} className="inn-rest-dialog" role="dialog" aria-modal="true" aria-label="出租床位恢復預測">
    <header><BedDouble size={22}/><div><small>REST / PREVIEW</small><h3>{service.name}</h3></div>
     <button type="button" onClick={onClose} aria-label="關閉休息預覽"><X size={18}/></button></header>
    <div className="inn-rest-dialog__scroll" ref={innerScroll.scrollRef} tabIndex={0} role="region"

@@ -1,3 +1,4 @@
+import {memo} from 'react';
 import {Link} from 'react-router-dom';
 import {LoaderCircle,RefreshCw,ArrowLeft} from 'lucide-react';
 import type {MarketSceneLoadState} from './useMarketSceneLoad';
@@ -5,7 +6,7 @@ import type {MarketSceneLoadState} from './useMarketSceneLoad';
 /** Full viewport cover on entry. Does not mount the trading UI before the
  * merchant scene is decoded; failures offer explicit retry/navigation.
  */
-export default function MarketLoadingScreen({
+const MarketLoadingScreen=memo(function MarketLoadingScreen({
  status,onRetry,
 }:{status:Exclude<MarketSceneLoadState,'ready'>;onRetry:()=>void}){
  return <div className="market-v0825__loading" role={status==='error'?'alert':'status'}
@@ -22,4 +23,5 @@ export default function MarketLoadingScreen({
    </div>}
   </div>
  </div>;
-}
+});
+export default MarketLoadingScreen;

@@ -31,3 +31,12 @@
 - `EnemyTaunt`、`ThoughtWhisper`、`MarketIdleSpeech` 和 `BlackMarketSceneArt` 都使用 v0855 的 usePageVisible/useVisualEffectsEnabled 訂閱，自己的 effect 只擁有 interval/timeout 與相對應 cleanup。ThoughtWhisper 僅保留兩個計時器欄位，不能持續累積 handle 陣列。
 - `useModalFocus` 僅在真實市場交易 dialog 開啟時安裝鍵盤焦點限制及 Escape；關閉後恢復觸發商品焦點。此 Hook 不是遊戲規則，紫金 readonly preview 沒有 modal。
 - 黑市 `useMarketSceneLoad` 原有 unmount active flag＋decode/error/retry 已符合生命週期要求，此批未強制改寫。未改的 Dialog/戰鬥其他視覺效果仍須後續逐一驗收。
+
+
+## v0.8.57：標準化全部主要模態 Dialog + 市集 memoize（已實作）
+
+- `useModalFocus` 對父層 inline `onClose` 使用 ref 承接最新 callback，`[open,requestFrame]` 作為訂閱生命週期，不因每次遊戲 state 更新重裝 keydown。閉合清理需先 cancelAnimationFrame 再恢復觸發按鈕焦點。
+- 新 `resolveModalTabWrap(length,currentIndex,reverse)` 純函式判斷 Tab/Shift+Tab 循環。事件監聽只由 Hook 持有；別在頁面或 Portal 裡再次監聽 Escape，防止一個 Escape 關掉兩層彈窗。
+- 7 個獨立模態窗 + ChapterPage 4 個 inline 模態窗在 React 元件最上層無條件呼叫 Hook，掛到真實 `role="dialog"/"alertdialog" aria-modal="true"` 的可聚焦 DOM，確保螢幕閱讀器／鍵盤可達。
+- 市場 `offers` 的 useMemo 僅依賴能實際改變售價、庫存或可交易性的欄位，不依賴整個 `s`（因時間同步會產生新 state）。世界時間仍透過 vendor.id 判斷輪班，原 reducer/交易檢查不變。
+- `useMarketSceneLoad.retry` 應使用 useCallback([key])，配合 memo 的 MarketLoadingScreen；不能對失敗場景自動跳過 15 秒 timeout 與明確重試畫面。真正 FPS 改善仍以實機 profiler 比對，不可僅靠來源碼推論。

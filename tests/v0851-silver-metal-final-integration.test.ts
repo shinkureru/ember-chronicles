@@ -184,7 +184,7 @@ describe('v0.8.51 — final metal texture and entire seventh-round regression',(
   const old=read('tests/v0846-urban-final-integration.test.ts');
   for(const file of ['city-overview.webp','outer-ring.webp','steam-street.webp','old-core.webp',
    'background_empty.jpg','background_full.jpg','bed.png','computer.png'])expect(old).toContain(file);
-  expect(JSON.parse(read('package.json')).version).toBe('0.8.56');
-  expect(JSON.parse(read('package-lock.json')).version).toBe('0.8.56');
+  expect(JSON.parse(read('package.json')).version).toBe('0.8.57');
+  expect(JSON.parse(read('package-lock.json')).version).toBe('0.8.57');
  });
 });

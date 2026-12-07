@@ -86,3 +86,11 @@
 - 建立 createTimeoutRegistry/useScheduledTimeouts，關卡 510ms projectile 與敵人傷害保持原本時序、卸載與新 attempt 時取消；略過任務與自動結束只允許結束一次，戰敗仍由玩家按鈕結束。
 - EnemyTaunt/ThoughtWhisper/MarketIdleSpeech/BlackMarketSceneArt 接入頁面可見性 Hook，背景停止語音/心聲/輪播；心聲常駐 timeout 僅兩槽，不再無限增長。
 - 正式黑市交易對話框加 Tab trap、Escape、焦點恢復；紫金展示不彈出交易視窗。保留 useMarketSceneLoad 原有 active flag/timeout/retry（已稽核）。新增 fake-timer 專項測試與人工 QA 文件，既有關卡／城鎮／HUD／存檔不變。
+
+
+## v0.8.57｜主要遊戲對話框與黑市渲染第三階段（2026-12-07）
+
+- PR #84 已 Merge，最新 main 502692cec21968c87517d251d9faf931f157b0d8；本批一個 PR，由使用者自行 Merge。
+- useModalFocus 最新 callback ref + RAF cancel cleanup，7 個正式獨立模態窗及 4 個 ChapterPage inline 模態窗統一 Tab / Shift+Tab / Escape / focus restore；共用純焦點邊界判斷測試。
+- 黑市 useMemo 依商品真正相關 state 欄位，不再讓世界時鐘同時重算全部商品；場景重試 callback 用 useCallback，MarketLoadingScreen React.memo。經濟、原圖、存檔不變。
+- tests/v0857-modal-focus-market-render.test.ts + docs/V0857_DIALOG_MARKET_RENDER_QA.md、永久交接及 React Hook 生命週期規範同步。

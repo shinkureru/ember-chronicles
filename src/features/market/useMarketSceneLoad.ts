@@ -1,4 +1,4 @@
-import {useEffect,useState} from 'react';
+import {useCallback,useEffect,useState} from 'react';
 import {getMarketSceneUrls} from './BlackMarketSceneArt';
 
 export type MarketSceneLoadState='loading'|'ready'|'error';
@@ -57,8 +57,12 @@ export function useMarketSceneLoad(sceneAssets:readonly string[]){
    window.clearTimeout(timeout);
   };
  },[key,attempt]);
+ const retry=useCallback(()=>{
+  setSnapshot({key,status:'loading'});
+  setAttempt(i=>i+1);
+ },[key]);
  return {
   status:sceneAssets.length===0?'ready':snapshot.key===key?snapshot.status:'loading',
-  retry:()=>{setSnapshot({key,status:'loading'});setAttempt(i=>i+1);},
+  retry,
  };
 }

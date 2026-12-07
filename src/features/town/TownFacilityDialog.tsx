@@ -1,4 +1,5 @@
 import {useEffect,useState} from 'react';
+import {useModalFocus} from '../../hooks/useModalFocus';
 import {createPortal} from 'react-dom';
 import {Check,ChevronRight,Utensils,Coins,Info,LockKeyhole,MessageCircle,Sparkles,Target,ClipboardList,Droplets,UtensilsCrossed,Wine,X} from 'lucide-react';
 import {useGame} from '../../app/GameContext';
@@ -24,6 +25,7 @@ const skillGroups:{name:string;attributes:AttributeId[]}[]=[
  * detail panel below the eight facility buttons on the town overview. */
 export default function TownFacilityDialog({facility,onClose,backLabel='返回避難所'}:{facility:SecondaryTownFacility;onClose:()=>void;backLabel?:string}){
  const {state:s,dispatch,pauseClock}=useGame();
+ const dialogRef=useModalFocus<HTMLElement>(true,onClose);
  const [attribute,setAttribute]=useState<AttributeId>('observation');
  const [hasAction,setHasAction]=useState(false);
  const [tavernTab,setTavernTab]=useState<'rumors'|'noticeboard'>('rumors');
@@ -35,12 +37,7 @@ export default function TownFacilityDialog({facility,onClose,backLabel='返回�
  const isOpen=isTownOpen(displayFacility,s.world.minute);
  const services=TOWN_SERVICES.filter(x=>x.facility===displayFacility);
  const town=s.town;
- useEffect(()=>{
-  pauseClock('dialog',true);
-  const onEscape=(event:KeyboardEvent)=>{if(event.key==='Escape')onClose()};
-  document.addEventListener('keydown',onEscape);
-  return()=>{pauseClock('dialog',false);document.removeEventListener('keydown',onEscape)};
- },[onClose,pauseClock]);
+ useEffect(()=>{pauseClock('dialog',true);return()=>pauseClock('dialog',false)},[pauseClock]);
  const enact=(serviceId:string)=>{
   if(getTownServiceLock(s,serviceId,attribute))return;
   dispatch({type:'TOWN_SERVICE',serviceId,attribute});
@@ -48,7 +45,7 @@ export default function TownFacilityDialog({facility,onClose,backLabel='返回�
   playCue(serviceId==='train'?'reward':'confirm');
  };
  return createPortal(<div className="town-facility-overlay" role="presentation" onMouseDown={event=>{if(event.target===event.currentTarget)onClose()}} onPointerDown={event=>event.stopPropagation()} onPointerMove={event=>event.stopPropagation()} onPointerUp={event=>event.stopPropagation()}>
-  <section className="town-facility-dialog urban-metal-surface--v0851 urban-metal-surface--secondary" role="dialog" aria-modal="true" aria-label={active.name}>
+  <section ref={dialogRef} tabIndex={-1} className="town-facility-dialog urban-metal-surface--v0851 urban-metal-surface--secondary" role="dialog" aria-modal="true" aria-label={active.name}>
    <header className="town-facility-dialog__head">
     <span className="town-v15__scene-icon"><Icon size={27}/></span>
     <div className="town-facility-dialog__heading">

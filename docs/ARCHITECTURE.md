@@ -32,3 +32,7 @@ GameContext 保留唯一 useReducer；GameSlicesProvider 同一 render 投影五
 
 ## v0.8.63｜資料完整性
 唯讀 validateCatalog 與 saveDiagnostics 回傳具路徑的 diagnostics；僅由 CI 或後續 DEV 工具按需調用，不增加玩家 render/save path 開銷。原資料、schema、loader 與 reducer 行為不變。原始存檔異常的自動備份/修復另議，不將 diagnostics 當作全量 schema。
+
+
+## v0.8.64｜DEV 工具隔離
+開發工具以 import.meta.env.DEV lazy route 隔離，不在正式 bundle 中執行；sandbox 是 detached fixture（非第二份玩家 state），使用原 reducer 且無 GameContext dispatch/storage。唯讀診斷按需執行，效能監測由 DEV 面板生命週期擁有。參見 V0864_DEV_TOOLS.md。

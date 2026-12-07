@@ -1,6 +1,6 @@
 import { HashRouter, Route, Routes, Navigate, useLocation } from 'react-router-dom';
 import { RotateCcw, ShieldAlert } from 'lucide-react';
-import { memo, useState, type ReactNode } from 'react';
+import { lazy, Suspense, memo, useState, type ReactNode } from 'react';
 import { GameProvider, useGameNavigation } from './GameContext';
 import BootSplash from './BootSplash';
 import {resetPrototypeAndReload} from '../game/state/storage';
@@ -13,13 +13,14 @@ import CardsPage from '../features/cards/CardsPage';
 import PreparationPage from '../features/preparation/PreparationPage';
 import WarehousePage from '../features/inventory/WarehousePage';
 import CharacterPage from '../features/player/CharacterPage';
-import DevPage from '../features/dev/DevPage';
 import TownPage from '../features/town/TownPage';
 import TownOverviewPage from '../features/town/TownOverviewPage';
 import TownDistrictPage from '../features/town/TownDistrictPage';
 import BlackMarketPage from '../features/market/BlackMarketPage';
 import OnboardingPage from '../features/onboarding/OnboardingPage';
 import ChapterMapPage from '../features/world-map/ChapterMapPage';
+
+const DevPage=import.meta.env.DEV?lazy(()=>import('../features/dev/DevPage')):null;
 
 function SettingsPage(){
  const [tab,setTab]=useState('audio');const [resetError,setResetError]=useState(false);
@@ -49,7 +50,7 @@ const GameRoutes=memo(function GameRoutes(){
   <Route path="/warehouse" element={<WarehousePage/>}/>
   <Route path="/character" element={<CharacterPage/>}/>
   <Route path="/settings" element={<SettingsPage/>}/>
-  <Route path="/dev" element={<DevPage/>}/>
+  {DevPage&&<Route path="/dev" element={<Suspense fallback={<section className="surface-card">載入開發工具…</section>}><DevPage/></Suspense>}/> }
   <Route path="*" element={<NotFound/>}/>
  </Routes>;
 });

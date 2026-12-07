@@ -10,6 +10,7 @@ import {join,resolve} from 'node:path';
 import {gzipSync} from 'node:zlib';
 import {build} from 'esbuild';
 import {subscriptionSmoke} from './subscription-smoke.mjs';
+import {devToolsSmoke} from './dev-tools-smoke.mjs';
 import {audioProbeSource,marketDiagnostics} from './market-input-trace.mjs';
 
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -92,6 +93,10 @@ function buildSizes(){
   }
  };
  visit(distRoot);
+ for(const file of files.filter(f=>f.name.endsWith('.js'))){
+  const js=readFileSync(join(distRoot,file.name),'utf8');
+  if(js.includes('ember-dev-sandbox-v0864')||js.includes('Invalid sandbox config')||js.includes('Unsupported sandbox action'))throw Error('DEV tools leaked into production: '+file.name);
+ }
  const total=ext=>files.filter(f=>f.name.endsWith(ext)).reduce((n,f)=>n+f.bytes,0);
  const gzipBytes=ext=>files.filter(f=>f.name.endsWith(ext)).reduce(
   (n,f)=>n+gzipSync(readFileSync(join(distRoot,f.name))).length,0);
@@ -233,6 +238,9 @@ async function main(){
  await cdp.eval('location.hash="#/town"');
  await pageReady(cdp,'[data-town-district]');
  report.samples.push(await sample(cdp,'desktop-locked-iphone-overview','void 0',1800));
+ await cdp.eval('location.hash="#/dev"');
+ await waitFor(()=>cdp.eval("document.querySelector('h2')?.textContent==='找不到這個頁面'"),10000,'production DEV route denied');
+ report.productionDevRouteDenied=true;
  await cdp.eval('localStorage.setItem("ember-chronicles-prototype-v1",'+
   JSON.stringify(JSON.stringify(seeds.chapter))+');location.hash="#/chapter";location.reload()');
  await pageReady(cdp,'.chapter-live',20000);
@@ -240,6 +248,7 @@ async function main(){
  if(report.samples.find(x=>x.name==='desktop-locked-iphone-overview')?.viewportWidth!==390)
   throw new Error('Desktop no longer uses 390px iPhone frame');
  report.reactSubscriptions=await subscriptionSmoke(cdp);
+ report.devTools=await devToolsSmoke(cdp);
  if(collectedErrors.length)throw new Error('Browser runtime exceptions: '+JSON.stringify(collectedErrors));
  writeFileSync('perf-report.json',JSON.stringify(report,null,2)+'\n');
  console.log('BROWSER PERFORMANCE PASSED: '+report.samples.length+' real browser samples, 0 JS exceptions');

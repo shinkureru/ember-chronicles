@@ -16,3 +16,6 @@
 
 
 v0.8.63：資料驗證必跑 `tests/v0863-data-save-validation.test.ts`（全套 npm test 已涵蓋）。正向真 catalog 與遷移後 save，負向重複 ID、缺失引用、無勝利出口、無效數字；失敗報告附 path。保留原效能 smoke/trace/React fixture。
+
+
+v0.8.64：正式 dist 排除 DEV marker、#/dev 無入口；獨立 Chromium DEV fixture 驗證診斷、replay、save isolation、監測停止。保留既有所有效能情境。操作參見 V0864_DEV_TOOLS.md。

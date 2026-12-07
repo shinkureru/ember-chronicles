@@ -23,6 +23,5 @@ const MarketLoadingScreen=memo(function MarketLoadingScreen({
    </div>}
   </div>
  </div>;
-}
 });
 export default MarketLoadingScreen;

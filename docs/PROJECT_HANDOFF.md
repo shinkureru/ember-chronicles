@@ -1,5 +1,11 @@
 # 餘燼紀事｜永久跨對話開發交接（PROJECT_HANDOFF）
 
+## v0.8.60｜黑市首點診斷（進行中）
+- #89 已合併，main `a7710e9`，Pages `47843227606` 成功。原 616 tests、8 Chromium samples。單一 PR、不自行合併。
+- 第一階段：保留原 smoke 及門檻，加入 CDP mousePressed/mouseReleased 真實瀏覽器輸入、兩次 audio-on 與 muted 冷/暖獨立 document reload，trace renderer main thread 分類（script/style/layout/paint/composite，區間可重疊，不是 GPU 或 React 專屬成本），測 AudioContext constructor/resume/decode 同步呼叫時間及 fetch 次數；raw trace 上傳。先量測再修正，不宣稱已優化。
+
+---
+
 ## 工程批次 v0.8.59｜永久規範及自動化架構邊界（待 PR 驗收）
 
 - **起點**：#87 已 Merge，main `d7f2fedd7256842d7b98edd4938e1a97a2b85353`，Pages run `47841794858` build/deploy 成功，610 Vitest、8 Chromium 樣本、0 JS exceptions。無其他 open PR。關聯 Issue #88。

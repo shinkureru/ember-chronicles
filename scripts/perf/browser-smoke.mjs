@@ -9,6 +9,7 @@ import {tmpdir} from 'node:os';
 import {join,resolve} from 'node:path';
 import {gzipSync} from 'node:zlib';
 import {build} from 'esbuild';
+import {audioProbeSource,marketDiagnostics} from './market-input-trace.mjs';
 
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function waitFor(check,ms=15000,label='condition'){
@@ -27,9 +28,10 @@ const collectedErrors=[];
 let preview,chrome,socket,profile;
 class CDP{
  constructor(websocket){
-  this.ws=websocket;this.id=0;this.pending=new Map();
+  this.ws=websocket;this.id=0;this.pending=new Map();this.listeners=new Set();
   websocket.addEventListener('message',event=>{
    const data=JSON.parse(String(event.data));
+   for(const listener of this.listeners)listener(data);
    if(data.id){
     const pending=this.pending.get(data.id);
     if(!pending)return;
@@ -42,6 +44,7 @@ class CDP{
    }
   });
  }
+ listen(listener){this.listeners.add(listener);return ()=>this.listeners.delete(listener)}
  send(method,params={}){
   return new Promise((resolve,reject)=>{
    const id=++this.id;
@@ -197,6 +200,7 @@ async function main(){
   '}}catch(error){console.error("Performance seed",error)}',
  ].join('\n');
  await cdp.send('Page.addScriptToEvaluateOnNewDocument',{source:injected});
+ await cdp.send('Page.addScriptToEvaluateOnNewDocument',{source:audioProbeSource});
  await setViewport(cdp,true);
  await cdp.send('Page.navigate',{url:rootUrl+'#/town'});
  await pageReady(cdp,'[data-town-district="steam-street"]');
@@ -223,6 +227,7 @@ async function main(){
  await cdp.eval('document.querySelector(".market-v0853-purple")?.click()');
  report.samples.push(await sample(cdp,'iphone-market-gold-reselect',
   'document.querySelector(".market-v0853-gold")?.click()',1800));
+ report.marketDiagnostics=await marketDiagnostics(cdp,rootUrl,pageReady);
  await setViewport(cdp,false);
  await cdp.eval('location.hash="#/town"');
  await pageReady(cdp,'[data-town-district]');

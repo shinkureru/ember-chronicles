@@ -52,7 +52,8 @@ describe('v0.8.58 — immutable clock save guard, stable visual rendering and br
   expect(profile).toContain('market-portrait--2');
   const speech=renderToStaticMarkup(createElement(MarketIdleSpeech,{vendor:MARKET_VENDORS[0]!}));
   expect(speech).toContain('market-v0825__speech-text');
-  const marketArt=renderToStaticMarkup(createElement(BlackMarketSceneArt,{vendor:MARKET_VENDORS[0]!}));
+  const imageVendor=MARKET_VENDORS.find(v=>v.visual.sceneAssets.length>0)!;
+  const marketArt=renderToStaticMarkup(createElement(BlackMarketSceneArt,{vendor:imageVendor}));
   expect(marketArt).toContain('market-v0829__frame');
   expect(read('src/features/market/BlackMarketSceneArt.tsx')).toContain('setActive(old=>(old+1)%imageUrls.length)');
  });

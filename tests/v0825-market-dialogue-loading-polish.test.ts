@@ -40,15 +40,16 @@ describe('v0.8.25 vendor-specific ambient speech',()=>{
  it('changes text only, uses one visibility-aware 10-second interval, cleans up on shift/unmount',()=>{
   for(const token of [
    "const [index,setIndex]=useState(0)",
-   "timer=setInterval(()=>setIndex(previous=>(previous+1)%10),MARKET_IDLE_INTERVAL_MS)",
-   "document.addEventListener('visibilitychange',syncVisibility)",
-   "document.removeEventListener('visibilitychange',syncVisibility)",
-   "if(timer!==undefined)clearInterval(timer)",
-   "if(!document.hidden)",
-   "},[vendor.id])",
+   "const visible=usePageVisible()",
+   "if(!visible)return",
+   "const timer=setInterval(()=>setIndex(previous=>(previous+1)%10),MARKET_IDLE_INTERVAL_MS)",
+   "return ()=>clearInterval(timer)",
+   "},[vendor.id,visible])",
    "key={index}",
    "getMarketIdleLine(vendor,index)",
   ])expect(speech).toContain(token);
+  expect(speech).not.toContain("document.addEventListener('visibilitychange'");
+  expect(read('src/hooks/usePageLifecycle.ts')).toContain("document.addEventListener('visibilitychange',notify)");
   expect(page).toContain('<MarketIdleSpeech key={vendor.id} vendor={vendor}/>');
   expect(page).toContain('getScheduledVendor(s.world.minute)');
   expect(page).toContain('market-v12__dialogue market-v0823__dialogue market-v0825__speech');

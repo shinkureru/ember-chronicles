@@ -7,6 +7,12 @@ export async function subscriptionSmoke(cdp){
  import {flushSync} from 'react-dom';
  import {GameProvider,useGame,useGameNavigation,useGameScene,useGameWorld,useGameVitals,useGameActions} from './src/app/GameContext';
  import Hud from './src/components/Hud';
+ import {makeInitialState} from './src/game/state/initial';
+ // A private fixture save only, no DEV reducer and no production storage access.
+ const now=Date.parse('2026-12-07T04:00:00Z');Date.now=()=>now;
+ const seed=makeInitialState();seed.onboarding.phase='complete';seed.onboarding.shelter='warehouse';seed.player.health=3;seed.bag.bandage=1;
+ const saves=new Map([['ember-chronicles-prototype-v1',JSON.stringify(seed)]]);
+ Object.defineProperty(window,'localStorage',{configurable:true,value:{getItem:key=>saves.get(key)??null,setItem:(key,value)=>saves.set(key,value),removeItem:key=>saves.delete(key)}});
  const counts={legacy:0,nav:0,scene:0,clock:0,vitals:0,actions:0};
  let latest,dispatch;
  const Nav=memo(()=>{useGameNavigation();counts.nav++;return null});
@@ -32,15 +38,16 @@ export async function subscriptionSmoke(cdp){
  // Settle real civil time before measuring a non-clock action.
  flushSync(()=>dispatch({type:'WORLD_CLOCK_SYNC'}));
  const beforeHp=copy();
- flushSync(()=>dispatch({type:'DEBUG',patch:{kind:'health',value:3}}));
+ flushSync(()=>dispatch({type:'USE_ITEM',itemId:'bandage'}));
  const health=delta(beforeHp);
  assert(health.legacy===1&&health.vitals===1&&health.nav===0&&health.scene===0&&health.clock===0&&health.actions===0,'health render isolation '+JSON.stringify(health));
- assert(hp()===3&&latest.player.health===3,'HUD HP did not update');
+ assert(hpBefore===3&&hp()===5&&latest.player.health===5&&!latest.bag.bandage,'HUD HP/consumption did not update');
+ assert(JSON.parse(saves.get('ember-chronicles-prototype-v1')).player.health===5,'real health mutation was not saved');
  const beforeProfession=copy();
  flushSync(()=>dispatch({type:'SELECT_PROFESSION',profession:'journalist'}));
  const profession=delta(beforeProfession);
  assert(profession.nav===1&&profession.vitals===1&&profession.actions===0,'profession projection stale '+JSON.stringify(profession));
- const result={clockTick:tick,healthChange:health,professionChange:profession,hud:{clockChanged:textBefore!==textAfter,healthBefore:hpBefore,healthAfter:3}};
+ const result={clockTick:tick,healthChange:health,professionChange:profession,hud:{clockChanged:textBefore!==textAfter,healthBefore:hpBefore,healthAfter:5}};
  flushSync(()=>root.unmount());
  window.__subscriptionResult=result;
  `;

@@ -1,5 +1,19 @@
 # 餘燼紀事｜永久跨對話開發交接（PROJECT_HANDOFF）
 
+## 2026-12-07｜v0.8.57：全遊戲關卡／城鎮彈窗焦點及黑市渲染生命週期第三階段
+
+- **基準**：PR #84 已經由使用者 Merge；最新 main `502692cec21968c87517d251d9faf931f157b0d8`；開工時沒有任何 Open PR。本輪唯一分支 `refactor/v0.8.57-modal-focus-market-render`、單一 PR、不得自行 Merge。
+- **問題根因**：v0.8.56 只替真實黑市交易對話框建立 `useModalFocus`，但任務/城鎮多個模態窗仍各自安裝 Escape 事件或完全沒鍵盤焦點限制。父層 `onClose` inline callback 每次 render 換 identity 可能令舊 hook 無意義地拆裝 listener，未執行的 focus requestAnimationFrame 可能在關閉後奪回焦點。市場列表 useMemo 依賴整個 GameState，每次 WORLD_CLOCK_SYNC 就重新計算所有商品庫存與保護裝備條件。
+- **共用 Hook 修正**：`src/hooks/useModalFocus.ts` 透過 useRef + effect 更新最新 onDismiss，不隨父組件重繪重裝鍵盤事件。入口仍聚焦第一個可操作物件、Tab/Shift+Tab 只能在 aria-modal 裡循環、Escape 關閉，Unmount 解除 keydown 並取消尚未執行的 focus frame，再恢復原觸發元素。新純函式 `src/hooks/modalFocusNavigation.ts` 供不依賴 DOM 的單元測試驗證 Tab 首末循環及失焦回圈。
+- **套用到 11 個正式視窗**：7 個獨立對話框——任務背包、撤退確認、關卡設定、城鎮公共服務/情報酒館公告欄、診所、旅店休息及修理工坊；加上 ChapterPage 的搜查結束確認、技能卡、技能警告、完整劇情 4 個 inline Dialog。皆直接接 ref+tabIndex=-1、`useModalFocus`；移除每個獨立 dialog 的冗餘 `document/window keydown`。所有 Hook 在 React 頂層無條件呼叫，不為可見與否放入條件分支。
+- **實際黑市渲染調整**：`BlackMarketPage.tsx` 商品 `offers` 改用精確的 `s.mode/ownedCards/bag/warehouse/equipment/attackDeck/protectedItems/economy.coins/economy.marketStock` 與 vendor.id 作 memo deps；行走的世界時鐘在商人未換班且經濟/庫存沒改時不會重新計算整份 offers。背包總重量與已裝備清單也用原資料 identity memoize；選中項目用 [offers,selectedId]。不改任何實際交易條件與商品價格。
+- **場景載入保持可靠**：原 `useMarketSceneLoad` 的 active flag、Image.decode、15 秒錯誤/重試、換商人 key 隔離與 cleanup 保留。`retry` 改 `useCallback([key])` 以穩定 props，`MarketLoadingScreen` 用 `React.memo` 防止相同載入狀態的重繪。沒有抽換原圖或新增音效。
+- **測試**：新 `tests/v0857-modal-focus-market-render.test.ts` 驗證純 Tab policy、Hook cleanup、七個獨立＋四個 inline dialog、真實市場精確 memo dependencies、載入 key+retry 與金額/存檔不變。保留此前 595 tests 與全部歷史檔，只更新相應版本與 v0829 重試函式的舊字串斷言。完整 CI build+Vitest 最新 HEAD 全綠後才能提議使用者自行 Merge。
+- **界線**：手動 QA 檔 `docs/V0857_DIALOG_MARKET_RENDER_QA.md`，含手機 Safari／Android 的快速開關、Tab/Shift+Tab、Escape、城鎮多種設施與黑市跨班的實機檢查。CI 單元測試不等於已完成真實瀏覽器焦點驗收。沒有修改遊戲引擎/戰鬥任務、存檔格式/金額、14 張原始場景/HUD PNG、原有 iPhone 13 Pro 390×844 CSS viewport、紫金柔光與第一章兩關。
+- **下一批候選（非本批）**：其他非模態 overlay 和大型場景，依實測 profiler 決定是否值得抽成 React Hook/拆 context，避免不必要的全量重構。**v0.8.57 停在單一 PR，不能自行開始下一批或合併。**
+
+---
+
 ## 2026-12-07｜v0.8.56：戰鬥與黑市互動的 React 生命週期第二階段（待使用者 Merge）
 
 - **起點**：前批 PR #83 已由使用者合併，開工時 main `2bc19b98047f6d7f44c5b767b472e88fa2a4e509`、無 Open PR。此批唯一分支 `refactor/v0.8.56-combat-market-lifecycle`，一個 PR，**不可自行 Merge**。

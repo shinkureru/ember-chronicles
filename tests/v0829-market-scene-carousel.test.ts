@@ -57,18 +57,17 @@ describe('v0.8.29 predecoded, visibility-aware crossfade',()=>{
  it('cycles only when there are 2+ images, at 12-second intervals, with full timer cleanup',()=>{
   expect(MARKET_SCENE_ROTATION_MS).toBe(12000);
   for(const token of [
-   "if(imageUrls.length<2)return",
+   "const effectsEnabled=useVisualEffectsEnabled()",
+   "if(!effectsEnabled||imageUrls.length<2)return",
    'window.setInterval(()=>setActive(old=>(old+1)%imageUrls.length),MARKET_SCENE_ROTATION_MS)',
-   "document.visibilityState!=='visible'",
-   "window.matchMedia?.('(prefers-reduced-motion: reduce)')",
    "setActive(0)",
-   "document.addEventListener('visibilitychange',sync)",
-   "document.removeEventListener('visibilitychange',sync)",
-   "reduced?.addEventListener?.('change',sync)",
-   "reduced?.removeEventListener?.('change',sync)",
    'window.clearInterval(timer)',
-   '},[vendor.id,imageUrls.length])',
+   '},[vendor.id,imageUrls.length,effectsEnabled])',
   ])expect(art).toContain(token);
+  expect(art).not.toContain("document.addEventListener('visibilitychange',sync)");
+  const lifecycle=read('src/hooks/usePageLifecycle.ts');
+  expect(lifecycle).toContain("document.addEventListener('visibilitychange',notify)");
+  expect(lifecycle).toContain("prefers-reduced-motion: reduce");
   expect(page).toContain('<BlackMarketSceneArt key={vendor.id} vendor={vendor}/>');
   expect(art).toContain("if(imageUrls.length===0)");
   expect(art).toContain('market-v0829__empty-scene');

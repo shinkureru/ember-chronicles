@@ -1,5 +1,21 @@
 # 餘燼紀事｜永久跨對話開發交接（PROJECT_HANDOFF）
 
+## 2026-12-07｜v0.8.56：戰鬥與黑市互動的 React 生命週期第二階段（待使用者 Merge）
+
+- **起點**：前批 PR #83 已由使用者合併，開工時 main `2bc19b98047f6d7f44c5b767b472e88fa2a4e509`、無 Open PR。此批唯一分支 `refactor/v0.8.56-combat-market-lifecycle`，一個 PR，**不可自行 Merge**。
+- **範圍**：以正式第 1～2 關的打擊飛行／任務過場，以及黑市商人語音／場景輪播／交易彈窗為主。v0855 城鎮低成本過場、紫金柔光、圖片 SHA256、遊戲 reducer、存檔 key/schema 與新存檔起始 9999 舊幣均不變。
+- **可取消的動畫計時器**：新增 `src/hooks/timeoutRegistry.ts` 的 `createTimeoutRegistry()` 純 TypeScript 註冊表，保證 callback 執行後刪除、cancel(id)、cancelAll() 冪等且連鎖 callback 可取消；`src/hooks/useScheduledTimeouts.ts` 經 React useRef/useCallback/useEffect 綁定一個元件生命週期，卸載自動清除所有剩餘 timeout。這不是新 gameplay timer，不能替 reducer 做命中或金額決策。
+- **正式關卡**：`ChapterPage.tsx` 原 flightTimer/afterTimer 兩個 `window.setTimeout` 改由 queueVisual() 管理，離開頁面或開始新 attempt/stage、返回 home/result 都取消殘留視覺 callback。`executingRef` 在同一 React state commit 前防快速連點，保留原 510ms 卡牌飛行和 DAMAGE_FEEDBACK_MS.enemyFallHold；仍由 `dispatch({type:'CHOOSE',...})` 唯一結算戰鬥。
+- **任務過場**：`MissionTransition.tsx` 的計時器採 useScheduledTimeouts，`finished` ref 防「略過」與自動結束同時觸發第二次 RETURN_HUB；切至背景時暫停排程，回來後重播完整剩餘頁面時間（以重新計時降風險）；原 entry/enemy/victory/retreat 秒數與 defeat 手動結束規則全保留。
+- **不必要的背景效果**：`EnemyTaunt.tsx` 和 `ThoughtWhisper.tsx` 透過 usePageVisible() 暫停/清理計時器，後者由逐次 push 的無限增長 timers array 改成固定 revealTimer/hideTimer 兩個槽，避免長時間開啟頁面累積 timer handle。`MarketIdleSpeech.tsx` 使用 usePageVisible() 啟停每十秒台詞輪播；`BlackMarketSceneArt.tsx` 使用 useVisualEffectsEnabled() 啟停每十二秒場景輪播，不在元件內重複建立 visibility/matchMedia 監聽。世界時鐘原本的 GameContext usePageVisible 訂閱照舊。
+- **可及性**：新 `src/hooks/useModalFocus.ts` 為真正交易 `role=dialog aria-modal=true` 提供 Tab/Shift+Tab 包圍、Escape 關閉、進場焦點與離場恢復至前一商品按鈕，並解除 document listener 和取消焦點 rAF。黑市開發展示用的紫色/金色不可交易品**仍不彈出**交易視窗、Escape 只清選取；沒有影響售價、庫存或按鈕 disabled 原邏輯。
+- **原黑市場景解碼 Hook 稽核**：`useMarketSceneLoad.ts` 已有 key/attempt 隔離、active flag、Image.decode、15s error/retry 和卸載清理，無證據需要重寫，故此批保留其原本穩健機制。沒有聲稱在 CI 測到實機 GPU/FPS。
+- **測試**：新增 `tests/v0856-combat-market-lifecycle.test.ts` 以 Vitest fake timers 真正執行計時器註冊/取消/先後順序；搭配元件結構、SSR 與原 reducer 不變量驗證，更新舊 v0825、v0829 的「元件自建 visibility listener」斷言為「共用 Hook 擁有 listener」。所有歷史測試保留；版本 0.8.56。人工清單 `docs/V0856_COMBAT_MARKET_LIFECYCLE_QA.md`。
+- **限制／下一輪**：這不是一次性重構整個遊戲所有 Effect。市場 Image 解碼、其他焦點 dialog 和更深層長清單虛擬化應以實際問題與回歸安全為優先逐批處理；不要只因 useMemo/useCallback 很強就包裝每一行純計算。手機/桌機跨路由人工 QA 仍需部署後完成。
+- **停止點**：GitHub Actions 最新 PR HEAD build＋全部測試綠燈，才讓使用者自行 Merge；**不要自動 Merge，也不要提前開 v0.8.57**。
+
+---
+
 ## 2026-12-07｜v0.8.55：城鎮效能、紫金柔光與 React 生命週期基礎
 
 - **基準**：PR #82 已 Merge；開工 main `504f3db77949ccf044609a2dabcfce15e4444f83`；無其他 Open PR。單一分支 `perf/v0.8.55-town-lifecycle-and-rarity-glow`，只建單一 PR，不自行 Merge。

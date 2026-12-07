@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useMemo, useState, type CSSProperties } from 'react';
+import {useModalFocus} from '../../hooks/useModalFocus';
 import { Coins, HeartHandshake, X, ArrowRight, Clock3, SlidersHorizontal, Handshake, Eye, LockKeyhole } from 'lucide-react';
 import { useGame } from '../../app/GameContext';
 import { CARDS } from '../../game/data/cards';
@@ -101,6 +102,9 @@ export default function BlackMarketPage(){
   return true;
  }),[offers,kind,narrow]);
  const selected=offers.find(o=>o.id===selectedId)??null;
+ const closeSelected=useCallback(()=>setSelectedId(null),[]);
+ const dialogOpen=!!selected&&!!mode&&!selected.previewRarity;
+ const dialogRef=useModalFocus<HTMLElement>(dialogOpen,closeSelected);
  useEffect(()=>setSelectedId(null),[mode,kind,narrow,vendor.id]);
  // A new shift means a different inventory and purchasing policy.
  // Clear stale filters so the incoming vendor's catalog is visible at once.
@@ -114,11 +118,14 @@ export default function BlackMarketPage(){
   const timeout=window.setTimeout(()=>setWaveActive(false),MARKET_WAVE_WINDOW_MS);
   return ()=>window.clearTimeout(timeout);
  },[waveActive,waveEpoch]);
+ // Preview swatches have no modal: Escape simply clears the chosen color.
+ // Real trading dialogs own their Escape + Tab trap through useModalFocus.
  useEffect(()=>{
-  if(!selected)return;
-  const close=(event:KeyboardEvent)=>{if(event.key==='Escape')setSelectedId(null);};
-  window.addEventListener('keydown',close);return()=>window.removeEventListener('keydown',close);
- },[selected]);
+  if(!selected?.previewRarity)return;
+  const close=(event:KeyboardEvent)=>{if(event.key==='Escape')closeSelected();};
+  window.addEventListener('keydown',close);
+  return()=>window.removeEventListener('keydown',close);
+ },[selected?.previewRarity,closeSelected]);
  const chooseMode=(value:Mode)=>{
   if(mode!==value){setMode(value);setSwitchCount(n=>n+1);setWaveEpoch(n=>n+1);setWaveActive(true);setKind('all');setNarrow('any');setMore(false);setSelectedId(null);offersScroll.scrollRef.current?.scrollTo({top:0});}
   playCue('open');
@@ -247,7 +254,7 @@ export default function BlackMarketPage(){
    <ReturnMainLink className="return-main-link--market"/>
   </footer>
   {selected&&mode&&!selected.previewRarity&&<div className="market-v10__overlay" role="presentation" onMouseDown={event=>{if(event.target===event.currentTarget)setSelectedId(null);}}>
-   <section className="market-v10__detail urban-metal-surface--v0851 urban-metal-surface--primary" role="dialog" aria-modal="true" aria-label={selected.name+'交易資訊'}>
+   <section ref={dialogRef} tabIndex={-1} className="market-v10__detail urban-metal-surface--v0851 urban-metal-surface--primary" role="dialog" aria-modal="true" aria-label={selected.name+'交易資訊'}>
     <button className="market-v10__close" type="button" aria-label="關閉商品資訊" onClick={()=>setSelectedId(null)}><X size={20}/></button>
     <span className="market-v10__detail-kicker">BLACK MARKET / {selected.type==='card'?'CARD':'SUPPLY'}</span>
     <span className="market-v10__detail-art" aria-hidden="true">{selected.previewRarity?selected.emoji:selected.type==='item'?<ItemArt id={selected.id}/>:selected.emoji}</span>

@@ -153,8 +153,8 @@ describe('v0.8.42 batch 1 — town visual overview and one-viewport safehouse',(
   const app=read('src/app/App.tsx');
   expect(app).toContain('if(state.mode!==\'home\'&&location.pathname!==\'/chapter\')');
   expect(state).toContain('localStorage');
-  expect(JSON.parse(read('package.json')).version).toBe('0.8.55');
-  expect(JSON.parse(read('package-lock.json')).packages[''].version).toBe('0.8.55');
+  expect(JSON.parse(read('package.json')).version).toBe('0.8.56');
+  expect(JSON.parse(read('package-lock.json')).packages[''].version).toBe('0.8.56');
   expect(read('src/styles/_viewport.scss')).toContain('.app-main--mission');
   expect(read('src/styles/_v0838-shelter-hub.scss')).toContain('768×1376');
  });

@@ -1,4 +1,5 @@
 import {useEffect,useState} from 'react';
+import {useVisualEffectsEnabled} from '../../hooks/usePageLifecycle';
 import type {MarketVendor} from '../../game/data/marketVendors';
 import {getMarketSceneLighting,WELD_LIGHT} from './marketSceneLighting';
 
@@ -18,26 +19,15 @@ export default function BlackMarketSceneArt({vendor}:{vendor:MarketVendor}){
  const sceneAssets=vendor.visual.sceneAssets;
  const imageUrls=getMarketSceneUrls(sceneAssets);
  const [active,setActive]=useState(0);
+ const effectsEnabled=useVisualEffectsEnabled();
+ // A single central subscription owns visibility/motion. The scene itself
+ // only owns its interval while actively playing; no duplicate DOM listeners.
  useEffect(()=>{
-  if(imageUrls.length<2)return;
-  const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)');
-  let timer:number|undefined;
-  const stop=()=>{if(timer!==undefined){window.clearInterval(timer);timer=undefined;}};
-  const sync=()=>{
-   stop();
-   if(reduced?.matches){setActive(0);return;}
-   if(document.visibilityState!=='visible')return;
-   timer=window.setInterval(()=>setActive(old=>(old+1)%imageUrls.length),MARKET_SCENE_ROTATION_MS);
-  };
-  sync();
-  document.addEventListener('visibilitychange',sync);
-  reduced?.addEventListener?.('change',sync);
-  return ()=>{
-   stop();
-   document.removeEventListener('visibilitychange',sync);
-   reduced?.removeEventListener?.('change',sync);
-  };
- },[vendor.id,imageUrls.length]);
+  setActive(0);
+  if(!effectsEnabled||imageUrls.length<2)return;
+  const timer=window.setInterval(()=>setActive(old=>(old+1)%imageUrls.length),MARKET_SCENE_ROTATION_MS);
+  return ()=>window.clearInterval(timer);
+ },[vendor.id,imageUrls.length,effectsEnabled]);
  if(imageUrls.length===0){
   return <div className="market-v0829__empty-scene" aria-hidden="true">
    <div className="market-v0829__empty-glow"/>
@@ -56,7 +46,7 @@ export default function BlackMarketSceneArt({vendor}:{vendor:MarketVendor}){
   {imageUrls.map((imageUrl,index)=>{
    const lighting=getMarketSceneLighting(sceneAssets[index]??'');
    return <g key={imageUrl}
-    className={`market-v0829__frame market-v0830__scene-layer ${index===active?'market-v0829__frame--active':''}`}>
+    className={`market-v0829__frame market-v0830__scene-layer ${index===active%imageUrls.length?'market-v0829__frame--active':''}`}>
     <image href={imageUrl} width="960" height="536" x="0" y="0" preserveAspectRatio="none"/>
     {lighting!=='ambient'&&<>
      <ellipse className="market-v0823__warm-light market-v0830__pendant-glow"

@@ -1,3 +1,4 @@
+import {readFileSync} from 'node:fs';
 import {describe,it,expect} from 'vitest';
 import {createSandbox} from '../src/features/dev/sandbox';
 import {ATTACK_CARDS,STARTER_ATTACK_CARDS,attackStatus} from '../src/game/data/attacks';
@@ -104,4 +105,19 @@ describe('v0.8.76 profession combat balance audit (no gameplay changes)',()=>{
    expect(gameReducer(missing,{type:'CHOOSE',choiceId:choice.id,skillId:null})).toBe(missing);
   }
  });
+ it('requires a settled bloom and the selected weapon detail before measuring execute geometry',()=>{
+  const script=readFileSync(new URL('../scripts/perf/combat-edge-journey.mjs',import.meta.url),'utf8');
+  const target=script.indexOf('stable trusted attack target');
+  const input=script.indexOf("type:'mousePressed'");
+  const detail=script.indexOf('selected attack detail');
+  const geometry=script.indexOf('const geometry=');
+  expect(target).toBeGreaterThan(0);
+  expect(input).toBeGreaterThan(target);
+  expect(detail).toBeGreaterThan(input);
+  expect(geometry).toBeGreaterThan(detail);
+  expect(script).toContain('a.animationName==="choice-bloom-v11"');
+  expect(script).toContain('title?.textContent===');
+  expect(script).toContain('Selected attack detail disappeared before geometry');
+ });
+
 });

@@ -28,8 +28,9 @@ export async function combatEdgeJourney(cdp,fixtures,ready,waitFor,sample){
    const click=async(selector,trusted=false)=>{
     await waitFor(()=>cdp.eval('(()=>{const e=document.querySelector('+JSON.stringify(selector)+');return !!e&&!e.disabled})()'),15000,selector);
     if(!trusted){await cdp.eval('document.querySelector('+JSON.stringify(selector)+').click()');return;}
-    const rect=await cdp.eval('(()=>{const e=document.querySelector('+JSON.stringify(selector)+');e.scrollIntoView({block:"nearest"});const q=e.getBoundingClientRect();return {x:q.x+q.width/2,y:q.y+q.height/2}})()');
-    assert(await cdp.eval('Boolean(document.elementFromPoint('+rect.x+','+rect.y+')?.closest('+JSON.stringify(selector)+'))'),'trusted attack target obscured');
+    // The expanded choice field has a finite 420ms bloom. A present button is
+    // not yet a stable pointer target while its ancestor is scaling.
+    const rect=await waitFor(()=>cdp.eval('(()=>{const e=document.querySelector('+JSON.stringify(selector)+');if(!e||e.disabled)return null;const field=e.closest(".choice-cloud__field");if(field?.getAnimations().some(a=>a.animationName==="choice-bloom-v11"&&(a.pending||a.playState==="running")))return null;e.scrollIntoView({block:"nearest",behavior:"instant"});const q=e.getBoundingClientRect(),x=q.x+q.width/2,y=q.y+q.height/2;return q.width>0&&q.height>0&&document.elementFromPoint(x,y)?.closest('+JSON.stringify(selector)+')===e?{x,y}:null})()'),15000,'stable trusted attack target '+selector);
     await cdp.send('Input.dispatchMouseEvent',{type:'mousePressed',...rect,button:'left',buttons:1,clickCount:1});
     await cdp.send('Input.dispatchMouseEvent',{type:'mouseReleased',...rect,button:'left',buttons:0,clickCount:1});
    };
@@ -39,13 +40,15 @@ export async function combatEdgeJourney(cdp,fixtures,ready,waitFor,sample){
     const available=await waitFor(()=>cdp.eval('(()=>{const a=document.querySelector('+JSON.stringify(choice)+'),g=document.querySelector('+JSON.stringify(group)+');return a&&!a.disabled?"choice":g&&!g.disabled?"group":null})()'),15000,'attack group or '+label);
     if(available==='group')await click(group);
     await click(choice,true);
+    // Audio unlocking alone is not evidence that React selected the weapon.
+    await waitFor(()=>cdp.eval('(()=>{const title=document.querySelector(".choice-inspect .action-object-panel__foreground h3"),execute=document.querySelector(".choice-inspect__text-button--execute");return title?.textContent=== '+JSON.stringify(label)+'&&!!execute&&!execute.disabled})()'),15000,'selected attack detail '+label);
     if(!muted)await waitFor(()=>cdp.eval('window.__combatAudio.contexts.some(c=>c.state==="running")'),10000,'combat audio unlocked');
    }catch(error){
-    const choices=await cdp.eval('Array.from(document.querySelectorAll(".choice-word"),e=>({label:e.getAttribute("aria-label"),disabled:e.disabled}))');
+    const choices=await cdp.eval('({options:Array.from(document.querySelectorAll(".choice-word"),e=>({label:e.getAttribute("aria-label"),disabled:e.disabled})),selected:document.querySelector(".choice-inspect h3")?.textContent??null,execute:!!document.querySelector(".choice-inspect__text-button--execute"),route:location.hash})');
     throw Error('Combat fixture '+card+' stage '+state.stageId+' '+error.message+' choices='+JSON.stringify(choices));
    }
    await cdp.eval('window.__combatAudio.events.length=0');
-   const geometry=await cdp.eval(`(()=>{const el=document.querySelector('.choice-inspect__text-button--execute');const f=document.querySelector('.game-frame').getBoundingClientRect();el.scrollIntoView({block:'nearest'});const q=el.getBoundingClientRect();return {width:q.width,height:q.height,within:q.left>=f.left-2&&q.right<=f.right+2&&q.top>=-2&&q.bottom<=innerHeight+2,overflow:document.documentElement.scrollWidth>innerWidth+1,frame:Math.round(f.width)}})()`);
+   const geometry=await cdp.eval(`(()=>{const el=document.querySelector('.choice-inspect__text-button--execute');const frame=document.querySelector('.game-frame');if(!el||!frame)throw Error('Selected attack detail disappeared before geometry');const f=frame.getBoundingClientRect();el.scrollIntoView({block:'nearest'});const q=el.getBoundingClientRect();return {width:q.width,height:q.height,within:q.left>=f.left-2&&q.right<=f.right+2&&q.top>=-2&&q.bottom<=innerHeight+2,overflow:document.documentElement.scrollWidth>innerWidth+1,frame:Math.round(f.width)}})()`);
    assert(geometry.width>0&&geometry.height>0&&geometry.within&&!geometry.overflow&&(width<700||geometry.frame===390),'execute geometry '+JSON.stringify(geometry));
    const metric=await sample(cdp,'combat-edge-'+i,`
     const audit={rays:0,visibleFlight:false,profile:null,animation:null,duration:null,poses:{},damage:false,counter:null,early:false,resultVisible:false,hitTime:null,resultTime:null,defeatTime:null};

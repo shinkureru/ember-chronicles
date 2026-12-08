@@ -1,6 +1,7 @@
 # 餘燼紀事｜永久跨對話開發交接（PROJECT_HANDOFF）
 
 ## v0.8.76｜三職業戰鬥平衡基線（待最新 HEAD 驗收）
+- 首輪 CI 48185498220：build、689/689 tests 通過，1536場均結束；第1關純攻擊勝16/27/16，第2關1/10/1（各128，記者/騎士/滲透者）；滲透者用起手技能19/2，其他不變。Chromium 第3 edge geometry null；修正等待420ms bloom、中心 hit-test、真選牌標題/execute readiness，保留可信滑鼠、原門檻，補1測試及診斷；競態尚非已證明唯一根因，需完整CI。
 - #106 前版 main 9f8c9192 Pages 48184232704 成功，681 tests；兩關 max16.8/50ms、9 edge 16.8ms/0 LT，城鎮16.8ms/0 LT，黑市冷點150ms/161ms LT、暖選16.8ms/0 LT。
 - 新增 8 項 Vitest：三職業兩關、兩策略各128配對種子，共1536對峙場；原 sandbox/reducer/preview、實際起手、缺武器、counter lock/HP phase/勝利轉場、固定種子重播。輸出勝敗、平均回合/命中/反擊/受傷/技能/首回合成功率/體力。無 runtime 玩法改動、黑市原樣、避難所隱藏；原效能門檻保留。直接對峙非完整通關，未真機。見 docs/V0876_PROFESSION_BALANCE.md；待 CI 實測後再評估數值，使用者自行 merge。
 

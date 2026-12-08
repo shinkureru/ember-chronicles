@@ -3,6 +3,7 @@
  * Kenney RPG Audio and Kenney UI Audio (CC0) supplement 100% original MIDI-free synthesized music.
  * AudioContext requires a user gesture on mobile browsers.
  */
+import {COMBAT_VOICES,type CombatCue} from './combatVoices';
 import type { SoundscapeId } from './soundscapes';
 import { SCENE_TRACKS,musicPath,type LicensedTrackId } from './licensedMusic';
 
@@ -159,10 +160,15 @@ function note(ctx:AudioContext,freq:number,seconds:number,loudness:number,option
   osc.connect(env);env.connect(options.into??effectsGain!);
   osc.start(start);osc.stop(end+.02);
 }
-function noise(ctx:AudioContext,duration:number,volume:number,cutoff:number,options:{delay?:number;highpass?:boolean;into?:AudioNode}={}){
+let combatNoiseBuffer:AudioBuffer|null=null;
+function noise(ctx:AudioContext,duration:number,volume:number,cutoff:number,options:{delay?:number;highpass?:boolean;into?:AudioNode;cachedCombat?:boolean}={}){
   const start=ctx.currentTime+(options.delay??0);
-  const buffer=ctx.createBuffer(1,Math.max(1,Math.ceil((duration+.05)*ctx.sampleRate)),ctx.sampleRate);
-  const samples=buffer.getChannelData(0);for(let i=0;i<samples.length;i++)samples[i]=Math.random()*2-1;
+  let buffer=options.cachedCombat?combatNoiseBuffer:null;
+  if(!buffer){
+   buffer=ctx.createBuffer(1,Math.max(1,Math.ceil((options.cachedCombat?.25:duration+.05)*ctx.sampleRate)),ctx.sampleRate);
+   const samples=buffer.getChannelData(0);for(let i=0;i<samples.length;i++)samples[i]=Math.random()*2-1;
+   if(options.cachedCombat)combatNoiseBuffer=buffer;
+  }
   const src=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),env=ctx.createGain();
   src.buffer=buffer;filter.type=options.highpass?'highpass':'lowpass';filter.frequency.value=cutoff;
   env.gain.setValueAtTime(.0001,start);env.gain.exponentialRampToValueAtTime(Math.max(.0002,volume),start+.009);
@@ -170,6 +176,15 @@ function noise(ctx:AudioContext,duration:number,volume:number,cutoff:number,opti
   src.connect(filter);filter.connect(env);env.connect(options.into??effectsGain!);
   src.start(start);src.stop(start+duration+.02);
 }
+/** Combat cues only use an already running graph. Never queue a stale strike
+ * for later autoplay unlock, and do not start sounds in a background tab. */
+export const playCombatCue=(cue:CombatCue)=>{
+ if(config.muted||config.master<=0||config.effects<=0||typeof document==='undefined'||document.visibilityState!=='visible')return;
+ const ctx=context;if(!ctx||ctx.state!=='running'||!effectsGain)return;
+ const v=COMBAT_VOICES[cue];
+ note(ctx,v.frequency,v.seconds,v.volume,{type:v.type,glide:v.glide,attack:.006});
+ noise(ctx,v.noiseSeconds,v.noiseVolume,v.cutoff,{highpass:v.highpass,cachedCombat:true});
+};
 /** Each interaction family has an audible signature, not a recolored single beep. */
 export const playCue=(cue:SoundCue)=>{
   if(config.muted||config.master<=0||config.effects<=0)return;
@@ -269,7 +284,7 @@ export const unlockAudio=()=>{
   startScene();
  }).catch(()=>{if(context===ctx)audioUnlocked=false;});
 };
-export const disposeAudio=()=>{stopFoleyWarmup();stopScene();audioUnlocked=false;if(context)void context.close();context=null;musicGain=null;ambienceGain=null;effectsGain=null;};
+export const disposeAudio=()=>{stopFoleyWarmup();stopScene();audioUnlocked=false;if(context)void context.close();context=null;combatNoiseBuffer=null;musicGain=null;ambienceGain=null;effectsGain=null;};
 
 /** Original short lullaby composed from simple sine/triangle voices: no third-party
  * recording, no loop, no licensing obligations. Plays only after a user gesture. */

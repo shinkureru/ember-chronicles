@@ -1,0 +1,4 @@
+# v0.8.69 城鎮墨色過場
+依 #97 設計：Material Motion fade through/shared axis、web.dev transform/opacity；已研究於前批。改為單一場景墨色 veil，160ms 出場＋220ms 到達，返回微幅反向移動；選區微壓，原 atlas 三區底圖不位移、不建立第二張大圖、無左右幕簾。原 scene cover-fit/熱點座標、header/status/footer、設施 action、原 WebP 保留。只在 hover/focus/click 啟動既有快取 decode，不等 1800ms 才開始導航；慢網路圖片可能晚到，沒有宣稱冷網路完全無閃爍。重複點擊 ref guard，既有 managed timer 卸載取消、背景 finish、motion preference 變更 finish，低動態立即導航。保留舊 CSS/純 helper 供歷史測試及回滾，live 不再掛載幕簾。
+新增3 Vitest、6 viewport 三街區往返與 reduced motion、重複 click、單 veil/實際 CSS animation、路由耗時（<1200ms CI 上限非設計時長）、舊 perf samples/19 journey/戰鬥/主頁/React/DEV 保留；非真機/人工美感。黑市頁面及原光效 CSS 不動，取消重排。
+基準 #99 main 8bd5f79 Pages 48052212677 成功：658 tests、101 files；主頁六尺寸、新舊存檔通過，hub max16.8ms/0 LT；town open/return max16.8ms/0 LT，black market synthetic cold116.6ms/127ms LT，JS gzip226121 CSS135601 images7167584。下一批戰鬥打擊第二階段。

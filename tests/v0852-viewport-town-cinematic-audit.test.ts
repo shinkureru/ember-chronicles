@@ -77,24 +77,25 @@ describe('v0.8.52 visual regression — fixed desktop phone geometry and reliabl
   expect([0,1,2].map(n=>getTownOverviewShiftRows(2,n))).toEqual([-2.1,-2.1,-1]);
   const src=read('src/features/town/TownOverviewPage.tsx');
   const css=read('src/styles/_v0852-viewport-town-cinematic-audit.scss');
-  expect(src).toContain('data-transition-destination={chosen.id}');
-  expect(src).toContain('city-overview-reveal__light');
+  expect(src).toContain('town-ink-veil');
+  expect(src).not.toContain('data-transition-destination={chosen.id}');
+  expect(src).not.toContain('city-overview-reveal__light');
   expect(read('src/styles/_v0855-lifecycle-performance-glow.scss')).toContain('690ms cubic-bezier(.22,1,.36,1)');
   for(const token of ['v0852-detail-reveal','v0852-detail-image','v0852-soft-light',
    '0%,12%','36%','67%','100%'])expect(css).toContain(token);
   expect(css).toContain('transform:scale(1)');
  });
- it('animates *both* home-to-overview entry and district-to-overview return with split shutters',()=>{
+ it('animates home-to-overview entry and return using a single ink veil',()=>{
   const first=overview([{pathname:'/town'}]);
   const back=overview([{pathname:'/town',state:{fromDistrict:'old-core'}}]);
-  expect(first).toContain('is-opening-town');
-  expect(back).toContain('is-return-arrival');
-  expect(back).toContain('city-overview-return-curtain__half--left');
-  expect(back).toContain('city-overview-return-curtain__half--right');
+  expect(first).toContain('data-ink-phase="arrival"');
+  expect(back).toContain('data-ink-direction="back"');
+  expect(back).toContain('town-ink-veil');
+  expect(back).not.toContain('city-overview-return-curtain');
   const src=read('src/features/town/TownDistrictPage.tsx');
   expect(src).toContain("navigate('/town',{state:{fromDistrict:district.id}})");
   expect(src).toContain('setIsReturning(true)');
-  expect(src).toContain('schedule(navigateBack,430)');
+  expect(src).toContain('schedule(navigateBack,TOWN_INK_EXIT_MS)');
   expect(src).toContain('onClick={returnToOverview}');
   const css=read('src/styles/_v0852-viewport-town-cinematic-audit.scss');
   for(const token of ['v0852-open-panel-left','v0852-open-panel-right','v0852-open-panel',
@@ -113,7 +114,8 @@ describe('v0.8.52 visual regression — fixed desktop phone geometry and reliabl
    const html=district(d.id);
    expect(html).toContain('data-fullbleed-district="true"');
    expect(html).toContain('city-district-page--v0852');
-   expect(html).toContain('city-district-return-curtain');
+   expect(html).toContain('town-ink-veil');
+   expect(html).not.toContain('city-district-return-curtain');
    expect((html.match(/data-town-facility="/g)??[])).toHaveLength(d.facilities.length);
    expect(html).not.toContain('data-town-facility="noticeboard"');
   }

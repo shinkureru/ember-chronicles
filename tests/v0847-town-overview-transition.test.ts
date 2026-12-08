@@ -37,12 +37,10 @@ describe('v0.8.47 — town glass atlas and directional reveal',()=>{
   expect(html).toContain('返回主畫面');
   expect(html).toContain('aria-busy="false"');
  });
- it('preloads full original detail, waits for reveal and supports reduced motion',()=>{
+ it('preloads original detail without blocking navigation and supports reduced motion',()=>{
   const src=read('src/features/town/TownOverviewPage.tsx');
-  for(const part of ['getTownOverviewShiftRows(selectedIndex,index)','data-transition-destination={chosen.id}',
-    'townAsset(chosen.image)','onPointerEnter={()=>preload(d.image)}',
-    "useVisualEffectsEnabled()",
-    "preloadTownImage(townAsset(district.image))",'schedule(()=>navigate(destination),TOWN_OVERVIEW_TRANSITION_MS)','event.preventDefault()'])
+  for(const part of ['town-ink-veil','onPointerEnter={()=>preload(d.image)}',
+    "useVisualEffectsEnabled()",'preload(district.image)','TOWN_INK_EXIT_MS','event.preventDefault()'])
    expect(src).toContain(part);
   expect(src).not.toContain('dispatch(');
   expect(src).not.toContain('localStorage');

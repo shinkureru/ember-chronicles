@@ -132,7 +132,9 @@ describe('v0.8.56 — real combat & market lifecycle ownership',()=>{
  });
  it('retains 0.8.55 town visual fixes and release consistency',()=>{
   expect(read('src/styles/main.scss').trimEnd()).toMatch(/@import "v0855-lifecycle-performance-glow";$/);
-  expect(read('src/features/town/TownOverviewPage.tsx')).toContain('preloadTownImage(townAsset(district.image))');
+  const overview=read('src/features/town/TownOverviewPage.tsx');
+  expect(overview).toContain('preloadTownImage(townAsset(image))');
+  expect(overview).toContain('preload(district.image)');
   expect(JSON.parse(read('package.json')).version).toBe(CURRENT_RELEASE);
   expect(JSON.parse(read('package-lock.json')).packages[''].version).toBe(CURRENT_RELEASE);
  });

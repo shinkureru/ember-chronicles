@@ -2,7 +2,7 @@ import {memo,useCallback,useEffect,useMemo,useRef,useState,type ReactNode} from 
 import {useManagedAnimationFrame,useManagedTransitionTimer,useMeasuredStage,useVisualEffectsEnabled} from '../../hooks/usePageLifecycle';
 import type {MouseEvent as ReactMouseEvent} from 'react';
 import {ArrowLeft,ChevronRight,Clock3,Coins,Home,Info,LockKeyhole,MapPinned} from 'lucide-react';
-import {Link,useNavigate,useParams} from 'react-router-dom';
+import {Link,useLocation,useNavigate,useParams} from 'react-router-dom';
 import {useGame} from '../../app/GameContext';
 import {playCue} from '../../audio/sound';
 import {getTownFacility,isTownOpen} from '../../game/data/town';
@@ -16,11 +16,12 @@ import ClinicDialog from './ClinicDialog';
 import WorkshopDialog from './WorkshopDialog';
 import TownFacilityDialog,{type SecondaryTownFacility} from './TownFacilityDialog';
 import type {RestServiceId} from '../../game/engine/innRest';
-import {CITY_OVERVIEW_IMAGE,getTownDistrict,townAsset} from './townDistricts';
+import {getTownDistrict,townAsset} from './townDistricts';
 import {getTownDistrictHotspots} from './townDistrictHotspots';
 import {fitPortraitStage} from '../../components/ui/portraitStageFit';
 import {coverTownStage} from './townStageCover';
 import {TOWN_DISTRICT_LIGHTS} from './townDistrictLights';
+import {TOWN_INK_EXIT_MS} from './townInkTransition';
 
 /** Scene art and its hit targets share a single cover-fit coordinate space.
  * The art fills the entire viewport, without stretching; only unavoidable
@@ -38,6 +39,7 @@ function DistrictStage({children}:{children:ReactNode}){
    style={dimensions?{width:dimensions.width,height:dimensions.height}:{visibility:'hidden'}}>
    {children}
   </div>
+  <span className="town-ink-veil" aria-hidden="true"/>
  </div>;
 }
 
@@ -67,24 +69,29 @@ const DistrictBackdrop=memo(function DistrictBackdrop({id,image,title}:{
 export default function TownDistrictPage(){
  const {districtId}=useParams<{districtId:string}>();
  const navigate=useNavigate();
+ const location=useLocation();
+ const arriving=!!(location.state as {townInkArrival?:boolean}|null)?.townInkArrival;
  const district=getTownDistrict(districtId??'');
  const {state:s,dispatch}=useGame();
  const [active,setActive]=useState<TownFacilityId|null>(null);
  const [listOpen,setListOpen]=useState(false);
  const [isReturning,setIsReturning]=useState(false);
  const effectsEnabled=useVisualEffectsEnabled();
- const {schedule}=useManagedTransitionTimer();
+ const {schedule,finish}=useManagedTransitionTimer();
+ const returningRef=useRef(false);
+ useEffect(()=>{if(!effectsEnabled)finish()},[effectsEnabled,finish]);
  const [restCinematic,setRestCinematic]=useState<RestServiceId|null>(null);
  const trigger=useRef<HTMLButtonElement|null>(null);
  const scheduleFrame=useManagedAnimationFrame();
  const returnToOverview=(event:ReactMouseEvent<HTMLAnchorElement>)=>{
   if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||!district)return;
   event.preventDefault();
-  if(isReturning)return;
+  if(returningRef.current)return;
   const navigateBack=()=>navigate('/town',{state:{fromDistrict:district.id}});
   if(!effectsEnabled){navigateBack();return}
+  returningRef.current=true;
   setIsReturning(true);
-  schedule(navigateBack,430);
+  schedule(navigateBack,TOWN_INK_EXIT_MS);
  };
 
  const restCommitting=useRef(false);
@@ -93,6 +100,7 @@ export default function TownDistrictPage(){
  },[scheduleFrame]);
  const closeDialog=useCallback(()=>setActive(null),[]); // Modal hook restores the triggering button.
  const openFacility=(id:TownFacilityId,event:ReactMouseEvent<HTMLButtonElement>)=>{
+  if(returningRef.current)return;
   trigger.current=event.currentTarget;
   restCommitting.current=false;
   setActive(id);
@@ -100,7 +108,7 @@ export default function TownDistrictPage(){
  };
  // Navigating between /town/:districtId paths must never retain a different
  // district's previously opened modal / cinematic.
- useEffect(()=>{setActive(null);setListOpen(false);setRestCinematic(null);restCommitting.current=false},[districtId]);
+ useEffect(()=>{setActive(null);setListOpen(false);setRestCinematic(null);restCommitting.current=false;returningRef.current=false;setIsReturning(false)},[districtId]);
  // v0.8.57 dialogs already manage focus/Tab/Escape through useModalFocus;
  // do not add a second capturing listener or a competing focus frame here.
 
@@ -118,8 +126,8 @@ export default function TownDistrictPage(){
  if(!district)return <section className="city-district-unknown surface-card" role="alert">
   <h1>找不到這個街區</h1><Link to="/town">返回城鎮總覽</Link>
  </section>;
- return <div className={`city-district-page city-district-page--${district.lighting} city-district-page--live city-district-page--v0848 city-district-page--v0852 viewport-page${isReturning?' is-returning':''}`}
-  data-town-district-page={district.id} data-fullbleed-district="true" data-effects-enabled={effectsEnabled}>
+ return <div className={`city-district-page city-district-page--${district.lighting} city-district-page--live city-district-page--v0848 city-district-page--v0852 viewport-page town-ink-district`}
+  data-town-district-page={district.id} data-fullbleed-district="true" data-effects-enabled={effectsEnabled} data-ink-phase={isReturning?'exit':arriving?'arrival':'idle'} data-ink-direction={isReturning?'back':'forward'}>
   <DistrictStage>
    <DistrictBackdrop id={district.id} image={district.image} title={district.title}/>
    {hotspots.map(h=>{
@@ -189,12 +197,6 @@ export default function TownDistrictPage(){
    <Link to="/town" onClick={returnToOverview}><MapPinned size={14}/> 三區總覽</Link>
    <Link to="/"><Home size={14}/> 返回主畫面</Link>
   </nav>
-  <div className="city-district-return-curtain" aria-hidden="true">
-    <span className="city-district-return-curtain__half city-district-return-curtain__half--left"
-     style={{backgroundImage:'url("'+townAsset(CITY_OVERVIEW_IMAGE)+'")'}}/>
-    <span className="city-district-return-curtain__half city-district-return-curtain__half--right"
-     style={{backgroundImage:'url("'+townAsset(CITY_OVERVIEW_IMAGE)+'")'}}/>
-   </div>
   {active==='inn'&&<InnRestDialog serviceId="rest_cot" onClose={closeDialog} onConfirm={confirmRest}/>}
   {active==='clinic'&&<ClinicDialog onClose={closeDialog}/>}
   {active==='workshop'&&<WorkshopDialog onClose={closeDialog} backLabel={`返回${district.title}`}/>}

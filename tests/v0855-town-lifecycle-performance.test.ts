@@ -39,15 +39,15 @@ describe('v0.8.55 — lifecycle-correct town navigation, smooth visuals and rari
   const html=render(createElement(TownOverviewPage));
   expect((html.match(/data-town-district="/g)??[])).toHaveLength(3);
   expect((html.match(/class="city-overview-zone__composite"/g)??[])).toHaveLength(3);
-  expect(html).toContain('data-town-overview-version="0.8.55"');
+  expect(html).toContain('data-town-overview-version="0.8.69"');
   expect(html).toContain('aria-busy="false"');
-  expect(read('src/features/town/TownOverviewPage.tsx')).toContain('data-preparing-district={preparing??undefined}');
+  expect(read('src/features/town/TownOverviewPage.tsx')).toContain('data-selected-district={selected??undefined}');
   expect(TOWN_OVERVIEW_TRANSITION_MS).toBe(690);
   expect([0,1,2].map(i=>getTownOverviewShiftRows(1,i))).toEqual([-2.1,0,2.1]);
   const src=read('src/features/town/TownOverviewPage.tsx');
-  expect(src).toContain('preloadTownImage(townAsset(district.image)).then(');
-  expect(src).toContain('mountedToken.current');
-  expect(src).toContain('schedule(()=>navigate(destination),TOWN_OVERVIEW_TRANSITION_MS)');
+  expect(src).toContain('preload(district.image)');
+  expect(src).toContain('requested.current');
+  expect(src).toContain('TOWN_INK_EXIT_MS');
   expect(src).toContain('useVisualEffectsEnabled');
   expect(src).not.toContain('timer.current=setTimeout');
  });
@@ -102,7 +102,7 @@ describe('v0.8.55 — lifecycle-correct town navigation, smooth visuals and rari
   expect(TOWN_DISTRICT_HOTSPOTS['steam-street'].map(h=>h.facility)).toEqual(['laundry','canteen']);
   expect(TOWN_DISTRICT_HOTSPOTS['old-core'].map(h=>h.facility)).toEqual(['workshop','clinic','tavern','training']);
   const districtSrc=read('src/features/town/TownDistrictPage.tsx');
-  expect(districtSrc).toContain('schedule(navigateBack,430)');
+  expect(districtSrc).toContain('schedule(navigateBack,TOWN_INK_EXIT_MS)');
   const html=renderToStaticMarkup(createElement(GameProvider,null,
    createElement(MemoryRouter,{initialEntries:['/town/old-core']},
     createElement(Routes,null,createElement(Route,{path:'/town/:districtId',element:createElement(TownDistrictPage)})))));

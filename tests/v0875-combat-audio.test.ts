@@ -47,7 +47,7 @@ describe('v0.8.75 combat audio',()=>{
   audio.playCombatCue('hit');expect(Constructor).not.toHaveBeenCalled();
   audio.playCue('impact');starts.mockClear();buffers.mockClear();
   audio.playCombatCue('heavy');audio.playCombatCue('evade');
-  expect(starts).toHaveBeenCalledTimes(4);expect(buffers).toHaveBeenCalledTimes(1);expect(buffers).toHaveBeenCalledWith(1,2000);
+  expect(starts).toHaveBeenCalledTimes(4);expect(buffers).toHaveBeenCalledTimes(1);expect(buffers).toHaveBeenCalledWith(1,2000,8000);
   expect(fetcher).not.toHaveBeenCalled();
   audio.updateAudioSettings({muted:true});audio.playCombatCue('hit');
   audio.updateAudioSettings({muted:false});doc.visibilityState='hidden';audio.playCombatCue('hit');

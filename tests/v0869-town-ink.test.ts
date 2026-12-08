@@ -12,7 +12,7 @@ describe('v0.8.69 town ink fade-through',()=>{
   expect(overview).toContain('requested.current');expect(district).toContain('returningRef.current');
  });
  it('uses one local compositor veil, not full-screen filters or split art movement',()=>{
-  const css=read('src/styles/_v0855-lifecycle-performance-glow.scss').split('/* v0.8.69')[1]!;
+  const css=read('src/styles/_v0855-lifecycle-performance-glow.scss').split('/* v0.8.69')[1]!.split('/* v0.8.70')[0]!;
   expect(css).toContain('v0869-ink-out 160ms');expect(css).toContain('v0869-ink-in 220ms');
   expect(css).toContain('pointer-events:none');expect(css).toContain('prefers-reduced-motion:reduce');
   expect(css).not.toMatch(/blur\(|clip-path:|backdrop-filter:|box-shadow:/);

@@ -1,6 +1,12 @@
 # 餘燼紀事｜永久跨對話開發交接（PROJECT_HANDOFF）
 
-## v0.8.72｜戰鬥回合節奏（待最新 HEAD 驗收）
+## v0.8.73｜武器專屬攻擊動態（待最新 HEAD 驗收）
+- #103 已合併 main dcb6800 Pages 48068023965 attempt2成功：672 tests、4 edge全過，兩關反擊後等待0ms；普通16.8/100.1ms、edge16.8/16.8/16.8/50ms、0 LT，城鎮16.8ms/0 LT，黑市合成299.9ms/301ms LT（仍波動）；JS gzip226305 CSS136702 圖片7167584。attempt1第二組低動態扳手選項逾時，未證實唯一根因。
+- 五類 weaponMotion 對應11張 attack cards，五節點方向/旋轉/比例，弧線偏移<=24px、原終點與510ms保留，CSS transform/opacity無新DOM/依賴/素材/規則。原粒子/音效/數值/存檔不動，黑市原樣、避難所隱藏。新增3 Vitest、原4 edge 加3代表武器（5類實際UI、非全11張），新文件 timeOrigin/fixture stage/存檔關鍵欄位/等選項及診斷，原門檻與全流程保留。真機/美感/聽感未驗收。見 docs/V0873_WEAPON_MOTION.md。最新HEAD全綠後使用者自行 merge；下一批敵人動態。
+
+---
+
+## v0.8.72｜戰鬥回合節奏（已合併／部署）
 - #102 已合併 main e78bb13 Pages 48063738374 全綠，669 tests/104 files、4 edge 全過；戰鬥16.8/50ms，edge16.8/16.8/16.8/33.3ms，皆0 LT；致命反擊提示2856ms；城鎮16.8ms/0 LT；黑市合成166.7ms/160ms LT；JS gzip226263 CSS136702 圖片7167584。
 - 活敵一般攻擊 committed 後解除原2650ms visual hold，原 counter 2280ms，理論節省370ms；可在反擊期預選/技能但仍不可執行、撤退或使用背包（明確 bag counter guard）。原510ms flight、四階段、所有傷害提示、致命2850ms及擊倒2650ms保留。原核心/存檔/素材/數值不變。新增3 Vitest、原兩關 browser journey 追加預選/鎖/反擊結束100ms內可操作、原 save/效能/4 edge/各6尺寸/19 journey/React/DEV/market trace保留。黑市原樣、避難所仍隱藏。真機/音效/完整通關未測，詳 docs/V0872_TURN_PACING.md。全綠後使用者自行 merge；下一批武器專屬動態。
 

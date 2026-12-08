@@ -55,3 +55,6 @@ v0.8.75：12程序音色、3 Vitest＋9 edge WebAudio啟動時序/靜音，原�
 
 
 v0.8.76：三職業兩關固定種子、兩策略 1536 場對峙，原 reducer/preview、真實起手、缺武器、counter/HP/重播驗證；見 V0876_PROFESSION_BALANCE.md，原 Chromium 效能門檻不變。
+
+
+v0.8.77：三職業兩關四防禦/補給配置，3072場固定種子原 reducer 對峙、實際裝備/負重、HP/磨損/反擊鎖、急救預覽與重播；見 V0877_COMBAT_SURVIVAL.md。原完整 Chromium 測試和效能門檻保留。

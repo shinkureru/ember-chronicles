@@ -34,3 +34,6 @@ v0.8.68：suspended shelter gate、fresh/legacy home/mission 真實 UI 與存檔
 
 
 v0.8.69：城鎮 single ink veil，6 viewport 三街區往返/低動態/重複操作/原效能，見 V0869_TOWN_INK.md。
+
+
+v0.8.70：combat polish 4 Vitest、兩關原 journey 追加粒子/投擲/committed 結果觀察，既有 responsive 與效能門檻保留；見 V0870_COMBAT_POLISH.md。

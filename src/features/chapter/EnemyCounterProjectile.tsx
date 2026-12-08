@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import {useVisualEffectsEnabled} from '../../hooks/usePageLifecycle';
 import { playCue } from '../../audio/sound';
 import ActionObjectArt from './ActionObjectArt';
 import { ITEMS } from '../../game/data/items';
@@ -9,6 +10,7 @@ import type { GameState } from '../../game/types';
  * The reducer has already resolved hit/miss and armor mitigation; animation never rolls RNG. */
 export default function EnemyCounterProjectile({strike,committed}:{strike:NonNullable<GameState['enemyStrike']>;committed:boolean}){
  const [show,setShow]=useState(true);
+ const effects=useVisualEffectsEnabled();
  useEffect(()=>{
   setShow(true);
   playCue('warning');
@@ -19,9 +21,9 @@ export default function EnemyCounterProjectile({strike,committed}:{strike:NonNul
  if(!show)return null;
  return <div key={strike.id} className={`enemy-counter ${strike.hit?'enemy-counter--hit':'enemy-counter--miss'}`}
   role="status" aria-live="polite" aria-label={committed?(strike.hit?`造成 ${strike.damage} 點傷害`:'沒有擊中'):`敵人丟出${ITEMS[strike.itemId]?.name??'物品'}`}>
-  <div className="enemy-counter__speedlines" aria-hidden="true"/>
-  <div className="enemy-counter__object"><ActionObjectArt kind={strike.itemId} className="enemy-counter__svg"/></div>
-  {committed&&strike.hit&&<div className="enemy-counter__impact" aria-hidden="true"/>}
+  {effects&&<div className="enemy-counter__speedlines" aria-hidden="true"/>}
+  {effects&&<div className="enemy-counter__object"><ActionObjectArt kind={strike.itemId} className="enemy-counter__svg"/></div>}
+  {effects&&committed&&strike.hit&&<div className="enemy-counter__impact" aria-hidden="true"/>}
   {committed&&<span className="enemy-counter__text" data-combat-result={strike.hit?'hit':'evade'}>{strike.hit?`遭受攻擊 −${strike.damage}`:'閃避成功'}</span>}
  </div>;
 }

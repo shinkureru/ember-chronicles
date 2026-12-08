@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
+import {useVisualEffectsEnabled} from '../../hooks/usePageLifecycle';
+import ImpactBurst from './ImpactBurst';
 import { DAMAGE_FEEDBACK_MS } from './combatFeedbackTiming';
 /** Always visible above the combat scene, with a hit response driven by committed HP. */
 export default function EnemyPresence({health,maxHealth,name,windup=false,variant='warehouse'}:{health:number;maxHealth:number;name:string;windup?:boolean;variant?:'warehouse'|'alley'}){
+ const effects=useVisualEffectsEnabled();
  const previous=useRef(health);
  const [impact,setImpact]=useState<{id:number;damage:number}|null>(null);
  useEffect(()=>{
@@ -33,7 +36,8 @@ export default function EnemyPresence({health,maxHealth,name,windup=false,varian
       <path d="M98 143 H119 M103 149 H116" stroke="#777" strokeWidth="2"/>
       {injured&&<g className="enemy-presence__wound"><path d="M124 114 L139 124 L126 136 M75 135 L85 147" stroke="#a5222b" strokeWidth="5" strokeLinecap="round"/><path d="M132 133 L128 145" stroke="#c53b45" strokeWidth="2"/></g>}
     </svg>
-    {impact&&<span key={impact.id} className="enemy-presence__damage">-{impact.damage}</span>}
+    {impact&&<span key={impact.id} className="enemy-presence__damage" data-impact-weight={impact.damage>=8?'heavy':'normal'}>−{impact.damage}</span>}
+    {effects&&impact&&<ImpactBurst key={'burst-'+impact.id} damage={impact.damage}/>}
    </div>
  </div>;
 }

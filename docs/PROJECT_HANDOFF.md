@@ -1,6 +1,12 @@
 # 餘燼紀事｜永久跨對話開發交接（PROJECT_HANDOFF）
 
-## v0.8.69｜城鎮墨色短過場（待最新 HEAD 驗收）
+## v0.8.70｜戰鬥打擊感第二階段（待最新 HEAD 驗收）
+- #100 已合併 main 4d0692f Pages 48055108089 成功：661 tests，城鎮6 RWD/往返通過、route readiness254–264ms；進街區冷點166.7ms/171ms LT、返回16.8ms/0 LT；戰鬥16.8/50ms、0 LT，黑市合成100ms/60ms LT；JS gzip225908 CSS135925 圖片7167584。仍追蹤冷點。
+- 原 weapon SVG/510ms flight/480ms counter、數值/RNG/存檔/震動不改；方向殘影、實際扣血5/8 rays（>=8重擊視覺）、原2.4s可讀數字；counter committed 才顯示結果/局部紅光，閃避無紅光、取消滿版速度線，限制390px寬；低動態/背景停止裝飾。新4 Vitest＋原兩關 journey 驗證實際 UI 先後時序/粒子/結果/效能，原六尺寸與全套門檻保留。重擊純測試、真機/全尺寸動態人工未測。黑市介面不改，避難所仍隱藏，見 docs/V0870_COMBAT_POLISH.md。最新 HEAD 全綠後使用者自行 merge；下一批整體體驗精修。
+
+---
+
+## v0.8.69｜城鎮墨色短過場（已合併／部署）
 - #99 已合併 main 8bd5f79、Pages 48052212677 成功：658 tests、101 files；hub 6 RWD/新舊存檔通過，hub idle16.8ms/0 LT，城鎮往返16.8ms/0 LT，黑市合成冷點116.6ms/127ms LT；JS gzip226121 CSS135601 圖片7167584。
 - 城鎮原 atlas/cover-fit/熱點/設施/美術保留，live 移除切片位移、大圖 reveal、左右幕簾，單 veil 160ms exit＋220ms arrival，返回反向微幅移動，header/status/footer 固定。預載不阻塞 route，managed timer cleanup、reduced motion/背景 finish、ref 防重複；保留歷史 CSS/helper 供回滾。新增3 Vitest、6 viewport 三區往返、reduced motion、重複 click 和路由耗時驗證；原門檻與所有原流程保留。慢網路與真機美感未測。黑市介面不動。見 docs/V0869_TOWN_INK.md。最新 HEAD 全綠才使用者 merge；下一批戰鬥精修。
 

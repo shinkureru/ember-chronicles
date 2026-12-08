@@ -1,0 +1,4 @@
+# v0.8.70 戰鬥打擊感第二階段
+延續 #97 / V0867_COMBAT_FEEL.md。原武器 SVG、510ms outgoing/480ms counter throw、DAMAGE_FEEDBACK_MS、reducer、RNG、存檔、HUD、黑市/城鎮不變。新增由攻擊起終點推導方向的短暫殘影，原物件由近到遠逐步加速；命中依實際扣血 1–7 使用5條 rays，>=8 使用8條（僅視覺強弱，非新增暴擊機率）。粒子240/300ms deterministic，無遊戲 RNG、frame loop 或新依賴；數字立即可讀、原2.4s時長。反擊投擲階段不顯示 hit/miss 文字或紅色 accent，committed hit phase 後才顯示；閃避無紅色，取消全屏速度線、縮小到390px容器寬，保留原物件與 warning；實際文字從 hit phase 到原 throw-close timer 約2.27s。低動態/背景不掛載粒子或反擊物件，低動態文字保留。原 0.8.67 震動不改，不新增實體振動。首次開發調校值，非真機美感驗收。
+新增4 Vitest 與兩關原 combat journey 增加 MutationObserver 檢查 trail、5粒子、實際 UI throwing 不提前顯示結果、命中/閃避、原存檔精確比對與效能；既有六尺寸 mission geometry、低動態 preference、城鎮/hub/market/DEV/React 保留。重擊8粒子以純函式/SSR測試覆蓋，未做重擊完整實際瀏覽器操作或六種尺寸逐一戰鬥動畫測試。真機未測。
+基準 #100 main 4d0692f Pages 48055108089 成功：661 tests；town six RWD/往返、約254–264ms route readiness（非整段動畫）；城鎮 open max166.7ms/171ms LT、return16.8ms/0 LT；黑市合成首點100ms/60ms LT；戰鬥 max16.8/50ms、0 LT；JS gzip225908 CSS135925 images7167584。仍追蹤城鎮冷點波動，不改驗收門檻。

@@ -25,17 +25,43 @@ export async function combatJourney(cdp,fixtures,ready,waitFor,sample){
   assert(await cdp.eval('document.querySelector(".choice-inspect__skill")?.textContent.includes("輿論施壓")'),'skill not attached');
   const before=await read(cdp);
   assert(before.rngSeed===state.rngSeed&&before.player.resource===state.player.resource,'preview mutated game');
+  await cdp.eval(`(()=>{
+    const audit={trail:false,burst:0,damage:false,throwing:false,earlyResult:false,result:null,accent:false};
+    const observe=()=>{
+     const throwing=document.querySelector('.enemy-counter__status')?.textContent.includes('敵方投擲中');
+     const trail=document.querySelector('.combat-projectile__trail');
+     if(trail)audit.trail=true;
+     const burst=document.querySelector('.combat-impact-burst');
+     if(burst)audit.burst=Math.max(audit.burst,burst.children.length);
+     if(document.querySelector('.enemy-presence__damage'))audit.damage=true;
+     const overlay=document.querySelector('.enemy-counter');
+     const result=overlay?.querySelector('[data-combat-result]');
+     const accent=overlay?.querySelector('.enemy-counter__impact');
+     if(overlay&&throwing){
+      audit.throwing=true;
+      if(result||accent)audit.earlyResult=true;
+     }
+     if(result)audit.result=result.dataset.combatResult;
+     if(accent)audit.accent=true;
+    };
+    const observer=new MutationObserver(()=>queueMicrotask(observe));
+    observer.observe(document.querySelector('.chapter-live'),{childList:true,subtree:true});
+    window.__combatPolish={audit,observer};
+   })()`);
   const metric=await sample(cdp,'iphone-combat-stage-'+stage,`
    const execute=document.querySelector('.choice-inspect__text-button--execute');
    execute.click();execute.click();
    await new Promise(resolve=>requestAnimationFrame(resolve));
    if(!document.querySelector('.chapter-bag-access')?.disabled||!execute.disabled)throw Error('Combat flight controls not locked');
   `,3900);
+  const polish=await cdp.eval('(()=>{const p=window.__combatPolish;p.observer.disconnect();delete window.__combatPolish;return p.audit})()');
+  assert(polish.trail&&polish.burst===5&&polish.damage&&polish.throwing&&!polish.earlyResult,'impact sequence '+JSON.stringify(polish));
+  assert(polish.result===(stage===1?'evade':'hit')&&polish.accent===(stage===2),'counter result '+JSON.stringify(polish));
   const after=await waitFor(async()=>{const s=await read(cdp);return !s.enemyCounter&&s.log.length>state.log.length?s:null},10000,'counter settlement');
   for(const field of ['player','enemy','hand','drawPile','discardPile','rngSeed','log','conditions','enemyCounter','mode','sceneId','bag'])
    assert(same(after[field],expected[field]),'stage '+stage+' mismatch '+field);
   assert(await cdp.eval('!document.querySelector(".chapter-bag-access")?.disabled'),'bag did not unlock');
-  const result={stage,enemyHPBefore:state.enemy.health,enemyHPAfter:after.enemy.health,playerHPBefore:state.player.health,playerHPAfter:after.player.health,resourceBefore:state.player.resource,resourceAfter:after.player.resource,staminaBefore:state.player.stamina,staminaAfter:after.player.stamina,skill:'pressure',settledOnce:true,metric};
+  const result={stage,enemyHPBefore:state.enemy.health,enemyHPAfter:after.enemy.health,playerHPBefore:state.player.health,playerHPAfter:after.player.health,resourceBefore:state.player.resource,resourceAfter:after.player.resource,staminaBefore:state.player.stamina,staminaAfter:after.player.stamina,skill:'pressure',settledOnce:true,polish,metric};
   results.push(result);console.log('COMBAT JOURNEY '+JSON.stringify(result));
  }
  return results;

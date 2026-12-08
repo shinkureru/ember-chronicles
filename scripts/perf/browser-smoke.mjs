@@ -13,6 +13,7 @@ import {subscriptionSmoke} from './subscription-smoke.mjs';
 import {devToolsSmoke} from './dev-tools-smoke.mjs';
 import {playerJourney} from './player-journey.mjs';
 import {combatJourney} from './combat-journey.mjs';
+import {combatResponsive} from './combat-responsive.mjs';
 import {audioProbeSource,marketDiagnostics} from './market-input-trace.mjs';
 
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -266,6 +267,7 @@ async function main(){
  await setViewport(cdp,true);
  report.playerJourney=await playerJourney(cdp,rootUrl,seeds,pageReady,waitFor);
  report.combatJourney=await combatJourney(cdp,seeds.combat,pageReady,waitFor,sample);
+ report.combatResponsive=await combatResponsive(cdp);
  report.reactSubscriptions=await subscriptionSmoke(cdp);
  report.devTools=await devToolsSmoke(cdp);
  if(collectedErrors.length)throw new Error('Browser runtime exceptions: '+JSON.stringify(collectedErrors));

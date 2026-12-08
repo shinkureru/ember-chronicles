@@ -21,6 +21,12 @@ describe('v0.8.71 combat edge acceptance',()=>{
   expect(html).not.toContain('enemy-counter__object');
   expect(html).not.toContain('enemy-counter__speedlines');
  });
+ it('compiles the exact browser action inside the shared performance sampler scope',()=>{
+  const script=read('scripts/perf/combat-edge-journey.mjs');
+  const action=script.split("const metric=await sample(cdp,'combat-edge-'+i,`")[1]?.split("`,kind==='fatal'")[0];
+  expect(action).toBeTruthy();
+  expect(()=>new Function('return (async()=>{let observer=null;\\n'+action+'\\nobserver?.disconnect()})()')).not.toThrow();
+ });
  it('clears stale enemy impact when HP increases and keeps edge fixtures out of runtime',()=>{
   expect(read('src/features/chapter/EnemyPresence.tsx')).toContain('if(damage<=0){setImpact(null);return;}');
   const smoke=read('scripts/perf/browser-smoke.mjs');

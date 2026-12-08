@@ -1,6 +1,7 @@
 # 餘燼紀事｜永久跨對話開發交接（PROJECT_HANDOFF）
 
 ## v0.8.71｜第二階段整合精修（待最新 HEAD 驗收）
+- 首輪 CI 48061162885：668/668 Vitest、原城鎮/黑市及兩關戰鬥通過，新增 edge action 與共用 sample 的 observer 同作用域重複宣告，SyntaxError 尚未執行 edge。改為 edgeObserver 並加 exact action 語法組合回歸測試；不變更正式程式或門檻，重新完整驗收。
 - #101 已合併 main c9c4eaf Pages 48059167885 成功：665 tests/103 files、兩關戰鬥動態與原流程通過；戰鬥 max16.8/50.1ms、0 LT，城鎮進出16.8ms/0 LT，黑市合成200ms/192ms LT；JS gzip226257 CSS136636 圖片7167584。
 - 反擊結果的2750ms timer 改從 committed 開始；原致命2850ms hold、攻擊/反擊時長、核心數值與存檔不改；結算後卸載投擲物、移除隱藏速度線 DOM、HP回升清除舊傷害；短屏文字可換行。黑市介面不改，避難所仍隱藏。
 - 新3 Vitest＋4 production combat edge fixtures（320短屏重擊、360低動態重擊、橫向擊倒、桌面致命反擊與手動離開），原 reducer 生成 seed/expected，正式 UI 核對結果、動態、存檔與效能；原19旅程/兩戰鬥/6尺寸各頁/React/DEV/market trace 保留，原門檻。非完整通關、全武器或真機，未實體振動/實際音效聽感。見 docs/V0871_COMBAT_EDGE_QA.md。最新 HEAD 全綠後使用者自行 merge。

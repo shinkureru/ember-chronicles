@@ -34,8 +34,8 @@ export async function combatEdgeJourney(cdp,fixtures,ready,waitFor,sample){
      if(result&&document.querySelector('.enemy-counter__status')?.textContent.includes('敵方投擲中'))audit.early=true;
      if(document.querySelector('.mission-cinematic--defeat'))audit.defeatTime??=performance.now();
     };
-    const observer=new MutationObserver(inspect);observer.observe(document.querySelector('.game-frame'),{childList:true,subtree:true});
-    window.__edgeObserver=observer;
+    const edgeObserver=new MutationObserver(inspect);edgeObserver.observe(document.querySelector('.game-frame'),{childList:true,subtree:true});
+    window.__edgeObserver=edgeObserver;
     const execute=document.querySelector('.choice-inspect__text-button--execute');execute.click();execute.click();
    `,kind==='fatal'?6200:4400);
    const audit=await cdp.eval('(()=>{window.__edgeObserver.disconnect();const a=window.__edgeAudit;delete window.__edgeObserver;delete window.__edgeAudit;return a})()');

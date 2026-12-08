@@ -31,3 +31,6 @@ v0.8.67：committed combat impulse、原18效能/19 journey/React/DEV、六種 m
 
 
 v0.8.68：suspended shelter gate、fresh/legacy home/mission 真實 UI 與存檔、六種 hub RWD/最後功能可達及 idle sample；原規則與門檻保留。見 V0868_MISSION_HUB.md。
+
+
+v0.8.69：城鎮 single ink veil，6 viewport 三街區往返/低動態/重複操作/原效能，見 V0869_TOWN_INK.md。

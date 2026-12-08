@@ -1,6 +1,12 @@
 # 餘燼紀事｜永久跨對話開發交接（PROJECT_HANDOFF）
 
-## v0.8.68｜避難所暫停與任務主畫面（待最新 HEAD 驗收）
+## v0.8.69｜城鎮墨色短過場（待最新 HEAD 驗收）
+- #99 已合併 main 8bd5f79、Pages 48052212677 成功：658 tests、101 files；hub 6 RWD/新舊存檔通過，hub idle16.8ms/0 LT，城鎮往返16.8ms/0 LT，黑市合成冷點116.6ms/127ms LT；JS gzip226121 CSS135601 圖片7167584。
+- 城鎮原 atlas/cover-fit/熱點/設施/美術保留，live 移除切片位移、大圖 reveal、左右幕簾，單 veil 160ms exit＋220ms arrival，返回反向微幅移動，header/status/footer 固定。預載不阻塞 route，managed timer cleanup、reduced motion/背景 finish、ref 防重複；保留歷史 CSS/helper 供回滾。新增3 Vitest、6 viewport 三區往返、reduced motion、重複 click 和路由耗時驗證；原門檻與所有原流程保留。慢網路與真機美感未測。黑市介面不動。見 docs/V0869_TOWN_INK.md。最新 HEAD 全綠才使用者 merge；下一批戰鬥精修。
+
+---
+
+## v0.8.68｜避難所暫停與任務主畫面（已合併／部署）
 - 最新使用者指示 #97：黑市商人介面維持原樣，取消重排；後續優先城鎮過場及戰鬥精修，暫緩 NPC/第三關。每批響應式及原效能門檻。
 - #98 已合併 main de1743f Pages 48049371770 attempt2 成功，655 tests；首次黑市合成冷點566.7ms/575ms LT 超標，第二次66.6ms/65ms LT；戰鬥 max16.8/83.3ms、0 LT，6 combat RWD通過。JS gzip234934 CSS134955 圖片7167584。冷點波動未根治。
 - HomePage 不再掛載避難所；保留原設施/家具源碼與素材、存檔、原 reducer。兼容 gate 自動通過舊 shelter phase（原 action，缺值預設 warehouse）；正常開場/職業、兩關/城鎮/牌組/背包/人物/設定/黑市保留；返回文字改主畫面。無第三方依賴，未改戰鬥、交易及黑市版面。新增3 Vitest、fresh/legacy home/mission browser journey、6 hub RWD、1 hub idle sample，舊驗收保留。非真機，詳 docs/V0868_MISSION_HUB.md。最新 HEAD 全綠後使用者自行 merge。

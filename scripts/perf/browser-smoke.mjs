@@ -15,6 +15,7 @@ import {playerJourney} from './player-journey.mjs';
 import {combatJourney} from './combat-journey.mjs';
 import {combatResponsive} from './combat-responsive.mjs';
 import {missionHubJourney} from './mission-hub-journey.mjs';
+import {townInkJourney} from './town-ink-journey.mjs';
 import {audioProbeSource,marketDiagnostics} from './market-input-trace.mjs';
 
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -266,6 +267,7 @@ async function main(){
  if(report.samples.find(x=>x.name==='desktop-locked-iphone-overview')?.viewportWidth!==390)
   throw new Error('Desktop no longer uses 390px iPhone frame');
  await setViewport(cdp,true);
+ report.townInk=await townInkJourney(cdp,pageReady,waitFor);
  report.playerJourney=await playerJourney(cdp,rootUrl,seeds,pageReady,waitFor);
  report.combatJourney=await combatJourney(cdp,seeds.combat,pageReady,waitFor,sample);
  report.combatResponsive=await combatResponsive(cdp);

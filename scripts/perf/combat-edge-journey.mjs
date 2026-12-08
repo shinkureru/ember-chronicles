@@ -3,29 +3,44 @@ const KEY='ember-chronicles-prototype-v1';
 const assert=(ok,msg)=>{if(!ok)throw Error('COMBAT EDGE: '+msg)};
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 export async function combatEdgeJourney(cdp,fixtures,ready,waitFor,sample){
- const cases=[[320,568,true,false],[360,640,true,true],[844,390,false,false],[1366,900,false,false]];
+ const cases=[[320,568,true,false],[360,640,true,true],[844,390,false,false],[1366,900,false,false],[390,844,true,false],[430,932,true,false],[390,844,true,false]];
+ const weapons={wrench_hit:['扳手重擊','swing'],pen_thrust:['鋼筆突刺','thrust'],camera_swing:['相機甩擊','tumble'],flashlight_strike:['手電筒格擋反擊','guard'],hook_snap:['掛鉤勾擊','hook']};
  const results=[];
  try{
   for(let i=0;i<fixtures.length;i++){
    const {state,expected,damage,kind,card}=fixtures[i], [width,height,mobile,reduced]=cases[i];
    await cdp.send('Emulation.setDeviceMetricsOverride',{width,height,mobile,deviceScaleFactor:mobile?3:1});
    await cdp.send('Emulation.setEmulatedMedia',{features:reduced?[{name:'prefers-reduced-motion',value:'reduce'}]:[]});
+   const [label,profile]=weapons[card];
+   const priorDocument=await cdp.eval('performance.timeOrigin');
    await cdp.eval('localStorage.setItem('+JSON.stringify(KEY)+','+JSON.stringify(JSON.stringify(state))+');location.hash="#/chapter";location.reload()');
+   await waitFor(()=>cdp.eval('performance.timeOrigin!=='+priorDocument),28000,'new combat document');
    await ready(cdp,'.chapter-live',28000);
+   await waitFor(()=>cdp.eval('document.querySelector(".chapter-kicker")?.textContent.includes('+JSON.stringify('MISSION 0'+state.stageId)+')'),15000,'fixture stage '+state.stageId);
+   const loaded=await cdp.eval('JSON.parse(localStorage.getItem('+JSON.stringify(KEY)+'))');
+   for(const field of ['stageId','profession','enemy','player','rngSeed','bag'])assert(same(loaded[field],state[field]),'fixture mismatch '+field);
    const click=async selector=>{
-    await waitFor(()=>cdp.eval('Boolean(document.querySelector('+JSON.stringify(selector)+'))'),15000,selector);
+    await waitFor(()=>cdp.eval('(()=>{const e=document.querySelector('+JSON.stringify(selector)+');return !!e&&!e.disabled})()'),15000,selector);
     await cdp.eval('document.querySelector('+JSON.stringify(selector)+').click()');
    };
-   if(await cdp.eval('Boolean(document.querySelector(".choice-cloud--grouped:not(.choice-cloud--expanded)"))'))await click('.choice-word[aria-label^="攻擊取向，"]');
-   await click('.choice-word[aria-label^="'+(card==='wrench_hit'?'扳手重擊':'鋼筆突刺')+'，"]');
+   const choice='.choice-word[aria-label^="'+label+'，"]';
+   const group='.choice-cloud--grouped:not(.choice-cloud--expanded) .choice-word[aria-label^="攻擊取向，"]';
+   try{
+    const available=await waitFor(()=>cdp.eval('(()=>{const a=document.querySelector('+JSON.stringify(choice)+'),g=document.querySelector('+JSON.stringify(group)+');return a&&!a.disabled?"choice":g&&!g.disabled?"group":null})()'),15000,'attack group or '+label);
+    if(available==='group')await click(group);
+    await click(choice);
+   }catch(error){
+    const choices=await cdp.eval('Array.from(document.querySelectorAll(".choice-word"),e=>({label:e.getAttribute("aria-label"),disabled:e.disabled}))');
+    throw Error('Combat fixture '+card+' stage '+state.stageId+' '+error.message+' choices='+JSON.stringify(choices));
+   }
    const geometry=await cdp.eval(`(()=>{const el=document.querySelector('.choice-inspect__text-button--execute');const f=document.querySelector('.game-frame').getBoundingClientRect();el.scrollIntoView({block:'nearest'});const q=el.getBoundingClientRect();return {width:q.width,height:q.height,within:q.left>=f.left-2&&q.right<=f.right+2&&q.top>=-2&&q.bottom<=innerHeight+2,overflow:document.documentElement.scrollWidth>innerWidth+1,frame:Math.round(f.width)}})()`);
    assert(geometry.width>0&&geometry.height>0&&geometry.within&&!geometry.overflow&&(width<700||geometry.frame===390),'execute geometry '+JSON.stringify(geometry));
    const metric=await sample(cdp,'combat-edge-'+i,`
-    const audit={rays:0,visibleFlight:false,damage:false,counter:null,early:false,resultVisible:false,hitTime:null,resultTime:null,defeatTime:null};
+    const audit={rays:0,visibleFlight:false,profile:null,animation:null,duration:null,damage:false,counter:null,early:false,resultVisible:false,hitTime:null,resultTime:null,defeatTime:null};
     window.__edgeAudit=audit;
     const inspect=()=>{
      const flight=document.querySelector('.combat-projectile');
-     if(flight&&getComputedStyle(flight).display!=='none')audit.visibleFlight=true;
+     if(flight&&getComputedStyle(flight).display!=='none'){audit.visibleFlight=true;audit.profile=flight.dataset.weaponMotion;audit.animation=getComputedStyle(flight).animationName;audit.duration=getComputedStyle(flight).animationDuration;}
      const burst=document.querySelector('.combat-impact-burst');
      if(burst)audit.rays=Math.max(audit.rays,burst.children.length);
      if(document.querySelector('.enemy-presence__damage'))audit.damage=true;
@@ -40,6 +55,7 @@ export async function combatEdgeJourney(cdp,fixtures,ready,waitFor,sample){
    `,kind==='fatal'?6200:4400);
    const audit=await cdp.eval('(()=>{window.__edgeObserver.disconnect();const a=window.__edgeAudit;delete window.__edgeObserver;delete window.__edgeAudit;return a})()');
    assert(audit.damage&&audit.rays===(reduced?0:damage>=8?8:5)&&audit.visibleFlight===!reduced&&!audit.early,'motion audit '+JSON.stringify(audit));
+   if(!reduced)assert(audit.profile===profile&&audit.animation==='v0873-weapon-flight'&&audit.duration==='0.51s','weapon profile '+JSON.stringify(audit));
    const after=await waitFor(async()=>{const s=await cdp.eval('JSON.parse(localStorage.getItem('+JSON.stringify(KEY)+'))');return s?.mode===expected.mode&&s.sceneId===expected.sceneId&&!s.enemyCounter&&s.log.length>state.log.length?s:null},10000,'edge settled');
    for(const field of ['player','enemy','bag','rngSeed','log','conditions','mode','sceneId','outcome','chapterProgress'])assert(same(after[field],expected[field]),'state mismatch '+field);
    if(kind==='fatal'){

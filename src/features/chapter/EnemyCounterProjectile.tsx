@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import {useVisualEffectsEnabled} from '../../hooks/usePageLifecycle';
-import { playCue } from '../../audio/sound';
 import ActionObjectArt from './ActionObjectArt';
 import { ITEMS } from '../../game/data/items';
 import { DAMAGE_FEEDBACK_MS } from './combatFeedbackTiming';
@@ -11,9 +10,6 @@ import type { GameState } from '../../game/types';
 export default function EnemyCounterProjectile({strike,committed}:{strike:NonNullable<GameState['enemyStrike']>;committed:boolean}){
  const [show,setShow]=useState(true);
  const effects=useVisualEffectsEnabled();
- useEffect(()=>{
-  if(!committed)playCue('warning');
- },[strike.id]);
  useEffect(()=>{
   setShow(true);
   if(!committed)return;

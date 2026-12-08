@@ -9,7 +9,8 @@ import ActionDecision from './ActionDecision';
 import SkillHand from './SkillHand';
 import SkillComparison from './SkillComparison';
 import RetreatDialog from './RetreatDialog';
-import { playCue } from '../../audio/sound';
+import {weaponCue} from './combatSound';
+import { playCue,playCombatCue } from '../../audio/sound';
 import { CARDS } from '../../game/data/cards';
 import { getAmbientThoughts } from '../../game/data/ambientThoughts';
 import GameSettingsDialog from '../settings/GameSettingsDialog';
@@ -31,7 +32,6 @@ import {useCombatImpact} from './useCombatImpact';
 export default function ChapterPage(){
  const {state:s,dispatch}=useGame();
  const navigate=useNavigate();
- const sceneImpactRef=useCombatImpact(s);
  const [chosenId,setChosenId]=useState<string|null>(null);
  const [skillId,setSkillId]=useState<string|null>(null);
  const [showRetreat,setShowRetreat]=useState(false);
@@ -53,6 +53,7 @@ export default function ChapterPage(){
  const storyDialogRef=useModalFocus<HTMLDivElement>(showStory,()=>setShowStory(false));
  const [flight,setFlight]=useState<AttackFlight|null>(null);
  const [attackCommit,setAttackCommit]=useState(0);
+ const sceneImpactRef=useCombatImpact(s,attackCommit);
  const [executing,setExecuting]=useState(false);
  const executingRef=useRef(false);
  const {schedule:queueVisual,cancelAll:cancelVisuals}=useScheduledTimeouts();
@@ -108,9 +109,10 @@ export default function ChapterPage(){
    if(!choice.attackCardId)playCue('confirm'); // Impact audio follows committed HP in useCombatImpact.
   };
   if(choice.attackCardId&&s.sceneId==='confrontation'){
+   const kind=ATTACK_CARDS[choice.attackCardId]?.requiredItemId??'pen';
+   playCombatCue(weaponCue(kind));
    const enemyRect=document.querySelector('[data-combat-target="true"]')?.getBoundingClientRect();
    if(!enemyRect){dispatchChoice();return;}
-   const kind=ATTACK_CARDS[choice.attackCardId]?.requiredItemId??'pen';
    executingRef.current=true;
    setExecuting(true);
    setFlight({id:Date.now(),kind,x:origin.x,y:origin.y,targetX:enemyRect.left+enemyRect.width*.50,targetY:enemyRect.top+enemyRect.height*.52});
@@ -121,7 +123,6 @@ export default function ChapterPage(){
      setCombatHold(false);setExecuting(false);executingRef.current=false;
     },DAMAGE_FEEDBACK_MS.enemyFallHold);
    },510);
-   playCue('card');
   }else dispatchChoice();
  };
  const requestUse=(origin:{x:number;y:number})=>{

@@ -1,6 +1,12 @@
 # 餘燼紀事｜永久跨對話開發交接（PROJECT_HANDOFF）
 
-## v0.8.71｜第二階段整合精修（待最新 HEAD 驗收）
+## v0.8.72｜戰鬥回合節奏（待最新 HEAD 驗收）
+- #102 已合併 main e78bb13 Pages 48063738374 全綠，669 tests/104 files、4 edge 全過；戰鬥16.8/50ms，edge16.8/16.8/16.8/33.3ms，皆0 LT；致命反擊提示2856ms；城鎮16.8ms/0 LT；黑市合成166.7ms/160ms LT；JS gzip226263 CSS136702 圖片7167584。
+- 活敵一般攻擊 committed 後解除原2650ms visual hold，原 counter 2280ms，理論節省370ms；可在反擊期預選/技能但仍不可執行、撤退或使用背包（明確 bag counter guard）。原510ms flight、四階段、所有傷害提示、致命2850ms及擊倒2650ms保留。原核心/存檔/素材/數值不變。新增3 Vitest、原兩關 browser journey 追加預選/鎖/反擊結束100ms內可操作、原 save/效能/4 edge/各6尺寸/19 journey/React/DEV/market trace保留。黑市原樣、避難所仍隱藏。真機/音效/完整通關未測，詳 docs/V0872_TURN_PACING.md。全綠後使用者自行 merge；下一批武器專屬動態。
+
+---
+
+## v0.8.71｜第二階段整合精修（已合併／部署）
 - 第二輪 CI 48062117738：build 成功、668/669，新增語法斷言誤用 literal backslash+n，未執行 Chromium。改以 String.fromCharCode(10) 組合真正換行；提交前以同一斷言與真 browser-smoke sampler 組合原 action 均通過語法編譯。正式程式/門檻不動。
 - 首輪 CI 48061162885：668/668 Vitest、原城鎮/黑市及兩關戰鬥通過，新增 edge action 與共用 sample 的 observer 同作用域重複宣告，SyntaxError 尚未執行 edge。改為 edgeObserver 並加 exact action 語法組合回歸測試；不變更正式程式或門檻，重新完整驗收。
 - #101 已合併 main c9c4eaf Pages 48059167885 成功：665 tests/103 files、兩關戰鬥動態與原流程通過；戰鬥 max16.8/50.1ms、0 LT，城鎮進出16.8ms/0 LT，黑市合成200ms/192ms LT；JS gzip226257 CSS136636 圖片7167584。

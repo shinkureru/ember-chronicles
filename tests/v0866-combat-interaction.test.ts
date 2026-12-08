@@ -38,6 +38,8 @@ describe('v0.8.66 battle interaction contract',()=>{
     expect(buttonTag(render(s,a),'--execute')).toContain('disabled');
     expect(buttonTag(render(s,null),'choice-stage__retreat')).toContain('disabled');
     expect(buttonTag(render(s,a),'choice-inspect__skill')).not.toContain('disabled');
+    const choices=render(s,null).match(/<button[^>]*>/g)?.filter(t=>t.includes('class="choice-word '))??[];
+    expect(choices.some(t=>!t.includes('disabled'))).toBe(true);
     expect(gameReducer(s,{type:'CHOOSE',choiceId:a.id,skillId:null})).toBe(s);
     expect(gameReducer(s,{type:'RETREAT'})).toBe(s);
     expect(gameReducer(s,{type:'USE_ITEM',itemId:'biscuit'})).toBe(s);

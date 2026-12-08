@@ -40,3 +40,6 @@ v0.8.70：combat polish 4 Vitest、兩關原 journey 追加粒子/投擲/committ
 
 
 v0.8.71：反擊 committed 結果計時；4 combat edge fixtures 真 Chromium＋3 Vitest、原門檻與測試保留。見 V0871_COMBAT_EDGE_QA.md。
+
+
+v0.8.72：兩關 combat journey 追加 counter 預選/鎖/解鎖時序，3 Vitest，所有原門檻與測試保留；見 V0872_TURN_PACING.md。

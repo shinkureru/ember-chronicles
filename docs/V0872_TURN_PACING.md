@@ -1,0 +1,4 @@
+# v0.8.72 戰鬥回合節奏
+基準 #102 main e78bb13 Pages 48063738374 全綠，669 tests /104 files，四個 edge fixtures 全過：重擊11傷害/8 rays、低動態11傷害/0 rays、橫向擊倒10傷害、致命反擊結果到戰敗2856ms。戰鬥普通 max16.8/50ms、edge 16.8/16.8/16.8/33.3ms，全部0 Long Task；城鎮進出16.8ms/0 LT、黑市合成冷選166.7ms/160ms LT；JS gzip226263 CSS136702 images7167584。黑市冷點波動未根治。
+發現普通攻擊結算後仍沿用2650ms enemyFallHold，原 counter 500+650+480+650=2280ms，理論多鎖370ms，且 busy 禁止預覽，與原 status 文案不符。本批只有 live enemy/confrontation 的 committed attack 解除多餘 visual hold，保留 flight 510ms、原 counter phases、所有數字提示時長、敵人死亡2650ms及致命反擊2850ms。反擊中可預選行動/技能但 CHOOSE、RETREAT、USE_ITEM 仍受原核心拒絕；背包加 counter disabled/ref guard（也涵蓋交涉反擊），直至反擊結束。原核心、RNG、數值、存檔/素材完全不改。無新依賴/第二 GameState。原生命週期卸載、attempt、stage、result cleanup 保留。
+新增3 Vitest、兩關既有 combat journey 觀察實際按鈕預選、counter 中 commit 與 bag 鎖、未提早解鎖、反擊結束100ms內可操作（CI容許值，不是玩家保證），核對原 expected save/動態/效能；保留4 edge、19 journey、6 viewport geometry、town/hub/React/DEV、8 market trace 與原門檻。未測真機、實際聽感、完整通關；不改黑市版面，避難所仍隱藏。下一批不同武器專屬攻擊動態。

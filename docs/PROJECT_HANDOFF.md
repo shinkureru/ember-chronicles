@@ -1,5 +1,11 @@
 # 餘燼紀事｜永久跨對話開發交接（PROJECT_HANDOFF）
 
+## v0.8.76｜三職業戰鬥平衡基線（待最新 HEAD 驗收）
+- #106 前版 main 9f8c9192 Pages 48184232704 成功，681 tests；兩關 max16.8/50ms、9 edge 16.8ms/0 LT，城鎮16.8ms/0 LT，黑市冷點150ms/161ms LT、暖選16.8ms/0 LT。
+- 新增 8 項 Vitest：三職業兩關、兩策略各128配對種子，共1536對峙場；原 sandbox/reducer/preview、實際起手、缺武器、counter lock/HP phase/勝利轉場、固定種子重播。輸出勝敗、平均回合/命中/反擊/受傷/技能/首回合成功率/體力。無 runtime 玩法改動、黑市原樣、避難所隱藏；原效能門檻保留。直接對峙非完整通關，未真機。見 docs/V0876_PROFESSION_BALANCE.md；待 CI 實測後再評估數值，使用者自行 merge。
+
+---
+
 ## v0.8.75｜戰鬥音效與結算回饋（待最新 HEAD 驗收）
 - #105 已合併 main a695ca7 Pages 48074334187成功，678 tests；兩關16.8/33.4ms、8 edge皆16.8ms/0 LT，城鎮16.8ms/0 LT，黑市合成150.1ms/143ms LT；JS gzip227232 CSS137387 圖片7167584。
 - 五類出手＋7結算階段音色，原創程序合成短tone/noise、共用<=.25s noise buffer，已running graph才播、mute/背景/未解鎖不延後補播；原 master/effects/compressor/17錄音warmup保留。實際HP/武器提交marker/counter phase 驅動、移除舊重複警示/翻牌聲。原動畫、規則、存檔、黑市介面、避難所隱藏不改。新增3 Vitest、8 audio-on edge＋1 muted重擊對照，真WebAudio oscillator啟動順序/HP/phase與效能，低動態獨立音效；原門檻/流程保留。非聲學延遲、真機或聽感驗收；見 docs/V0875_COMBAT_AUDIO.md。最新HEAD全綠才使用者merge；下一批職業平衡分析。

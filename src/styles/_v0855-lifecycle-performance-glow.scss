@@ -327,3 +327,74 @@
 }
 .town-ink-overview.is-visual-paused .town-ink-veil,
 .town-ink-district[data-effects-enabled="false"] .town-ink-veil{animation:none!important;opacity:0!important}
+
+/* v0.8.70 — local hit accents and committed counter feedback.
+ * Existing 510ms flight/480ms counter and readout durations remain authoritative. */
+.combat-projectile{
+ animation: v0870-weapon-flight 510ms linear both;
+ filter:none;
+}
+.combat-projectile__trail{
+ position:absolute;left:50%;top:50%;width:clamp(30px,12vw,46px);height:3px;
+ transform-origin:right center;transform:translate(-100%,-50%) rotate(var(--attack-angle));
+ background:linear-gradient(90deg,transparent,#c0b39580,#f9e7ba);
+ pointer-events:none;animation:v0870-trail 510ms ease-out both;
+}
+.combat-projectile__object{position:relative;filter:drop-shadow(0 2px 3px #0009)}
+@keyframes v0870-weapon-flight{
+ 0%{opacity:0;transform:translate(-50%,-50%) scale(.68)}
+ 14%{opacity:1;transform:translate(calc(-50% + var(--attack-dx)*.03),calc(-50% + var(--attack-dy)*.03)) scale(.78)}
+ 75%{opacity:1;transform:translate(calc(-50% + var(--attack-dx)*.72),calc(-50% + var(--attack-dy)*.72)) scale(.98)}
+ 100%{opacity:1;transform:translate(calc(-50% + var(--attack-dx)),calc(-50% + var(--attack-dy))) scale(1)}
+}
+@keyframes v0870-trail{0%,14%{opacity:0}40%,80%{opacity:.8}100%{opacity:0}}
+.chapter-live .combat-impact-burst{
+ position:absolute;left:50%;top:52%;width:0;height:0;pointer-events:none;z-index:3;
+}
+.chapter-live .combat-impact-burst i{
+ position:absolute;width:clamp(5px,1.8cqw,9px);height:2px;border-radius:2px;
+ background:#f8d7a2;opacity:0;animation:v0870-hit-ray 240ms cubic-bezier(.15,.7,.3,1) both;
+}
+.chapter-live .combat-impact-burst[data-impact-weight="heavy"] i{
+ background:#ffe6b9;height:3px;animation-duration:300ms;
+}
+@keyframes v0870-hit-ray{
+ 0%{opacity:1;transform:translate3d(0,0,0) rotate(var(--ray-angle)) scaleX(.5)}
+ 30%{opacity:.9}
+ 100%{opacity:0;transform:translate3d(var(--ray-x),var(--ray-y),0) rotate(var(--ray-angle)) scaleX(.15)}
+}
+.chapter-live .enemy-presence__damage{
+ z-index:4;letter-spacing:-.035em;font-variant-numeric:tabular-nums;
+ animation:v0870-damage 2.4s ease-out both;
+}
+.chapter-live .enemy-presence__damage[data-impact-weight="heavy"]{
+ color:#ffe5ae;font-size:clamp(24px,7cqw,31px);
+}
+@keyframes v0870-damage{
+ 0%{opacity:1;transform:translateY(2px) scale(.9)}
+ 8%{opacity:1;transform:translateY(-5px) scale(1.12)}
+ 22%{opacity:1;transform:translateY(-9px) scale(1)}
+ 85%{opacity:1;transform:translateY(-15px)}
+ 100%{opacity:0;transform:translateY(-20px)}
+}
+/* Counter overlay fits the existing 390px desktop frame instead of the whole browser. */
+.chapter-live .enemy-counter{left:50%;right:auto;width:min(100%,390px);transform:translateX(-50%)}
+.chapter-live .enemy-counter__speedlines{display:none}
+.chapter-live .enemy-counter__impact{
+ inset:0;background:radial-gradient(ellipse at center,transparent 64%,#8b252535);
+ box-shadow:none;animation:v0870-counter-accent 220ms ease-out both;
+}
+.chapter-live .enemy-counter__text{
+ animation:v0870-counter-text 2.27s ease-out both;
+ font-variant-numeric:tabular-nums;
+}
+@keyframes v0870-counter-accent{from{opacity:.65}to{opacity:0}}
+@keyframes v0870-counter-text{
+ 0%{opacity:1;transform:translate(-50%,3px)}
+ 10%,85%{opacity:1;transform:translate(-50%,-3px)}
+ 100%{opacity:0;transform:translate(-50%,-8px)}
+}
+@media(prefers-reduced-motion:reduce),(update:slow){
+ .chapter-live .combat-impact-burst,.combat-projectile__trail,.chapter-live .enemy-counter__impact{display:none!important}
+ .chapter-live .enemy-presence__damage,.chapter-live .enemy-counter__text{animation:none!important;opacity:1!important}
+}

@@ -197,7 +197,7 @@ export default function ChapterPage(){
       <button className="primary-button primary-button--full game-sheet__confirm" onClick={()=>{setShowHand(false);playCue('confirm')}}>確認附加 · 返回行動卡</button>
     </div>
   </div>}
-  {lastStrike&&s.sceneId==='confrontation'&&<EnemyCounterProjectile key={lastStrike.id} strike={lastStrike}/>}
+  {lastStrike&&s.sceneId==='confrontation'&&<EnemyCounterProjectile key={lastStrike.id} strike={lastStrike} committed={s.enemyCounter?.id!==lastStrike.id||s.enemyCounter.phase==='hit'}/>}
   <ThoughtWhisper state={s} paused={!!cinematic||showStory||showHand||showSettings||showBag||showRetreat||skillPrompt||confirmLootExit}/>
   {cinematic&&<MissionTransition kind={cinematic} enemyName={s.enemy.name} stageId={s.stageId??1} onFinish={()=>setCinematic(null)}/>}
   {flight&&<AttackProjectile flight={flight}/>}

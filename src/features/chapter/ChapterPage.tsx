@@ -87,6 +87,14 @@ export default function ChapterPage(){
   executingRef.current=false;
   setFlight(null);setExecuting(false);setCombatHold(false);
  },[s.mode,cancelVisuals]);
+ // Once the attack is committed, only a defeated enemy needs the full fall hold.
+ // The reducer's counter phase still locks commits, but the player can prepare
+ // their next choice and skill while the counter is playing.
+ useEffect(()=>{
+  if(!combatHold||s.mode!=='adventure'||s.sceneId!=='confrontation'||s.enemy.health<=0)return;
+  cancelVisuals();
+  setCombatHold(false);setExecuting(false);executingRef.current=false;
+ },[combatHold,s.mode,s.sceneId,s.enemy.health,cancelVisuals]);
  // Preserve the on-screen damage number after the reducer clears its short attack phase.
  useEffect(()=>{if(s.enemyStrike)setLastStrike(s.enemyStrike);},[s.enemyStrike?.id]);
  useEffect(()=>setLastStrike(null),[s.attempt,s.stageId]);
@@ -164,7 +172,7 @@ export default function ChapterPage(){
      {s.sceneId==='loot'&&<div className="story-panel__hint"><Search size={12}/>搜刮會增加飢餓，台北時間照常流動</div>}
     </div>
    </section>
-   <button type="button" className="chapter-bag-access" disabled={executing} title={executing?'行動結算中，請稍候':undefined} onClick={()=>{if(executingRef.current)return;setShowBag(true);playCue('open')}}
+   <button type="button" className="chapter-bag-access" disabled={executing||!!s.enemyCounter} title={executing||s.enemyCounter?'行動結算中，請稍候':undefined} onClick={()=>{if(executingRef.current||s.enemyCounter)return;setShowBag(true);playCue('open')}}
      aria-label="查看背包、使用物品及更換裝備"><Backpack size={31}/><span>查看背包</span></button>
   </div>
   {s.enemyCounter&&<div className="enemy-counter__status" role="status">{

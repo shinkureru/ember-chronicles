@@ -142,7 +142,7 @@ export default function TownDistrictPage(){
   <header className="city-district-heading">
    <Link to="/town" onClick={returnToOverview} className="city-district-back" aria-label="返回城鎮總覽"><ArrowLeft size={18}/></Link>
    <div><span className="eyebrow">{district.number} / {district.english}</span><h1>{district.title}</h1></div>
-   <Link to="/" className="city-district-home" aria-label="返回避難所"><Home size={17}/></Link>
+   <Link to="/" className="city-district-home" aria-label="返回主畫面"><Home size={17}/></Link>
   </header>
   <div className="city-district-live-status" aria-live="off">
    <span><Clock3 size={13}/> 台北 {taipeiDate(s.world.day)} · {worldPhase(s.world.minute)} {worldClock(s.world.minute)}</span>
@@ -187,7 +187,7 @@ export default function TownDistrictPage(){
   </section>
   <nav className="city-district-footer" aria-label="城鎮快速導覽">
    <Link to="/town" onClick={returnToOverview}><MapPinned size={14}/> 三區總覽</Link>
-   <Link to="/"><Home size={14}/> 返回避難所</Link>
+   <Link to="/"><Home size={14}/> 返回主畫面</Link>
   </nav>
   <div className="city-district-return-curtain" aria-hidden="true">
     <span className="city-district-return-curtain__half city-district-return-curtain__half--left"

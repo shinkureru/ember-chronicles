@@ -52,7 +52,7 @@ export default function TownOverviewPage(){
   aria-label="城鎮設施總覽" data-town-overview-version="0.8.55">
   <header className="city-overview-heading">
    <div><span className="eyebrow">EMBER CHRONICLES / CITY DISTRICTS</span><h1>城鎮設施</h1></div>
-   <Link to="/" className="city-overview-home" aria-label="返回我的避難所"><Home size={16}/><span>避難所</span></Link>
+   <Link to="/" className="city-overview-home" aria-label="返回主畫面"><Home size={16}/><span>主畫面</span></Link>
   </header>
   <div className="city-overview-subhead">
    <span><MapPinned size={13}/> 選擇街區</span>

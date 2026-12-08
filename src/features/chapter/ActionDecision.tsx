@@ -35,6 +35,8 @@ export default function ActionDecision({actions,state,selected,skillId,skillCoun
  const positions=useMemo(()=>getChoicePositions(options.slice(0,6),`${state.attempt}:${state.sceneId}:${activeGroup??'root'}:${optionIds}`),
   [state.attempt,state.sceneId,activeGroup,optionIds]);
  const preview=selected?calculateActionPreview(state,selected,skillId):null;
+ // Browsing the next choice is allowed during a counter; committing is not.
+ const commitLocked=busy||!!state.enemyCounter;
  useEffect(()=>{setActiveGroup(null);setOrigin({x:50,y:50})},[state.attempt,state.sceneId]);
  useEffect(()=>{
   if(!selected)return;
@@ -104,13 +106,13 @@ export default function ActionDecision({actions,state,selected,skillId,skillCoun
       onClick={onShowSkills}><Layers3 size={16}/>
       <span>{skillId&&CARDS[skillId]?CARDS[skillId].name:'附加技能卡'}{skillCount>0&&!skillId?<small>可附加 {skillCount} 張</small>:null}</span>
     </button>
-    <button type="button" disabled={busy} className="choice-inspect__text-button choice-inspect__text-button--execute"
+    <button type="button" disabled={commitLocked||preview?.attackAvailable===false} title={state.enemyCounter?'等待敵人反擊結束':undefined} className="choice-inspect__text-button choice-inspect__text-button--execute"
       onClick={e=>{const rect=e.currentTarget.getBoundingClientRect();onExecute({x:rect.left+rect.width*.5,y:rect.top+rect.height*.5});}}>
       確定使用 <ArrowDownRight size={22}/>
     </button>
     <div className="choice-ecg" aria-hidden="true"><svg viewBox="0 0 240 78" preserveAspectRatio="none"><path className="choice-ecg__trace" d="M0 40 L40 40 L50 34 L60 48 L76 10 L91 69 L107 38 L128 40 L142 31 L154 47 L174 39 L240 40"/></svg></div>
    </div>
   </div>}
-  {!selected&&<button className="choice-stage__retreat" type="button" disabled={busy} onClick={onRetreat}><Footprints size={13}/>撤退</button>}
+  {!selected&&<button className="choice-stage__retreat" type="button" disabled={commitLocked} title={state.enemyCounter?'等待敵人反擊結束':undefined} onClick={onRetreat}><Footprints size={13}/>撤退</button>}
  </section>;
 }

@@ -191,3 +191,24 @@
 .city-overview-page--v0852 .city-overview-zone.is-preparing .city-overview-glass__action{
  opacity:1;color:#f6e2bf;transition:none;
 }
+
+/* v0.8.66 first-selection cost: keep preview geometry mounted, but hidden and
+ * paused until selected. No moving layers for unselected previews.
+ * Use the original already-colored star SVGs directly, instead of allocating
+ * a CSS mask + drop-shadow filter for each of the eight tiny particles.
+ * Soft halo is a static radial gradient; only opacity/transform animate. */
+.market-v13 .market-v081__catalog .market-v0822__product:not(.is-selected) .market-gold-sparks{
+ visibility:hidden;pointer-events:none;
+}
+.market-v13 .market-v081__catalog .market-v0822__product:not(.is-selected) :is(.market-gold-bloom,.market-gold-spark){
+ animation-play-state:paused!important;
+}
+.market-v13 .market-v081__catalog .market-v0853-gold .market-gold-spark{
+ -webkit-mask-image:none;mask-image:none;filter:none;
+ background:url('../assets/v0853-gold-sparkle-a.svg') center/contain no-repeat,
+  radial-gradient(ellipse,#ffe2a13d,transparent 72%);
+}
+.market-v13 .market-v081__catalog .market-v0853-gold .market-gold-spark--b{
+ -webkit-mask-image:none;mask-image:none;
+ background-image:url('../assets/v0853-gold-sparkle-b.svg'),radial-gradient(ellipse,#ffe2a13d,transparent 72%);
+}

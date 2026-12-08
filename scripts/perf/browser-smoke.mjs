@@ -12,6 +12,7 @@ import {build} from 'esbuild';
 import {subscriptionSmoke} from './subscription-smoke.mjs';
 import {devToolsSmoke} from './dev-tools-smoke.mjs';
 import {playerJourney} from './player-journey.mjs';
+import {combatJourney} from './combat-journey.mjs';
 import {audioProbeSource,marketDiagnostics} from './market-input-trace.mjs';
 
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -76,7 +77,8 @@ async function seedStates(){
   "home.onboarding.phase='complete';home.onboarding.shelter='warehouse';",
   "const chapter=gameReducer(home,{type:'START_ATTEMPT'});",
   "chapter.sceneId='confrontation';",
-  "export const perfSeeds={home,chapter};",
+  "const combat=[1,2].map(stage=>{let s=structuredClone(home);s.chapterProgress={completed:stage===2?[1]:[],unlocked:stage};s=gameReducer(s,{type:'SELECT_STAGE',stageId:stage});s=gameReducer(s,{type:'PREPARE_ATTACK_CARD',cardId:'pen_thrust'});s=gameReducer(s,{type:'START_ATTEMPT'});s.sceneId='confrontation';s.rngSeed=stage===1?0:1;s.hand=['pressure'];s.drawPile=s.activeDeck.filter(id=>id!=='pressure');s.discardPile=[];let expected=gameReducer(s,{type:'CHOOSE',choiceId:'attack_pen_thrust',skillId:'pressure'});if(!expected.enemyCounter||expected.enemyCounter.hit!==(stage===2))throw Error('Combat fixture must cover miss and hit');for(const type of ['ENEMY_COUNTER_WINDUP','ENEMY_COUNTER_THROW','ENEMY_COUNTER_HIT','ENEMY_COUNTER_FINISH'])expected=gameReducer(expected,{type});return {state:s,expected}});",
+  "export const perfSeeds={home,chapter,combat};",
  ].join('\n');
  const output=await build({stdin:{contents:source,resolveDir:process.cwd(),sourcefile:'perf-seed.ts',loader:'ts'},
   bundle:true,platform:'node',format:'esm',target:'node22',write:false,logLevel:'silent'});
@@ -164,7 +166,7 @@ async function sample(cdp,name,action,duration=2300){
  if(metrics.frames<8||metrics.p95FrameMs>170||metrics.slowFrameRatio>.50||
    metrics.maxFrameMs>(repeatedGold?100:350)||
    metrics.maxLongTaskMs>(repeatedGold?120:400))
-  throw new Error('Severe browser-frame regression: '+name+' '+JSON.stringify(metrics));
+  throw Object.assign(new Error('Severe browser-frame regression: '+name+' '+JSON.stringify(metrics)),{metrics});
  return metrics;
 }
 async function main(){
@@ -227,14 +229,27 @@ async function main(){
   throw new Error('Town return animation failed to navigate');
  await cdp.eval('location.hash="#/black-market"');
  await pageReady(cdp,'.market-v081__catalog',28000);
- report.samples.push(await sample(cdp,'iphone-market-selected',
-  'document.querySelector(".market-v0853-gold")?.click()',1800));
+ // Preserve the original hard budget even if it fails, but continue collecting
+ // independent diagnostics and battle evidence on the same run.
+ const budgetFailures=[];
+ try{
+  report.samples.push(await sample(cdp,'iphone-market-selected',
+   'document.querySelector(".market-v0853-gold")?.click()',1800));
+ }catch(error){
+  if(error.metrics?.name!=='iphone-market-selected')throw error;
+  report.samples.push(error.metrics);
+  budgetFailures.push(error.message);
+  report.budgetFailures=budgetFailures;
+  writeFileSync('perf-report.json',JSON.stringify(report,null,2)+'\n');
+  console.error('MARKET COLD BUDGET FAILED (remaining diagnostics continue): '+error.message);
+ }
  // Compare the first cold selection with a second warmed real selection.
  // This separates first-use media/paint initialization from repeated jank.
  await cdp.eval('document.querySelector(".market-v0853-purple")?.click()');
  report.samples.push(await sample(cdp,'iphone-market-gold-reselect',
   'document.querySelector(".market-v0853-gold")?.click()',1800));
  report.marketDiagnostics=await marketDiagnostics(cdp,rootUrl,pageReady);
+ writeFileSync('perf-report.json',JSON.stringify(report,null,2)+'\n');
  await setViewport(cdp,false);
  await cdp.eval('location.hash="#/town"');
  await pageReady(cdp,'[data-town-district]');
@@ -250,10 +265,12 @@ async function main(){
   throw new Error('Desktop no longer uses 390px iPhone frame');
  await setViewport(cdp,true);
  report.playerJourney=await playerJourney(cdp,rootUrl,seeds,pageReady,waitFor);
+ report.combatJourney=await combatJourney(cdp,seeds.combat,pageReady,waitFor,sample);
  report.reactSubscriptions=await subscriptionSmoke(cdp);
  report.devTools=await devToolsSmoke(cdp);
  if(collectedErrors.length)throw new Error('Browser runtime exceptions: '+JSON.stringify(collectedErrors));
  writeFileSync('perf-report.json',JSON.stringify(report,null,2)+'\n');
+ if(budgetFailures.length)throw Error(budgetFailures.join('\n'));
  console.log('BROWSER PERFORMANCE PASSED: '+report.samples.length+' real browser samples, 0 JS exceptions');
 }
 try{await main()}catch(error){console.error('BROWSER PERFORMANCE FAILED',error);process.exitCode=1}

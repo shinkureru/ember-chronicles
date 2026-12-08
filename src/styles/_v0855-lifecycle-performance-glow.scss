@@ -290,3 +290,40 @@
 .mission-hub__entry:focus-visible,.mission-hub__links a:focus-visible,.mission-hub__professions button:focus-visible{outline:2px solid #e9ca94;outline-offset:2px}
 @media(max-width:350px){.app-main > .mission-hub{padding:8px;gap:8px}.mission-hub__hero,.mission-hub__profession{padding:10px;gap:7px}}
 @media(max-height:560px){.app-main > .mission-hub{gap:8px}.mission-hub__hero{padding:10px;gap:6px}}
+
+/* v0.8.69 — ink fade-through, one solid veil per scene. Preserve the atlas,
+ * cover-fit art, hotspot coordinates and stationary header/footer. */
+.town-ink-overview .city-overview-zone{
+ animation:none!important;transition:none!important;
+}
+.town-ink-overview .city-overview-zone__composite{
+ filter:none!important;transform:none!important;
+}
+.town-ink-overview .city-overview-art,.town-ink-district .city-district-scene{isolation:isolate}
+.town-ink-overview .town-ink-veil,.town-ink-district .town-ink-veil{
+ position:absolute;inset:0;z-index:20;background:#101719;opacity:0;pointer-events:none;
+}
+:is(.town-ink-overview,.town-ink-district)[data-ink-phase="exit"] .town-ink-veil{
+ animation:v0869-ink-out 160ms cubic-bezier(.4,0,.8,1) both;
+}
+:is(.town-ink-overview,.town-ink-district)[data-ink-phase="arrival"] .town-ink-veil{
+ animation:v0869-ink-in 220ms cubic-bezier(.15,.65,.3,1) both;
+}
+.town-ink-overview[data-ink-phase="exit"] .city-overview-zone__lights,
+.town-ink-district[data-ink-phase="exit"] .city-district-scene__light{animation-play-state:paused!important}
+.town-ink-overview[data-ink-phase="exit"] .city-overview-zone,
+.town-ink-district[data-ink-phase="exit"] :is(.city-district-hotspot,.city-district-controls__list,.city-district-service){pointer-events:none}
+.town-ink-overview .city-overview-zone.is-ink-selected .city-overview-glass{animation:v0869-ink-press 160ms ease-out both}
+.town-ink-overview[data-ink-direction="back"][data-ink-phase="arrival"] .city-overview-art{
+ animation:v0869-ink-back 220ms cubic-bezier(.15,.65,.3,1) both;
+}
+@keyframes v0869-ink-out{from{opacity:0}to{opacity:1}}
+@keyframes v0869-ink-in{from{opacity:1}to{opacity:0}}
+@keyframes v0869-ink-press{from{transform:none}to{transform:translate3d(0,2px,0) scale(.985)}}
+@keyframes v0869-ink-back{from{transform:translate3d(0,-3px,0) scale(1.008)}to{transform:none}}
+@media(prefers-reduced-motion:reduce),(update:slow){
+ :is(.town-ink-overview,.town-ink-district) .town-ink-veil{animation:none!important;opacity:0!important}
+ .town-ink-overview .city-overview-art,.town-ink-overview .city-overview-glass{animation:none!important;transform:none!important}
+}
+.town-ink-overview.is-visual-paused .town-ink-veil,
+.town-ink-district[data-effects-enabled="false"] .town-ink-veil{animation:none!important;opacity:0!important}

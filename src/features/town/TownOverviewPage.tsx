@@ -8,10 +8,9 @@ import {useGame} from '../../app/GameContext';
 import {worldClock} from '../../game/engine/rules';
 import {taipeiDate} from '../../game/engine/taipeiClock';
 import {CITY_OVERVIEW_IMAGE,TOWN_DISTRICTS,townAsset,type TownDistrict,type TownDistrictId} from './townDistricts';
-import {getTownOverviewShiftRows,TOWN_OVERVIEW_TRANSITION_MS} from './townOverviewTransition';
+import {TOWN_INK_EXIT_MS} from './townInkTransition';
 
-/** Three slices of one original atlas; selected slice moves to the middle,
- * unselected slices move away and one full district image is revealed. */
+/** Keep the original atlas stationary. A single ink veil bridges routes. */
 export default function TownOverviewPage(){
  const {state}=useGame();
  const navigate=useNavigate();
@@ -20,36 +19,23 @@ export default function TownOverviewPage(){
  const arrivingFromDistrict=!!fromDistrict&&TOWN_DISTRICTS.some(d=>d.id===fromDistrict);
  const [selected,setSelected]=useState<TownDistrictId|null>(null);
  const requested=useRef(false);
- const mountedToken=useRef(0);
- const [preparing,setPreparing]=useState<TownDistrictId|null>(null);
  const effectsEnabled=useVisualEffectsEnabled();
- const {schedule}=useManagedTransitionTimer();
- const selectedIndex=TOWN_DISTRICTS.findIndex(item=>item.id===selected);
- useEffect(()=>()=>{mountedToken.current+=1},[]);
+ const {schedule,finish}=useManagedTransitionTimer();
+ useEffect(()=>{if(!effectsEnabled)finish()},[effectsEnabled,finish]);
  const preload=(image:string)=>{void preloadTownImage(townAsset(image))};
  const openDistrict=(event:MouseEvent<HTMLAnchorElement>,district:TownDistrict)=>{
   if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
   if(requested.current){event.preventDefault();return}
-  if(!effectsEnabled)return; // Native Link immediately navigates in low-motion mode.
+  if(!effectsEnabled)return;
   event.preventDefault();
   requested.current=true;
-  setPreparing(district.id);
-  const token=++mountedToken.current;
-  const destination='/town/'+district.id;
-  // Wait for the decoded original WebP instead of janking mid-transition.
-  void preloadTownImage(townAsset(district.image)).then(()=>{
-   if(token!==mountedToken.current)return;
-   setPreparing(null);
-   if(typeof document!=='undefined'&&document.visibilityState==='hidden'){
-    navigate(destination);return;
-   }
-   setSelected(district.id);
-   schedule(()=>navigate(destination),TOWN_OVERVIEW_TRANSITION_MS);
-  });
+  setSelected(district.id);
+  // Start decode but never add a cosmetic wait for a slow or missing image.
+  preload(district.image);
+  schedule(()=>navigate('/town/'+district.id,{state:{townInkArrival:true}}),TOWN_INK_EXIT_MS);
  };
- const chosen=selected?TOWN_DISTRICTS.find(item=>item.id===selected):undefined;
- return <div className={'city-overview-page city-overview-page--v0847 city-overview-page--v0852 viewport-page'+(selected?' is-transitioning':'')+(arrivingFromDistrict?' is-return-arrival':' is-opening-town')+(effectsEnabled?'':' is-visual-paused')}
-  aria-label="城鎮設施總覽" data-town-overview-version="0.8.55">
+ return <div className={'city-overview-page city-overview-page--v0847 city-overview-page--v0852 viewport-page'+' town-ink-overview'+(effectsEnabled?'':' is-visual-paused')}
+  aria-label="城鎮設施總覽" data-town-overview-version="0.8.69" data-ink-phase={selected?'exit':'arrival'} data-ink-direction={arrivingFromDistrict?'back':'forward'}>
   <header className="city-overview-heading">
    <div><span className="eyebrow">EMBER CHRONICLES / CITY DISTRICTS</span><h1>城鎮設施</h1></div>
    <Link to="/" className="city-overview-home" aria-label="返回主畫面"><Home size={16}/><span>主畫面</span></Link>
@@ -59,16 +45,13 @@ export default function TownOverviewPage(){
    <span>台北 {taipeiDate(state.world.day)} · {worldClock(state.world.minute)}</span>
   </div>
   <section className="city-overview-art" aria-label="城鎮三個區域入口"
-   aria-busy={selected!==null||preparing!==null} data-selected-district={selected??undefined} data-preparing-district={preparing??undefined}>
+   aria-busy={selected!==null} data-selected-district={selected??undefined}>
    {TOWN_DISTRICTS.map((d,index)=>
     <Link key={d.id} to={'/town/'+d.id}
-      className={'city-overview-zone city-overview-zone--'+d.lighting+(preparing===d.id?' is-preparing':'')+(selected===d.id?' is-selected':selected?' is-leaving':'')}
+      className={'city-overview-zone city-overview-zone--'+d.lighting+(selected===d.id?' is-ink-selected':'')}
       aria-label={'前往'+d.title+'：'+d.facilityNames.join('、')} data-town-district={d.id}
       onClick={event=>openDistrict(event,d)} onPointerEnter={()=>preload(d.image)} onFocus={()=>preload(d.image)}
-      style={{top:(index*100/3)+'%',...(selected?{
-       transform:'translateY('+(getTownOverviewShiftRows(selectedIndex,index)*100)+'%)',
-       opacity:selected===d.id?1:0,
-      }: {})}}>
+      style={{top:(index*100/3)+'%'}}>
      <span className="city-overview-zone__composite" aria-hidden="true"
       style={{backgroundImage:'url("'+townAsset(CITY_OVERVIEW_IMAGE)+'")',
        backgroundPosition:'center '+(index*50)+'%'}}/>
@@ -77,20 +60,11 @@ export default function TownOverviewPage(){
      <div className="city-overview-glass">
       <span className="city-overview-glass__number">{d.number} / {d.english}</span>
       <strong>{d.title}</strong>
-      <span className="city-overview-glass__action">{preparing===d.id?'準備場景…':'進入街區'} <ChevronRight size={14} aria-hidden="true"/></span>
+      <span className="city-overview-glass__action">進入街區 <ChevronRight size={14} aria-hidden="true"/></span>
      </div>
     </Link>
    )}
-   {chosen&&<div className="city-overview-reveal" aria-hidden="true" data-transition-destination={chosen.id}>
-    <img src={townAsset(chosen.image)} alt="" draggable={false}/>
-    <span className="city-overview-reveal__light"/>
-   </div>}
-   {arrivingFromDistrict&&<div className="city-overview-return-curtain" aria-hidden="true">
-    <span className="city-overview-return-curtain__half city-overview-return-curtain__half--left"
-     style={{backgroundImage:'url("'+townAsset(CITY_OVERVIEW_IMAGE)+'")'}}/>
-    <span className="city-overview-return-curtain__half city-overview-return-curtain__half--right"
-     style={{backgroundImage:'url("'+townAsset(CITY_OVERVIEW_IMAGE)+'")'}}/>
-   </div>}
+   <span className="town-ink-veil" aria-hidden="true"/>
   </section>
   <footer className="city-overview-footer">
    <span><Route size={13} aria-hidden="true"/> 三個街區 · 八處既有設施</span>

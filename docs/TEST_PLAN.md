@@ -28,3 +28,6 @@ v0.8.66：兩關正式 UI 攻擊＋附加技能＋counter 計時器、存檔對�
 
 
 v0.8.67：committed combat impulse、原18效能/19 journey/React/DEV、六種 mission viewport geometry 與 reduced motion preference emulation；新4 Vitest，見 V0867_COMBAT_FEEL.md / #97。
+
+
+v0.8.68：suspended shelter gate、fresh/legacy home/mission 真實 UI 與存檔、六種 hub RWD/最後功能可達及 idle sample；原規則與門檻保留。見 V0868_MISSION_HUB.md。

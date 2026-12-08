@@ -83,7 +83,7 @@ describe('v0.8.42 batch 1 — town visual overview and one-viewport safehouse',(
    expect(html).toContain('前往原有城鎮功能');
    expect(html).toContain('/town/classic');
    expect(html).toContain('返回城鎮總覽');
-   expect(html).toContain('返回避難所');
+   expect(html).toContain('返回主畫面');
   }
  });
  it('opens the real original eight-service dialogs instead of fake buttons',()=>{

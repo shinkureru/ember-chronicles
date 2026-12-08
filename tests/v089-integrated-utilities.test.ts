@@ -39,8 +39,10 @@ describe('v0.8.9 full removal of global navbar and safe integrated system access
   const routing=read('src/app/App.tsx');
   const missionSettings=read('src/features/settings/GameSettingsDialog.tsx');
   const chapter=read('src/features/chapter/ChapterPage.tsx');
-  expect(home).toContain('import ShelterHomePage');
-  expect(home).toContain('<ShelterHomePage/>');
+  expect(home).not.toContain('import ShelterHomePage');
+  expect(home).not.toContain('<ShelterHomePage/>');
+  expect(home).toContain('<GameUtilities className="game-utilities--map"/>');
+  expect(home.indexOf('<GameUtilities')).toBeLessThan(home.indexOf('{profession?'));
   expect(read('src/features/shelter/ShelterHomePage.tsx')).toContain('<GameUtilities className="game-utilities--shelter"/>');
   expect(routing).toContain('path="/world-map"');
   expect(read('src/features/shelter/ShelterHomePage.tsx')).toContain('shelter-home-scene-panel');

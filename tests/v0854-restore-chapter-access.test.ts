@@ -82,14 +82,14 @@ describe('v0.8.54 - restored chapter gameplay access, no bypass',()=>{
   expect(read('src/features/chapter/ChapterPage.tsx')).toContain("dispatch({type:'RETURN_HUB'})");
   const map=read('src/features/world-map/ChapterMapPage.tsx');
   expect(map).toContain('className="city-map-back-shelter"');
-  expect(map).toContain('aria-label="返回避難所"');
+  expect(map).toContain('aria-label="返回主畫面"');
   const s=makeInitialState('courier');s.onboarding.phase='complete';s.onboarding.shelter='warehouse';
   const oldStore=new Map<string,string>();
   vi.stubGlobal('localStorage',{getItem:(k:string)=>oldStore.get(k)??null,setItem:(k:string,v:string)=>oldStore.set(k,v)});
   saveGame(s);
   const markup=renderToStaticMarkup(createElement(GameProvider,null,
     createElement(MemoryRouter,null,createElement(ChapterMapPage))));
-  expect(markup).toContain('返回避難所');
+  expect(markup).toContain('返回主畫面');
   expect(markup).toContain('失蹤的倉庫員工');
   expect(markup).toContain('後巷的目擊者');
  });

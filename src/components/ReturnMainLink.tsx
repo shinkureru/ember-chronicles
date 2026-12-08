@@ -8,7 +8,7 @@ import {useGameNavigation} from '../app/GameContext';
 export default memo(function ReturnMainLink({className=''}:{className?:string}){
  const state=useGameNavigation();
  if(state.mode!=='home')return null;
- return <NavLink to="/" end aria-label="返回主畫面（第一章地圖）"
+ return <NavLink to="/" end aria-label="返回主畫面"
   className={`return-main-link ${className}`.trim()}>
   <House size={16} aria-hidden="true"/><span>返回主畫面</span>
  </NavLink>;

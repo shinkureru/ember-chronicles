@@ -35,13 +35,13 @@ export default function TownPage(){
   playCue('confirm');
  };
  return <div className={`page-stack town-page town-v15 viewport-page phase--${worldPhaseToken(s.world.minute)}`}
-    ref={townScroll.scrollRef} tabIndex={0} role="region" aria-label="舊街避難所設施，可上下拖曳瀏覽"
+    ref={townScroll.scrollRef} tabIndex={0} role="region" aria-label="舊街服務區設施，可上下拖曳瀏覽"
     onPointerDown={townScroll.onPointerDown} onPointerMove={townScroll.onPointerMove}
     onPointerUp={townScroll.onPointerUp} onPointerCancel={townScroll.onPointerCancel}
     onClickCapture={townScroll.onClickCapture}>
   <header className="town-v15__intro">
    <span className="eyebrow">CITY SAFEHOUSE / EIGHT FACILITIES</span>
-   <h1>舊街避難所</h1>
+   <h1>舊街服務區</h1>
    <p>「城裡的人還在勉強生活。每扇門後面，都有另一種交易或代價。」</p>
    <div className="town-v15__status"><span><Clock3 size={13}/> 台北 {taipeiDate(s.world.day)} · {phase} {worldClock(s.world.minute)}</span><strong><Coins size={15}/> {s.economy.coins} 舊幣</strong></div>
   </header>

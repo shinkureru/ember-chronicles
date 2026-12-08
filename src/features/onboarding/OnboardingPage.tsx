@@ -62,7 +62,7 @@ export default function OnboardingPage(){
     <span className="onboarding-count">教學演示 {progress.tutorialStep+1} / {TUTORIAL_PLACEHOLDER_STEPS.length}</span>
     <button className="primary-button onboarding-next" type="button"
       onClick={()=>dispatch(defeat?{type:'ONBOARDING_TUTORIAL_DEFEAT'}:{type:'ONBOARDING_TUTORIAL_NEXT'})}>
-      {defeat?'戰敗後醒來，尋找避難所':'繼續教學演示'} <ArrowRight size={17}/>
+      {defeat?'戰敗後醒來，繼續旅程':'繼續教學演示'} <ArrowRight size={17}/>
     </button>
    </footer>
   </div>;

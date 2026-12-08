@@ -65,7 +65,7 @@ describe('v0.8.36: boot cover and prototype full-restart',()=>{
   expect(reset.profession).toBeNull();
   expect(reset.mode).toBe('home');
   expect(s.profession).toBe('courier');
-  expect(read('src/features/chapter/HomePage.tsx')).toContain('<ShelterHomePage/>');
+  expect(read('src/features/chapter/HomePage.tsx')).not.toContain('<ShelterHomePage/>');
   expect(read('src/app/App.tsx')).toContain('path="/world-map"');
   // DEV tools now use an isolated fixture; only the explicit prototype settings reset remains.
   expect(read('src/features/dev/DevPage.tsx')).not.toContain('resetPrototypeAndReload()');

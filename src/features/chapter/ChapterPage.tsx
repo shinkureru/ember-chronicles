@@ -27,9 +27,11 @@ import {useVerticalDragScroll} from '../../components/useVerticalDragScroll';
 import { DAMAGE_FEEDBACK_MS } from './combatFeedbackTiming';
 import {useScheduledTimeouts} from '../../hooks/useScheduledTimeouts';
 import {useModalFocus} from '../../hooks/useModalFocus';
+import {useCombatImpact} from './useCombatImpact';
 export default function ChapterPage(){
  const {state:s,dispatch}=useGame();
  const navigate=useNavigate();
+ const sceneImpactRef=useCombatImpact(s);
  const [chosenId,setChosenId]=useState<string|null>(null);
  const [skillId,setSkillId]=useState<string|null>(null);
  const [showRetreat,setShowRetreat]=useState(false);
@@ -93,7 +95,7 @@ export default function ChapterPage(){
   const dispatchChoice=()=>{
    dispatch({type:'CHOOSE',choiceId:choice.id,skillId:chosenSkill});
    setChosenId(null);setSkillId(null);
-   playCue(choice.attackCardId?'impact':'confirm');
+   if(!choice.attackCardId)playCue('confirm'); // Impact audio follows committed HP in useCombatImpact.
   };
   if(choice.attackCardId&&s.sceneId==='confrontation'){
    const enemyRect=document.querySelector('[data-combat-target="true"]')?.getBoundingClientRect();
@@ -141,7 +143,7 @@ export default function ChapterPage(){
     <div className="enemy-hud__top"><span>ENEMY / {s.enemy.name}</span><strong>{s.enemy.health} / {s.enemy.maxHealth} HP</strong></div>
     <div className="enemy-hud__track" role="progressbar" aria-label="敵人生命" aria-valuemin={0} aria-valuemax={s.enemy.maxHealth} aria-valuenow={s.enemy.health}><i style={{width:`${s.enemy.health/s.enemy.maxHealth*100}%`}}/></div>
   </div>}
-  <section className={`scene-art scene-art--${s.sceneId} phase--${worldPhaseToken(s.world.minute)} ${s.sceneId==='confrontation'||combatHold?'scene-art--combat':''}`} aria-label={`${scene.location}的環境場景`}>
+  <section ref={sceneImpactRef} className={`scene-art scene-art--${s.sceneId} phase--${worldPhaseToken(s.world.minute)} ${s.sceneId==='confrontation'||combatHold?'scene-art--combat':''}`} aria-label={`${scene.location}的環境場景`}>
    {s.stageId===2?<AlleySceneArtwork scene={combatHold&&s.enemy.health===0?'confrontation':s.sceneId}/>:
      <SceneArtwork scene={combatHold&&s.enemy.health===0?'confrontation':s.sceneId}/>}
    {(s.sceneId==='confrontation'||combatHold)&&<EnemyPresence health={s.enemy.health} maxHealth={s.enemy.maxHealth} name={s.enemy.name} variant={s.stageId===2?'alley':'warehouse'} windup={s.enemyCounter?.phase==='windup'}/>}

@@ -25,3 +25,6 @@ v0.8.65：正式頁面 player journey 新增於 perf:smoke，驗證跨頁操作�
 
 
 v0.8.66：兩關正式 UI 攻擊＋附加技能＋counter 計時器、存檔對照與兩組新 frame sample；原門檻保留，對峙 fixture 不等於完整通關。見 V0866_COMBAT_QA.md。
+
+
+v0.8.67：committed combat impulse、原18效能/19 journey/React/DEV、六種 mission viewport geometry 與 reduced motion preference emulation；新4 Vitest，見 V0867_COMBAT_FEEL.md / #97。

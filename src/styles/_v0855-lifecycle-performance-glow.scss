@@ -212,3 +212,48 @@
  -webkit-mask-image:none;mask-image:none;
  background-image:url('../assets/v0853-gold-sparkle-b.svg'),radial-gradient(ellipse,#ffe2a13d,transparent 72%);
 }
+
+/* v0.8.67 combat feel: original actor art and damage readout, faster directional
+ * recoil; no animated filter. Scene-local WAAPI impulse leaves HUD stationary. */
+.chapter-live .enemy-presence__model--struck:not(.enemy-presence__model--fallen){
+ animation:v0867-enemy-recoil 330ms ease-out both;
+}
+@keyframes v0867-enemy-recoil{
+ 0%{transform:none}
+ 10%,27%{transform:translate3d(7px,-2px,0) rotate(4deg) scale(.97,1.025)}
+ 57%{transform:translate3d(-1.5px,0,0) rotate(-1deg)}
+ 100%{transform:none}
+}
+/* Keep the original damage read duration but separate readable text from
+ * the short impact. Retain the original attack travel/settlement timing. */
+.chapter-live .enemy-presence__damage{
+ font-size:clamp(20px,6cqw,27px);color:#ffd2aa;
+ text-shadow:0 2px 3px #000,0 0 6px #3d1715;
+}
+.combat-projectile{
+ width:clamp(42px,13cqw,64px);height:clamp(58px,18cqw,86px);
+ filter:drop-shadow(0 3px 5px #0009);
+ animation-timing-function:cubic-bezier(.42,.05,.84,.72);
+}
+.enemy-counter__object{
+ filter:drop-shadow(0 3px 6px #000a);
+ animation-duration:480ms;
+}
+@keyframes counter-camera-throw{
+ 0%{opacity:0;transform:translate(25px,-55px) scale(.16) rotate(-42deg)}
+ 15%{opacity:1}
+ 78%{opacity:1;transform:translate(5px,0) scale(1.15) rotate(9deg)}
+ 94%{opacity:1;transform:translate(-5px,15px) scale(2.2) rotate(22deg)}
+ 100%{opacity:0;transform:translate(-9px,24px) scale(2.45) rotate(32deg)}
+}
+@keyframes counter-camera-miss{
+ 0%{opacity:0;transform:translate(25px,-55px) scale(.16) rotate(-42deg)}
+ 15%{opacity:1}
+ 65%{opacity:1;transform:translate(8px,-4px) scale(1) rotate(12deg)}
+ 100%{opacity:0;transform:translate(48vw,14vh) scale(1.65) rotate(54deg)}
+}
+@media(prefers-reduced-motion:reduce),(update:slow){
+ .chapter-live .enemy-presence__model--struck:not(.enemy-presence__model--fallen),
+ .combat-projectile,.enemy-counter__object{animation:none!important}
+ .enemy-counter__object,.combat-projectile{display:none!important}
+}

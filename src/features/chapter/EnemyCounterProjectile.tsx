@@ -12,9 +12,9 @@ export default function EnemyCounterProjectile({strike}:{strike:NonNullable<Game
  useEffect(()=>{
   setShow(true);
   playCue('warning');
-  const hit=window.setTimeout(()=>playCue(strike.hit?'impact':'sneakStep'),470);
+  // Actual impact/evade audio follows the committed counter phase, not this visual timer.
   const close=window.setTimeout(()=>setShow(false),DAMAGE_FEEDBACK_MS.incoming);
-  return()=>{window.clearTimeout(hit);window.clearTimeout(close)};
+  return()=>{window.clearTimeout(close)};
  },[strike.id,strike.hit]);
  if(!show)return null;
  return <div key={strike.id} className={`enemy-counter ${strike.hit?'enemy-counter--hit':'enemy-counter--miss'}`}

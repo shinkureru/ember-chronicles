@@ -52,3 +52,6 @@ v0.8.74：committed enemy pose、3 Vitest＋8 edge 真實姿勢/落空/低動態
 
 
 v0.8.75：12程序音色、3 Vitest＋9 edge WebAudio啟動時序/靜音，原門檻保留，見 V0875_COMBAT_AUDIO.md。
+
+
+v0.8.76：三職業兩關固定種子、兩策略 1536 場對峙，原 reducer/preview、真實起手、缺武器、counter/HP/重播驗證；見 V0876_PROFESSION_BALANCE.md，原 Chromium 效能門檻不變。

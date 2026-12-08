@@ -1,6 +1,12 @@
 # 餘燼紀事｜永久跨對話開發交接（PROJECT_HANDOFF）
 
-## v0.8.73｜武器專屬攻擊動態（待最新 HEAD 驗收）
+## v0.8.74｜敵人反應與反擊姿勢（待最新 HEAD 驗收）
+- #104 已合併 main bdee4e1 Pages 48071811090 全綠，675 tests；普通16.8/50ms、7 edge全16.8ms、戰鬥0 LT、兩關解鎖0ms；城鎮進150ms/158ms LT、返16.8ms；黑市合成200ms/203ms LT（冷點仍波動）；JS gzip226874 CSS136971 圖片7167584，0 JS例外。
+- committed HP delta 普通/重、武器提交且HP不變/新counter waiting 為敵方閃避；windup/throw/recover/fall優先級，原 actor SVG 僅 transform/opacity，傷害與目標 rect固定；停用舊競爭動畫、filter及倒下滿版flash；原 phase/510ms/fall/hold/核心/數值/素材/存檔不變，低動態靜態死亡/取消裝飾、timer cleanup/attempt key。新3 Vitest、原7 edge加1落空實戰、實際CSS姿勢/低動態/存檔/效能，保留全部原門檻與流程。黑市原樣、避難所隱藏，非骨架/真機/聽感/完整通關。見 docs/V0874_ENEMY_MOTION.md。最新HEAD全綠才使用者merge；下一批音效。
+
+---
+
+## v0.8.73｜武器專屬攻擊動態（已合併／部署）
 - #103 已合併 main dcb6800 Pages 48068023965 attempt2成功：672 tests、4 edge全過，兩關反擊後等待0ms；普通16.8/100.1ms、edge16.8/16.8/16.8/50ms、0 LT，城鎮16.8ms/0 LT，黑市合成299.9ms/301ms LT（仍波動）；JS gzip226305 CSS136702 圖片7167584。attempt1第二組低動態扳手選項逾時，未證實唯一根因。
 - 五類 weaponMotion 對應11張 attack cards，五節點方向/旋轉/比例，弧線偏移<=24px、原終點與510ms保留，CSS transform/opacity無新DOM/依賴/素材/規則。原粒子/音效/數值/存檔不動，黑市原樣、避難所隱藏。新增3 Vitest、原4 edge 加3代表武器（5類實際UI、非全11張），新文件 timeOrigin/fixture stage/存檔關鍵欄位/等選項及診斷，原門檻與全流程保留。真機/美感/聽感未驗收。見 docs/V0873_WEAPON_MOTION.md。最新HEAD全綠後使用者自行 merge；下一批敵人動態。
 

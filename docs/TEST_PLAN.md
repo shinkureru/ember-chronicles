@@ -37,3 +37,6 @@ v0.8.69：城鎮 single ink veil，6 viewport 三街區往返/低動態/重複�
 
 
 v0.8.70：combat polish 4 Vitest、兩關原 journey 追加粒子/投擲/committed 結果觀察，既有 responsive 與效能門檻保留；見 V0870_COMBAT_POLISH.md。
+
+
+v0.8.71：反擊 committed 結果計時；4 combat edge fixtures 真 Chromium＋3 Vitest、原門檻與測試保留。見 V0871_COMBAT_EDGE_QA.md。

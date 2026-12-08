@@ -10,7 +10,7 @@ export default function EnemyPresence({health,maxHealth,name,windup=false,varian
  useEffect(()=>{
    const damage=Math.max(0,previous.current-health);
    previous.current=health;
-   if(damage<=0)return;
+   if(damage<=0){setImpact(null);return;}
    setImpact({id:Date.now(),damage});
    const timer=window.setTimeout(()=>setImpact(null),DAMAGE_FEEDBACK_MS.outgoing);
    return()=>window.clearTimeout(timer);

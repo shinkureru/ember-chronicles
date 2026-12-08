@@ -12,17 +12,20 @@ export default function EnemyCounterProjectile({strike,committed}:{strike:NonNul
  const [show,setShow]=useState(true);
  const effects=useVisualEffectsEnabled();
  useEffect(()=>{
+  if(!committed)playCue('warning');
+ },[strike.id]);
+ useEffect(()=>{
   setShow(true);
-  playCue('warning');
-  // Actual impact/evade audio follows the committed counter phase, not this visual timer.
+  if(!committed)return;
+  // Readability starts at the actual hit/miss commit, not the throw.
   const close=window.setTimeout(()=>setShow(false),DAMAGE_FEEDBACK_MS.incoming);
   return()=>{window.clearTimeout(close)};
- },[strike.id,strike.hit]);
+ },[strike.id,committed]);
  if(!show)return null;
  return <div key={strike.id} className={`enemy-counter ${strike.hit?'enemy-counter--hit':'enemy-counter--miss'}`}
   role="status" aria-live="polite" aria-label={committed?(strike.hit?`造成 ${strike.damage} 點傷害`:'沒有擊中'):`敵人丟出${ITEMS[strike.itemId]?.name??'物品'}`}>
-  {effects&&<div className="enemy-counter__speedlines" aria-hidden="true"/>}
-  {effects&&<div className="enemy-counter__object"><ActionObjectArt kind={strike.itemId} className="enemy-counter__svg"/></div>}
+  
+  {effects&&!committed&&<div className="enemy-counter__object"><ActionObjectArt kind={strike.itemId} className="enemy-counter__svg"/></div>}
   {effects&&committed&&strike.hit&&<div className="enemy-counter__impact" aria-hidden="true"/>}
   {committed&&<span className="enemy-counter__text" data-combat-result={strike.hit?'hit':'evade'}>{strike.hit?`遭受攻擊 −${strike.damage}`:'閃避成功'}</span>}
  </div>;

@@ -13,7 +13,7 @@ function fixture(stage:1|2){
  s=gameReducer(s,{type:'SELECT_STAGE',stageId:stage});
  s=gameReducer(s,{type:'PREPARE_ATTACK_CARD',cardId:'pen_thrust'});
  s=gameReducer(s,{type:'START_ATTEMPT'});
- s.sceneId='confrontation';s.rngSeed=0;s.hand=['pressure'];s.drawPile=s.activeDeck.filter(id=>id!=='pressure');s.discardPile=[];
+ s.sceneId='confrontation';s.rngSeed=stage===1?0:1;s.hand=['pressure'];s.drawPile=s.activeDeck.filter(id=>id!=='pressure');s.discardPile=[];
  return s;
 }
 const attack=(s:GameState)=>getVisibleActions(s).find(a=>a.id==='attack_pen_thrust')!;
@@ -31,6 +31,7 @@ describe('v0.8.66 battle interaction contract',()=>{
    expect(after.player.resource).toBe(s.player.resource-preview.resourceCost);
    expect(after.enemy.health).toBe(s.enemy.health-preview.damage!);
    expect(after.enemyCounter?.phase).toBe('waiting');
+   expect(after.enemyCounter?.hit).toBe(stage===2);
    expect(after.discardPile).toContain('pressure');
    s=after;
    for(const type of ['ENEMY_COUNTER_WINDUP','ENEMY_COUNTER_THROW','ENEMY_COUNTER_HIT','ENEMY_COUNTER_FINISH'] as const){
@@ -44,6 +45,8 @@ describe('v0.8.66 battle interaction contract',()=>{
    }
    expect(s.enemyCounter).toBeNull();
    expect(s.mode).toBe('adventure');
+   if(stage===2)expect(s.player.health).toBeLessThan(after.player.health);
+   else expect(s.player.health).toBe(after.player.health);
    expect(buttonTag(render(s,attack(s)),'--execute')).not.toContain('disabled');
   });
  }

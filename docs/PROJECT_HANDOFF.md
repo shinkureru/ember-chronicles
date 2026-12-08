@@ -3,7 +3,7 @@
 ## v0.8.66｜戰鬥操作連貫性（待最新 HEAD 驗收）
 - #95 已合併、main fc19c35、Pages 47948560923 成功：645 tests、19 journey、16 samples、React/DEV fixture；JS gzip233977、CSS134450、圖片7167584。合成冷點250ms/242ms Long Task，真輸入 max33.4ms/0 Long Task，主要場景16.8ms。
 - 修正 counter 期間確認/撤退按鈕仍可點但 reducer 拒絕；保留選擇/技能預覽，禁止結算；攻擊動畫與 feedback hold 禁止進背包改動數值，缺武器禁止確認，場景/嘗試/關卡更動清理舊 prompt。原 reducer、數值、劇情、素材、存檔不變。
-- 新3 Vitest及兩關 production combat journey（記者鋼筆＋輿論施壓、seed0、獨立 confrontation fixture、實際反擊 timer/重複點擊/存檔與原 reducer 比對），新增兩組 rAF/Long Task sample，既有16效能/19跨頁/React/DEV全部保留。非完整通關或真機，未改平衡/NPC，見 docs/V0866_COMBAT_QA.md。單一 PR、全綠才由使用者自行 merge。
+- 新3 Vitest及兩關 production combat journey（記者鋼筆＋輿論施壓、seed0/1（反擊閃避/命中）、獨立 confrontation fixture、實際反擊 timer/重複點擊/存檔與原 reducer 比對），新增兩組 rAF/Long Task sample，既有16效能/19跨頁/React/DEV全部保留。非完整通關或真機，未改平衡/NPC，見 docs/V0866_COMBAT_QA.md。單一 PR、全綠才由使用者自行 merge。
 
 ---
 

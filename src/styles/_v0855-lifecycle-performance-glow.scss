@@ -398,3 +398,8 @@
  .chapter-live .combat-impact-burst,.combat-projectile__trail,.chapter-live .enemy-counter__impact{display:none!important}
  .chapter-live .enemy-presence__damage,.chapter-live .enemy-counter__text{animation:none!important;opacity:1!important}
 }
+
+/* v0.8.71 — full result readability from the committed counter phase. */
+.chapter-live .enemy-counter__text{animation-duration:2.75s;max-width:calc(100% - 24px);white-space:normal;text-align:center;line-height:1.25}
+@media(max-height:560px){.chapter-live .enemy-counter__text{bottom:24%;font-size:clamp(16px,4.6vw,22px)}}
+@media(prefers-reduced-motion:reduce),(update:slow){.chapter-live .enemy-counter__text{animation:none!important;opacity:1!important}}

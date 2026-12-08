@@ -1,4 +1,4 @@
-import type {CSSProperties} from 'react';
+import {memo,type CSSProperties} from 'react';
 import {useVisualEffectsEnabled} from '../../hooks/usePageLifecycle';
 /** Both supplied image silhouettes are vector traced in SVG, then tinted to
  * gold. A deterministic irregular field ensures independent motion without
@@ -21,7 +21,7 @@ const blooms=[
  {x:53,y:2,dx:1,dy:-7,delay:-.6,duration:9.2,size:61},
 ] as const;
 
-export default function GoldRaritySparks({rarity='gold'}:{rarity?:'gold'|'purple'}){
+function GoldRaritySparks({rarity='gold'}:{rarity?:'gold'|'purple'}){
  const effectsEnabled=useVisualEffectsEnabled();
  return <span className={'market-gold-sparks market-rarity-effects--'+rarity+(effectsEnabled?'':' is-visual-paused')} aria-hidden="true">
   {blooms.map((b,i)=><i key={'bloom-'+i} className="market-gold-bloom"
@@ -42,3 +42,5 @@ export default function GoldRaritySparks({rarity='gold'}:{rarity?:'gold'|'purple
    } as CSSProperties}/>)}
  </span>;
 }
+
+export default memo(GoldRaritySparks);

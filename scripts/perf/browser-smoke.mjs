@@ -166,7 +166,7 @@ async function sample(cdp,name,action,duration=2300){
  if(metrics.frames<8||metrics.p95FrameMs>170||metrics.slowFrameRatio>.50||
    metrics.maxFrameMs>(repeatedGold?100:350)||
    metrics.maxLongTaskMs>(repeatedGold?120:400))
-  throw new Error('Severe browser-frame regression: '+name+' '+JSON.stringify(metrics));
+  throw Object.assign(new Error('Severe browser-frame regression: '+name+' '+JSON.stringify(metrics)),{metrics});
  return metrics;
 }
 async function main(){
@@ -229,14 +229,27 @@ async function main(){
   throw new Error('Town return animation failed to navigate');
  await cdp.eval('location.hash="#/black-market"');
  await pageReady(cdp,'.market-v081__catalog',28000);
- report.samples.push(await sample(cdp,'iphone-market-selected',
-  'document.querySelector(".market-v0853-gold")?.click()',1800));
+ // Preserve the original hard budget even if it fails, but continue collecting
+ // independent diagnostics and battle evidence on the same run.
+ const budgetFailures=[];
+ try{
+  report.samples.push(await sample(cdp,'iphone-market-selected',
+   'document.querySelector(".market-v0853-gold")?.click()',1800));
+ }catch(error){
+  if(error.metrics?.name!=='iphone-market-selected')throw error;
+  report.samples.push(error.metrics);
+  budgetFailures.push(error.message);
+  report.budgetFailures=budgetFailures;
+  writeFileSync('perf-report.json',JSON.stringify(report,null,2)+'\n');
+  console.error('MARKET COLD BUDGET FAILED (remaining diagnostics continue): '+error.message);
+ }
  // Compare the first cold selection with a second warmed real selection.
  // This separates first-use media/paint initialization from repeated jank.
  await cdp.eval('document.querySelector(".market-v0853-purple")?.click()');
  report.samples.push(await sample(cdp,'iphone-market-gold-reselect',
   'document.querySelector(".market-v0853-gold")?.click()',1800));
  report.marketDiagnostics=await marketDiagnostics(cdp,rootUrl,pageReady);
+ writeFileSync('perf-report.json',JSON.stringify(report,null,2)+'\n');
  await setViewport(cdp,false);
  await cdp.eval('location.hash="#/town"');
  await pageReady(cdp,'[data-town-district]');
@@ -257,6 +270,7 @@ async function main(){
  report.devTools=await devToolsSmoke(cdp);
  if(collectedErrors.length)throw new Error('Browser runtime exceptions: '+JSON.stringify(collectedErrors));
  writeFileSync('perf-report.json',JSON.stringify(report,null,2)+'\n');
+ if(budgetFailures.length)throw Error(budgetFailures.join('\n'));
  console.log('BROWSER PERFORMANCE PASSED: '+report.samples.length+' real browser samples, 0 JS exceptions');
 }
 try{await main()}catch(error){console.error('BROWSER PERFORMANCE FAILED',error);process.exitCode=1}

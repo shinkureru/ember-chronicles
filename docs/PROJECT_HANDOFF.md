@@ -1,6 +1,12 @@
 # 餘燼紀事｜永久跨對話開發交接（PROJECT_HANDOFF）
 
-## v0.8.74｜敵人反應與反擊姿勢（待最新 HEAD 驗收）
+## v0.8.75｜戰鬥音效與結算回饋（待最新 HEAD 驗收）
+- #105 已合併 main a695ca7 Pages 48074334187成功，678 tests；兩關16.8/33.4ms、8 edge皆16.8ms/0 LT，城鎮16.8ms/0 LT，黑市合成150.1ms/143ms LT；JS gzip227232 CSS137387 圖片7167584。
+- 五類出手＋7結算階段音色，原創程序合成短tone/noise、共用<=.25s noise buffer，已running graph才播、mute/背景/未解鎖不延後補播；原 master/effects/compressor/17錄音warmup保留。實際HP/武器提交marker/counter phase 驅動、移除舊重複警示/翻牌聲。原動畫、規則、存檔、黑市介面、避難所隱藏不改。新增3 Vitest、8 audio-on edge＋1 muted重擊對照，真WebAudio oscillator啟動順序/HP/phase與效能，低動態獨立音效；原門檻/流程保留。非聲學延遲、真機或聽感驗收；見 docs/V0875_COMBAT_AUDIO.md。最新HEAD全綠才使用者merge；下一批職業平衡分析。
+
+---
+
+## v0.8.74｜敵人反應與反擊姿勢（已合併／部署）
 - #104 已合併 main bdee4e1 Pages 48071811090 全綠，675 tests；普通16.8/50ms、7 edge全16.8ms、戰鬥0 LT、兩關解鎖0ms；城鎮進150ms/158ms LT、返16.8ms；黑市合成200ms/203ms LT（冷點仍波動）；JS gzip226874 CSS136971 圖片7167584，0 JS例外。
 - committed HP delta 普通/重、武器提交且HP不變/新counter waiting 為敵方閃避；windup/throw/recover/fall優先級，原 actor SVG 僅 transform/opacity，傷害與目標 rect固定；停用舊競爭動畫、filter及倒下滿版flash；原 phase/510ms/fall/hold/核心/數值/素材/存檔不變，低動態靜態死亡/取消裝飾、timer cleanup/attempt key。新3 Vitest、原7 edge加1落空實戰、實際CSS姿勢/低動態/存檔/效能，保留全部原門檻與流程。黑市原樣、避難所隱藏，非骨架/真機/聽感/完整通關。見 docs/V0874_ENEMY_MOTION.md。最新HEAD全綠才使用者merge；下一批音效。
 

@@ -49,3 +49,6 @@ v0.8.73：11卡 motion profile 覆蓋、5類 CSS 實際攻擊、fixture reload r
 
 
 v0.8.74：committed enemy pose、3 Vitest＋8 edge 真實姿勢/落空/低動態/存檔/效能，原測試及門檻保留；見 V0874_ENEMY_MOTION.md。
+
+
+v0.8.75：12程序音色、3 Vitest＋9 edge WebAudio啟動時序/靜音，原門檻保留，見 V0875_COMBAT_AUDIO.md。

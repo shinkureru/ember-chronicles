@@ -12,6 +12,7 @@ import {build} from 'esbuild';
 import {subscriptionSmoke} from './subscription-smoke.mjs';
 import {devToolsSmoke} from './dev-tools-smoke.mjs';
 import {playerJourney} from './player-journey.mjs';
+import {combatJourney} from './combat-journey.mjs';
 import {audioProbeSource,marketDiagnostics} from './market-input-trace.mjs';
 
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -76,7 +77,8 @@ async function seedStates(){
   "home.onboarding.phase='complete';home.onboarding.shelter='warehouse';",
   "const chapter=gameReducer(home,{type:'START_ATTEMPT'});",
   "chapter.sceneId='confrontation';",
-  "export const perfSeeds={home,chapter};",
+  "const combat=[1,2].map(stage=>{let s=structuredClone(home);s.chapterProgress={completed:stage===2?[1]:[],unlocked:stage};s=gameReducer(s,{type:'SELECT_STAGE',stageId:stage});s=gameReducer(s,{type:'PREPARE_ATTACK_CARD',cardId:'pen_thrust'});s=gameReducer(s,{type:'START_ATTEMPT'});s.sceneId='confrontation';s.rngSeed=0;s.hand=['pressure'];s.drawPile=s.activeDeck.filter(id=>id!=='pressure');s.discardPile=[];let expected=gameReducer(s,{type:'CHOOSE',choiceId:'attack_pen_thrust',skillId:'pressure'});if(!expected.enemyCounter)throw Error('Combat fixture must have a nonlethal counter');for(const type of ['ENEMY_COUNTER_WINDUP','ENEMY_COUNTER_THROW','ENEMY_COUNTER_HIT','ENEMY_COUNTER_FINISH'])expected=gameReducer(expected,{type});return {state:s,expected}});",
+  "export const perfSeeds={home,chapter,combat};",
  ].join('\n');
  const output=await build({stdin:{contents:source,resolveDir:process.cwd(),sourcefile:'perf-seed.ts',loader:'ts'},
   bundle:true,platform:'node',format:'esm',target:'node22',write:false,logLevel:'silent'});
@@ -250,6 +252,7 @@ async function main(){
   throw new Error('Desktop no longer uses 390px iPhone frame');
  await setViewport(cdp,true);
  report.playerJourney=await playerJourney(cdp,rootUrl,seeds,pageReady,waitFor);
+ report.combatJourney=await combatJourney(cdp,seeds.combat,pageReady,waitFor,sample);
  report.reactSubscriptions=await subscriptionSmoke(cdp);
  report.devTools=await devToolsSmoke(cdp);
  if(collectedErrors.length)throw new Error('Browser runtime exceptions: '+JSON.stringify(collectedErrors));

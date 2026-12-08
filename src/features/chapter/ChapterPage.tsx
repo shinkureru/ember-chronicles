@@ -70,7 +70,7 @@ export default function ChapterPage(){
  const current:ActionChoice|null=actions.find(a=>a.id===chosenId)??null;
  const preview=current?calculateActionPreview(s,current,skillId):null;
  const usableSkillCount=current?s.hand.filter(id=>{const card=CARDS[id];return !!card&&isSkillCompatible(current,card)&&s.player.resource>=card.resourceCost}).length:0;
- useEffect(()=>{setChosenId(null);setSkillId(null);setShowHand(false);setConfirmLootExit(false);},[s.sceneId,s.attempt]);
+ useEffect(()=>{setChosenId(null);setSkillId(null);setShowHand(false);setConfirmLootExit(false);setSkillPrompt(false);setPendingOrigin(null);},[s.sceneId,s.attempt,s.stageId]);
 
  // A new attempt/stage or ending invalidates ONLY presentation timers.
  // The CHOOSE reducer itself stays authoritative for combat and rewards.
@@ -113,7 +113,7 @@ export default function ChapterPage(){
   }else dispatchChoice();
  };
  const requestUse=(origin:{x:number;y:number})=>{
-  if(!current||executingRef.current||executing||s.enemyCounter){if(s.enemyCounter)playCue('warning');return;}
+  if(!current||preview?.attackAvailable===false||executingRef.current||executing||s.enemyCounter){if(s.enemyCounter)playCue('warning');return;}
   if(usableSkillCount>0&&!skillId&&!skipSkillPrompt){
    setPendingOrigin(origin);setRememberSkip(false);setSkillPrompt(true);playCue('warning');return;
   }
@@ -162,7 +162,7 @@ export default function ChapterPage(){
      {s.sceneId==='loot'&&<div className="story-panel__hint"><Search size={12}/>搜刮會增加飢餓，台北時間照常流動</div>}
     </div>
    </section>
-   <button type="button" className="chapter-bag-access" onClick={()=>{setShowBag(true);playCue('open')}}
+   <button type="button" className="chapter-bag-access" disabled={executing} title={executing?'行動結算中，請稍候':undefined} onClick={()=>{if(executingRef.current)return;setShowBag(true);playCue('open')}}
      aria-label="查看背包、使用物品及更換裝備"><Backpack size={31}/><span>查看背包</span></button>
   </div>
   {s.enemyCounter&&<div className="enemy-counter__status" role="status">{

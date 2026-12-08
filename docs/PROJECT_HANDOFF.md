@@ -1,6 +1,13 @@
 # 餘燼紀事｜永久跨對話開發交接（PROJECT_HANDOFF）
 
-## v0.8.65｜第一階段工程總驗收（待最新 HEAD 驗收）
+## v0.8.66｜戰鬥操作連貫性（待最新 HEAD 驗收）
+- #95 已合併、main fc19c35、Pages 47948560923 成功：645 tests、19 journey、16 samples、React/DEV fixture；JS gzip233977、CSS134450、圖片7167584。合成冷點250ms/242ms Long Task，真輸入 max33.4ms/0 Long Task，主要場景16.8ms。
+- 修正 counter 期間確認/撤退按鈕仍可點但 reducer 拒絕；保留選擇/技能預覽，禁止結算；攻擊動畫與 feedback hold 禁止進背包改動數值，缺武器禁止確認，場景/嘗試/關卡更動清理舊 prompt。原 reducer、數值、劇情、素材、存檔不變。
+- 新3 Vitest及兩關 production combat journey（記者鋼筆＋輿論施壓、seed0、獨立 confrontation fixture、實際反擊 timer/重複點擊/存檔與原 reducer 比對），新增兩組 rAF/Long Task sample，既有16效能/19跨頁/React/DEV全部保留。非完整通關或真機，未改平衡/NPC，見 docs/V0866_COMBAT_QA.md。單一 PR、全綠才由使用者自行 merge。
+
+---
+
+## v0.8.65｜第一階段工程總驗收（已合併／部署）
 - #94 已合併、main 22ad936、Pages 47944485966 成功，643 tests、16 samples、React/DEV fixture 全綠；JS gzip233974、CSS134450、圖片7167584；真輸入16.7–16.8ms/0 Long Task，合成冷點283.4ms/282ms Long Task，暖選16.8ms。工程七批均已部署，仍追蹤冷點波動。
 - 新 production player-journey.mjs：CI 專屬 profile/固定午間 clock offset、實際正式 UI 合成 button.click，驗證倉庫存領、黑市購買、消耗品、旅店付費、路由、兩關準備進入/導航鎖/背包/劇情/觀察、撤退取消與確認、獨立 loot boundary fixture 解鎖、第三關 planned、reload 進度/經濟/物資/RNG。原 16 samples、React/DEV fixture 與門檻保留；2 項合約測試。非完整通關、所有分支或真機驗收。
 - docs/V0865_INTEGRATION_QA.md 記錄範圍；本批只改 QA、版本與文件，不調玩法/素材/存檔 schema。單一 PR、最新 HEAD 全綠後使用者自行 merge。後續依實測處理關卡體驗。

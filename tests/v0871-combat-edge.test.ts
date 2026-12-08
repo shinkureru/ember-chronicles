@@ -25,7 +25,9 @@ describe('v0.8.71 combat edge acceptance',()=>{
   const script=read('scripts/perf/combat-edge-journey.mjs');
   const action=script.split("const metric=await sample(cdp,'combat-edge-'+i,`")[1]?.split("`,kind==='fatal'")[0];
   expect(action).toBeTruthy();
-  expect(()=>new Function('return (async()=>{let observer=null;\\n'+action+'\\nobserver?.disconnect()})()')).not.toThrow();
+  // Use actual line breaks, not a literal backslash+n inside generated JavaScript.
+  const combined=['return (async()=>{let observer=null;',action,'observer?.disconnect()})()'].join(String.fromCharCode(10));
+  expect(()=>new Function(combined)).not.toThrow();
  });
  it('clears stale enemy impact when HP increases and keeps edge fixtures out of runtime',()=>{
   expect(read('src/features/chapter/EnemyPresence.tsx')).toContain('if(damage<=0){setImpact(null);return;}');

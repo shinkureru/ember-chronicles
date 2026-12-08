@@ -4,3 +4,5 @@
 基準 #101 main c9c4eaf Pages 48059167885 全綠：665 tests /103 files；戰鬥 max16.8/50.1ms、0 LT；城鎮進出16.8ms/0 LT；黑市合成冷點200ms/192ms LT；JS gzip226257 CSS136636 images7167584 bytes。仍追蹤冷點波動，未放寬門檻。
 
 首輪 CI 48061162885：668/668 Vitest；城鎮進出33.4/16.8ms、原戰鬥33.4/66.6ms、0 LT；黑市合成200.1ms/195ms LT，未超標。新增 edge action 與共用 sampler 重複宣告 observer，尚未執行 edge；改為 edgeObserver 並新增真 action 組合語法回歸測試，無正式程式變更、門檻不變。
+
+第二輪 CI 48062117738：668/669，新增語法斷言字串轉義錯誤（literal backslash+n），Chromium skipped。修正為明確 newline join，提交前用該組合及原 sampler builder 編譯實際 action，均成功；待 CI 完整執行。

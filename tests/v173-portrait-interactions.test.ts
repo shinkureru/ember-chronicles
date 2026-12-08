@@ -16,7 +16,8 @@ describe('v1.7.3 portrait UI readability and interaction contract',()=>{
   const src=read('src/features/chapter/ChapterPage.tsx');
   expect(src).toContain('className="chapter-bag-access"');
   expect(src).toContain('<span>查看背包</span>');
-  expect(src).toContain("onClick={()=>{setShowBag(true);playCue('open')}}");
+  expect(src).toContain('className="chapter-bag-access" disabled={executing}');
+  expect(src).toContain("onClick={()=>{if(executingRef.current)return;setShowBag(true);playCue('open')}}");
   expect(src).not.toContain('aria-label="打開任務背包"');
  });
  it('uses a three-column, two-row-preview vertical skill grid with hidden scrollbars',()=>{

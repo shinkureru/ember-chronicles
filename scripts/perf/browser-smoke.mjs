@@ -267,6 +267,8 @@ async function main(){
  if(report.samples.find(x=>x.name==='desktop-locked-iphone-overview')?.viewportWidth!==390)
   throw new Error('Desktop no longer uses 390px iPhone frame');
  await setViewport(cdp,true);
+ await cdp.eval('localStorage.setItem("ember-chronicles-prototype-v1",'+JSON.stringify(JSON.stringify(seeds.home))+');location.hash="#/town";location.reload()');
+ await pageReady(cdp,'.town-ink-overview',28000);
  report.townInk=await townInkJourney(cdp,pageReady,waitFor);
  report.playerJourney=await playerJourney(cdp,rootUrl,seeds,pageReady,waitFor);
  report.combatJourney=await combatJourney(cdp,seeds.combat,pageReady,waitFor,sample);

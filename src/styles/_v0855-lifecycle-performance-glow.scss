@@ -403,3 +403,35 @@
 .chapter-live .enemy-counter__text{animation-duration:2.75s;max-width:calc(100% - 24px);white-space:normal;text-align:center;line-height:1.25}
 @media(max-height:560px){.chapter-live .enemy-counter__text{bottom:24%;font-size:clamp(16px,4.6vw,22px)}}
 @media(prefers-reduced-motion:reduce),(update:slow){.chapter-live .enemy-counter__text{animation:none!important;opacity:1!important}}
+
+/* v0.8.73 — five weapon motion profiles, same measured endpoint and 510ms commit.
+ * No new nodes, animated filters, per-frame JS or simulation changes. */
+.combat-projectile[data-weapon-motion]{
+ animation:v0873-weapon-flight 510ms linear both;
+}
+.combat-projectile[data-weapon-motion] .combat-projectile__object{filter:none}
+.combat-projectile[data-weapon-motion="thrust"] .combat-projectile__trail{
+ height:2px;width:clamp(34px,13vw,52px);
+}
+.combat-projectile[data-weapon-motion="swing"] .combat-projectile__trail{
+ height:5px;width:clamp(25px,10vw,38px);border-radius:100% 0 0 100%;
+}
+.combat-projectile[data-weapon-motion="tumble"] .combat-projectile__trail{
+ height:4px;width:clamp(20px,8vw,30px);opacity:.7;
+}
+.combat-projectile[data-weapon-motion="guard"] .combat-projectile__trail{
+ height:3px;width:clamp(18px,7vw,28px);
+}
+.combat-projectile[data-weapon-motion="hook"] .combat-projectile__trail{
+ height:3px;width:clamp(25px,10vw,40px);border-radius:100% 0 0 100%;
+}
+@keyframes v0873-weapon-flight{
+ 0%{opacity:0;transform:translate(calc(-50% + var(--wm-x0)),calc(-50% + var(--wm-y0))) rotate(var(--wm-r0)) scale(var(--wm-s0));animation-timing-function:ease-out}
+ 22%{opacity:1;transform:translate(calc(-50% + var(--wm-x1)),calc(-50% + var(--wm-y1))) rotate(var(--wm-r1)) scale(var(--wm-s1));animation-timing-function:cubic-bezier(.45,0,.85,.65)}
+ 60%{opacity:1;transform:translate(calc(-50% + var(--wm-x2)),calc(-50% + var(--wm-y2))) rotate(var(--wm-r2)) scale(var(--wm-s2));animation-timing-function:cubic-bezier(.35,0,.75,.85)}
+ 85%{opacity:1;transform:translate(calc(-50% + var(--wm-x3)),calc(-50% + var(--wm-y3))) rotate(var(--wm-r3)) scale(var(--wm-s3));animation-timing-function:ease-out}
+ 100%{opacity:1;transform:translate(calc(-50% + var(--wm-x4)),calc(-50% + var(--wm-y4))) rotate(var(--wm-r4)) scale(var(--wm-s4))}
+}
+@media(prefers-reduced-motion:reduce),(update:slow){
+ .combat-projectile[data-weapon-motion]{animation:none!important;display:none!important}
+}

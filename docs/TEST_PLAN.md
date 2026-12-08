@@ -43,3 +43,6 @@ v0.8.71：反擊 committed 結果計時；4 combat edge fixtures 真 Chromium＋
 
 
 v0.8.72：兩關 combat journey 追加 counter 預選/鎖/解鎖時序，3 Vitest，所有原門檻與測試保留；見 V0872_TURN_PACING.md。
+
+
+v0.8.73：11卡 motion profile 覆蓋、5類 CSS 實際攻擊、fixture reload readiness 與原效能門檻，見 V0873_WEAPON_MOTION.md。

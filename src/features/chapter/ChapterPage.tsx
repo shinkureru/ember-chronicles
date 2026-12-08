@@ -52,6 +52,7 @@ export default function ChapterPage(){
  const promptDialogRef=useModalFocus<HTMLElement>(skillPrompt,()=>{setSkillPrompt(false);setPendingOrigin(null)});
  const storyDialogRef=useModalFocus<HTMLDivElement>(showStory,()=>setShowStory(false));
  const [flight,setFlight]=useState<AttackFlight|null>(null);
+ const [attackCommit,setAttackCommit]=useState(0);
  const [executing,setExecuting]=useState(false);
  const executingRef=useRef(false);
  const {schedule:queueVisual,cancelAll:cancelVisuals}=useScheduledTimeouts();
@@ -102,6 +103,7 @@ export default function ChapterPage(){
   if(executingRef.current||executing||s.enemyCounter)return;
   const dispatchChoice=()=>{
    dispatch({type:'CHOOSE',choiceId:choice.id,skillId:chosenSkill});
+   if(choice.attackCardId&&s.sceneId==='confrontation')setAttackCommit(id=>id+1);
    setChosenId(null);setSkillId(null);
    if(!choice.attackCardId)playCue('confirm'); // Impact audio follows committed HP in useCombatImpact.
   };
@@ -154,7 +156,7 @@ export default function ChapterPage(){
   <section ref={sceneImpactRef} className={`scene-art scene-art--${s.sceneId} phase--${worldPhaseToken(s.world.minute)} ${s.sceneId==='confrontation'||combatHold?'scene-art--combat':''}`} aria-label={`${scene.location}的環境場景`}>
    {s.stageId===2?<AlleySceneArtwork scene={combatHold&&s.enemy.health===0?'confrontation':s.sceneId}/>:
      <SceneArtwork scene={combatHold&&s.enemy.health===0?'confrontation':s.sceneId}/>}
-   {(s.sceneId==='confrontation'||combatHold)&&<EnemyPresence health={s.enemy.health} maxHealth={s.enemy.maxHealth} name={s.enemy.name} variant={s.stageId===2?'alley':'warehouse'} windup={s.enemyCounter?.phase==='windup'}/>}
+   {(s.sceneId==='confrontation'||combatHold)&&<EnemyPresence key={(s.stageId??1)+'-'+s.attempt} attackCommit={attackCommit} counterPhase={s.enemyCounter?.phase??null} health={s.enemy.health} maxHealth={s.enemy.maxHealth} name={s.enemy.name} variant={s.stageId===2?'alley':'warehouse'} windup={s.enemyCounter?.phase==='windup'}/>}
    <EnemyTaunt active={s.sceneId==='confrontation'&&s.enemy.health>0&&!s.enemyCounter&&!s.flags.includes('attacked_enemy')&&!cinematic}
      enemyName={s.enemy.name} stageId={s.stageId??1}/>
    <div className="scene-art__caption"><span className="scene-art__pin"/> {scene.location}<span> · 第 {stageVisit} 次來訪</span></div>

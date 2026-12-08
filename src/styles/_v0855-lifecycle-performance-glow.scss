@@ -435,3 +435,53 @@
 @media(prefers-reduced-motion:reduce),(update:slow){
  .combat-projectile[data-weapon-motion]{animation:none!important;display:none!important}
 }
+
+/* v0.8.74 — actor pose changes only from committed health or counter phase.
+ * Animate the existing SVG, not the target rectangle or damage readout.
+ * Override legacy competing model animations without moving the HUD. */
+.chapter-live .enemy-presence__model[data-enemy-pose]{
+ animation:none!important;transform:none;opacity:1;filter:none;
+}
+.chapter-live .enemy-presence__model[data-enemy-pose]>svg{
+ transform-origin:50% 85%;transform-box:fill-box;
+}
+.chapter-live [data-enemy-pose="normal"]>svg{animation:v0874-recoil 300ms ease-out both}
+.chapter-live [data-enemy-pose="heavy"]>svg{animation:v0874-heavy 420ms ease-out both}
+.chapter-live [data-enemy-pose="evade"]>svg{animation:v0874-evade 320ms cubic-bezier(.2,.8,.3,1) both}
+.chapter-live [data-enemy-pose="windup"]>svg{animation:v0874-windup 650ms ease-out both}
+.chapter-live [data-enemy-pose="throwing"]>svg{animation:v0874-release 480ms cubic-bezier(.15,.8,.3,1) both}
+.chapter-live [data-enemy-pose="recover"]>svg{animation:v0874-recover 650ms ease-out both}
+.chapter-live [data-enemy-pose="fallen"]>svg{animation:v0874-fall 1700ms cubic-bezier(.23,.81,.28,1) forwards}
+.chapter-live .scene-art:has([data-enemy-pose="fallen"])::after{animation:none!important;opacity:0!important}
+@keyframes v0874-recoil{
+ 0%{transform:none}18%,30%{transform:translate(5%,0) rotate(3deg) scale(.98,1.02)}100%{transform:none}
+}
+@keyframes v0874-heavy{
+ 0%{transform:none}12%,28%{transform:translate(8%,2%) rotate(8deg) scale(.94,1.035)}65%{transform:translate(-1%,0) rotate(-1deg)}100%{transform:none}
+}
+@keyframes v0874-evade{
+ 0%{transform:none}25%,48%{transform:translate(-11%,1%) rotate(-7deg) scale(.96,1)}100%{transform:none}
+}
+@keyframes v0874-windup{
+ 0%{transform:none}40%,100%{transform:translate(-4%,1%) rotate(-7deg) scale(.97,1.03)}
+}
+@keyframes v0874-release{
+ 0%{transform:translate(-4%,1%) rotate(-7deg) scale(.97,1.03)}
+ 24%{transform:translate(5%,-2%) rotate(6deg) scale(1.035,1.02)}
+ 100%{transform:none}
+}
+@keyframes v0874-recover{
+ 0%{transform:none}30%{transform:translate(0,1%) scale(1,.985)}100%{transform:none}
+}
+@keyframes v0874-fall{
+ 0%{opacity:1;transform:none}
+ 20%{opacity:1;transform:translate(-5%,0) rotate(-11deg)}
+ 65%{opacity:.85;transform:translate(-17%,9%) rotate(-67deg) scale(.85)}
+ 100%{opacity:.55;transform:translate(-22%,13%) rotate(-82deg) scale(.8)}
+}
+.chapter-live [data-enemy-effects="false"]>svg{animation:none!important;transform:none}
+.chapter-live [data-enemy-effects="false"][data-enemy-pose="fallen"]>svg{transform:translate(-22%,13%) rotate(-82deg) scale(.8);opacity:.55}
+@media(prefers-reduced-motion:reduce),(update:slow){
+ .chapter-live [data-enemy-pose]>svg{animation:none!important;transform:none}
+ .chapter-live [data-enemy-pose="fallen"]>svg{transform:translate(-22%,13%) rotate(-82deg) scale(.8);opacity:.55}
+}

@@ -46,3 +46,6 @@ v0.8.72：兩關 combat journey 追加 counter 預選/鎖/解鎖時序，3 Vites
 
 
 v0.8.73：11卡 motion profile 覆蓋、5類 CSS 實際攻擊、fixture reload readiness 與原效能門檻，見 V0873_WEAPON_MOTION.md。
+
+
+v0.8.74：committed enemy pose、3 Vitest＋8 edge 真實姿勢/落空/低動態/存檔/效能，原測試及門檻保留；見 V0874_ENEMY_MOTION.md。

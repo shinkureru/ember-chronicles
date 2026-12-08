@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import {useVisualEffectsEnabled} from '../../hooks/usePageLifecycle';
 import ImpactBurst from './ImpactBurst';
+import {enemyPose,enemyReaction,ENEMY_REACTION_MS,type EnemyPhase,type EnemyReaction} from './enemyMotion';
 import { DAMAGE_FEEDBACK_MS } from './combatFeedbackTiming';
 /** Always visible above the combat scene, with a hit response driven by committed HP. */
-export default function EnemyPresence({health,maxHealth,name,windup=false,variant='warehouse'}:{health:number;maxHealth:number;name:string;windup?:boolean;variant?:'warehouse'|'alley'}){
+export default function EnemyPresence({health,maxHealth,name,windup=false,counterPhase=null,attackCommit=0,variant='warehouse'}:{health:number;maxHealth:number;name:string;windup?:boolean;counterPhase?:EnemyPhase;attackCommit?:number;variant?:'warehouse'|'alley'}){
  const effects=useVisualEffectsEnabled();
  const previous=useRef(health);
  const [impact,setImpact]=useState<{id:number;damage:number}|null>(null);
@@ -15,9 +16,22 @@ export default function EnemyPresence({health,maxHealth,name,windup=false,varian
    const timer=window.setTimeout(()=>setImpact(null),DAMAGE_FEEDBACK_MS.outgoing);
    return()=>window.clearTimeout(timer);
  },[health]);
+ const phase=counterPhase??(windup?'windup':null);
+ const priorReaction=useRef({health,attackCommit});
+ const [reaction,setReaction]=useState<EnemyReaction|null>(null);
+ useEffect(()=>{
+   const before=priorReaction.current;
+   priorReaction.current={health,attackCommit};
+   const next=enemyReaction(before.health,health,before.attackCommit!==attackCommit,phase);
+   setReaction(next);
+   if(!next)return;
+   const timer=window.setTimeout(()=>setReaction(null),ENEMY_REACTION_MS[next]);
+   return()=>window.clearTimeout(timer);
+ },[health,attackCommit,phase]);
+ const pose=enemyPose(health,phase,reaction);
  const injured=health<maxHealth;
  return <div className="enemy-presence" aria-label={`${name}，生命值 ${health}/${maxHealth}`}>
-   <div className={`enemy-presence__model ${impact?'enemy-presence__model--struck':''} ${windup?'enemy-presence__model--windup':''} ${health<=0?'enemy-presence__model--fallen':''}`} data-combat-target="true">
+   <div className={`enemy-presence__model ${impact?'enemy-presence__model--struck':''} ${windup?'enemy-presence__model--windup':''} ${health<=0?'enemy-presence__model--fallen':''}`} data-combat-target="true" data-enemy-pose={pose} data-enemy-effects={effects}>
     <svg viewBox="0 0 220 310" aria-hidden="true" preserveAspectRatio="xMidYMax meet">
       <defs>
         <linearGradient id="enemyJacket" x1="0" x2="1"><stop offset="0" stopColor="#161616"/><stop offset=".45" stopColor="#484848"/><stop offset="1" stopColor="#101010"/></linearGradient>

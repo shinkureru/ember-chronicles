@@ -3,7 +3,7 @@ const KEY='ember-chronicles-prototype-v1';
 const assert=(ok,msg)=>{if(!ok)throw Error('COMBAT EDGE: '+msg)};
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 export async function combatEdgeJourney(cdp,fixtures,ready,waitFor,sample){
- const cases=[[320,568,true,false],[360,640,true,true],[844,390,false,false],[1366,900,false,false],[390,844,true,false],[430,932,true,false],[390,844,true,false]];
+ const cases=[[320,568,true,false],[360,640,true,true],[844,390,false,false],[1366,900,false,false],[390,844,true,false],[430,932,true,false],[390,844,true,false],[390,844,true,false]];
  const weapons={wrench_hit:['扳手重擊','swing'],pen_thrust:['鋼筆突刺','thrust'],camera_swing:['相機甩擊','tumble'],flashlight_strike:['手電筒格擋反擊','guard'],hook_snap:['掛鉤勾擊','hook']};
  const results=[];
  try{
@@ -36,11 +36,14 @@ export async function combatEdgeJourney(cdp,fixtures,ready,waitFor,sample){
    const geometry=await cdp.eval(`(()=>{const el=document.querySelector('.choice-inspect__text-button--execute');const f=document.querySelector('.game-frame').getBoundingClientRect();el.scrollIntoView({block:'nearest'});const q=el.getBoundingClientRect();return {width:q.width,height:q.height,within:q.left>=f.left-2&&q.right<=f.right+2&&q.top>=-2&&q.bottom<=innerHeight+2,overflow:document.documentElement.scrollWidth>innerWidth+1,frame:Math.round(f.width)}})()`);
    assert(geometry.width>0&&geometry.height>0&&geometry.within&&!geometry.overflow&&(width<700||geometry.frame===390),'execute geometry '+JSON.stringify(geometry));
    const metric=await sample(cdp,'combat-edge-'+i,`
-    const audit={rays:0,visibleFlight:false,profile:null,animation:null,duration:null,damage:false,counter:null,early:false,resultVisible:false,hitTime:null,resultTime:null,defeatTime:null};
+    const audit={rays:0,visibleFlight:false,profile:null,animation:null,duration:null,poses:{},damage:false,counter:null,early:false,resultVisible:false,hitTime:null,resultTime:null,defeatTime:null};
     window.__edgeAudit=audit;
     const inspect=()=>{
      const flight=document.querySelector('.combat-projectile');
      if(flight&&getComputedStyle(flight).display!=='none'){audit.visibleFlight=true;audit.profile=flight.dataset.weaponMotion;audit.animation=getComputedStyle(flight).animationName;audit.duration=getComputedStyle(flight).animationDuration;}
+     const model=document.querySelector('.scene-art [data-enemy-pose]');
+     const svg=model?.querySelector('svg');
+     if(model&&svg)audit.poses[model.dataset.enemyPose]=getComputedStyle(svg).animationName;
      const burst=document.querySelector('.combat-impact-burst');
      if(burst)audit.rays=Math.max(audit.rays,burst.children.length);
      if(document.querySelector('.enemy-presence__damage'))audit.damage=true;
@@ -49,13 +52,17 @@ export async function combatEdgeJourney(cdp,fixtures,ready,waitFor,sample){
      if(result&&document.querySelector('.enemy-counter__status')?.textContent.includes('敵方投擲中'))audit.early=true;
      if(document.querySelector('.mission-cinematic--defeat'))audit.defeatTime??=performance.now();
     };
-    const edgeObserver=new MutationObserver(inspect);edgeObserver.observe(document.querySelector('.game-frame'),{childList:true,subtree:true});
+    const edgeObserver=new MutationObserver(inspect);edgeObserver.observe(document.querySelector('.game-frame'),{childList:true,subtree:true,attributes:true,attributeFilter:['data-enemy-pose']});
     window.__edgeObserver=edgeObserver;
     const execute=document.querySelector('.choice-inspect__text-button--execute');execute.click();execute.click();
    `,kind==='fatal'?6200:4400);
    const audit=await cdp.eval('(()=>{window.__edgeObserver.disconnect();const a=window.__edgeAudit;delete window.__edgeObserver;delete window.__edgeAudit;return a})()');
-   assert(audit.damage&&audit.rays===(reduced?0:damage>=8?8:5)&&audit.visibleFlight===!reduced&&!audit.early,'motion audit '+JSON.stringify(audit));
+   assert(audit.damage===(damage>0)&&audit.rays===(reduced||damage===0?0:damage>=8?8:5)&&audit.visibleFlight===!reduced&&!audit.early,'motion audit '+JSON.stringify(audit));
    if(!reduced)assert(audit.profile===profile&&audit.animation==='v0873-weapon-flight'&&audit.duration==='0.51s','weapon profile '+JSON.stringify(audit));
+   const poses=kind==='win'?['fallen']: [damage===0?'evade':damage>=8?'heavy':'normal','windup','throwing','recover'];
+   const animations={normal:'v0874-recoil',heavy:'v0874-heavy',evade:'v0874-evade',windup:'v0874-windup',throwing:'v0874-release',recover:'v0874-recover',fallen:'v0874-fall'};
+   for(const pose of poses)assert(audit.poses[pose]===(reduced?'none':animations[pose]),'actor pose '+pose+' '+JSON.stringify(audit.poses));
+   if(kind==='miss')assert(!audit.damage&&audit.rays===0&&audit.counter==='hit','miss committed feedback '+JSON.stringify(audit));
    const after=await waitFor(async()=>{const s=await cdp.eval('JSON.parse(localStorage.getItem('+JSON.stringify(KEY)+'))');return s?.mode===expected.mode&&s.sceneId===expected.sceneId&&!s.enemyCounter&&s.log.length>state.log.length?s:null},10000,'edge settled');
    for(const field of ['player','enemy','bag','rngSeed','log','conditions','mode','sceneId','outcome','chapterProgress'])assert(same(after[field],expected[field]),'state mismatch '+field);
    if(kind==='fatal'){

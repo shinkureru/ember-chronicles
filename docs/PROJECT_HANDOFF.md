@@ -1,6 +1,13 @@
 # 餘燼紀事｜永久跨對話開發交接（PROJECT_HANDOFF）
 
-## v0.8.70｜戰鬥打擊感第二階段（待最新 HEAD 驗收）
+## v0.8.71｜第二階段整合精修（待最新 HEAD 驗收）
+- #101 已合併 main c9c4eaf Pages 48059167885 成功：665 tests/103 files、兩關戰鬥動態與原流程通過；戰鬥 max16.8/50.1ms、0 LT，城鎮進出16.8ms/0 LT，黑市合成200ms/192ms LT；JS gzip226257 CSS136636 圖片7167584。
+- 反擊結果的2750ms timer 改從 committed 開始；原致命2850ms hold、攻擊/反擊時長、核心數值與存檔不改；結算後卸載投擲物、移除隱藏速度線 DOM、HP回升清除舊傷害；短屏文字可換行。黑市介面不改，避難所仍隱藏。
+- 新3 Vitest＋4 production combat edge fixtures（320短屏重擊、360低動態重擊、橫向擊倒、桌面致命反擊與手動離開），原 reducer 生成 seed/expected，正式 UI 核對結果、動態、存檔與效能；原19旅程/兩戰鬥/6尺寸各頁/React/DEV/market trace 保留，原門檻。非完整通關、全武器或真機，未實體振動/實際音效聽感。見 docs/V0871_COMBAT_EDGE_QA.md。最新 HEAD 全綠後使用者自行 merge。
+
+---
+
+## v0.8.70｜戰鬥打擊感第二階段（已合併／部署）
 - #100 已合併 main 4d0692f Pages 48055108089 成功：661 tests，城鎮6 RWD/往返通過、route readiness254–264ms；進街區冷點166.7ms/171ms LT、返回16.8ms/0 LT；戰鬥16.8/50ms、0 LT，黑市合成100ms/60ms LT；JS gzip225908 CSS135925 圖片7167584。仍追蹤冷點。
 - 原 weapon SVG/510ms flight/480ms counter、數值/RNG/存檔/震動不改；方向殘影、實際扣血5/8 rays（>=8重擊視覺）、原2.4s可讀數字；counter committed 才顯示結果/局部紅光，閃避無紅光、取消滿版速度線，限制390px寬；低動態/背景停止裝飾。新4 Vitest＋原兩關 journey 驗證實際 UI 先後時序/粒子/結果/效能，原六尺寸與全套門檻保留。重擊純測試、真機/全尺寸動態人工未測。黑市介面不改，避難所仍隱藏，見 docs/V0870_COMBAT_POLISH.md。最新 HEAD 全綠後使用者自行 merge；下一批整體體驗精修。
 

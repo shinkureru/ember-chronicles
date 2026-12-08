@@ -1,7 +1,14 @@
 # 餘燼紀事｜永久跨對話開發交接（PROJECT_HANDOFF）
 
-## v0.8.67｜戰鬥手感第一批（待最新 HEAD 驗收）
-- 使用者新需求 #97：優先戰鬥，暫緩 NPC/第三關；下一批隱藏避難所 UI（保留資料），再城鎮墨色短過場、黑市商人重排、總驗收。每批響應式。研究來源與設計目標見 docs/V0867_COMBAT_FEEL.md、Issue #97。
+## v0.8.68｜避難所暫停與任務主畫面（待最新 HEAD 驗收）
+- 最新使用者指示 #97：黑市商人介面維持原樣，取消重排；後續優先城鎮過場及戰鬥精修，暫緩 NPC/第三關。每批響應式及原效能門檻。
+- #98 已合併 main de1743f Pages 48049371770 attempt2 成功，655 tests；首次黑市合成冷點566.7ms/575ms LT 超標，第二次66.6ms/65ms LT；戰鬥 max16.8/83.3ms、0 LT，6 combat RWD通過。JS gzip234934 CSS134955 圖片7167584。冷點波動未根治。
+- HomePage 不再掛載避難所；保留原設施/家具源碼與素材、存檔、原 reducer。兼容 gate 自動通過舊 shelter phase（原 action，缺值預設 warehouse）；正常開場/職業、兩關/城鎮/牌組/背包/人物/設定/黑市保留；返回文字改主畫面。無第三方依賴，未改戰鬥、交易及黑市版面。新增3 Vitest、fresh/legacy home/mission browser journey、6 hub RWD、1 hub idle sample，舊驗收保留。非真機，詳 docs/V0868_MISSION_HUB.md。最新 HEAD 全綠後使用者自行 merge。
+
+---
+
+## v0.8.67｜戰鬥手感第一批（已合併／部署）
+- 使用者新需求 #97：優先戰鬥，暫緩 NPC/第三關；下一批隱藏避難所 UI（保留資料），再城鎮墨色短過場、總驗收（黑市重排已依最新指示取消）。每批響應式。研究來源與設計目標見 docs/V0867_COMBAT_FEEL.md、Issue #97。
 - #96 已合併 main cd8edac，Pages 48046269090 attempt2 成功；第一次 Chrome debugger port timeout，未降門檻。651 tests、18效能、19 journey、React/DEV；合成黑市166.6ms/173ms LT、真輸入max50ms/0 LT；戰鬥 max16.8/50ms、0 LT。JS gzip234098 CSS134557 圖片7167584。
 - 本批 committed HP/counter phase 驅動場景短促定向 WAAPI 震動、40/70ms 視覺 hold＋180/220ms total、原敵人圖後仰、動畫與實際結算音效對齊；HUD/按鈕固定，原 reducer/RNG/存檔/攻擊與反擊時間/數字停留不動。無實體振動、非 simulation freeze，後續再調校。新4 Vitest、六種 viewport geometry 與 reduced motion preference check；原18效能/19 journey/React/DEV fixture 保留。真機/實際美感人工未驗收，最新 HEAD 全綠才使用者 merge。
 

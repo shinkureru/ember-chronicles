@@ -71,7 +71,7 @@ describe('v0.8.48 — three full-bleed scenes, seven calibrated venues, nested n
    expect(html).toMatch(/id="town-v0848-facility-list"[^>]*hidden=""/);
    expect(html).toContain('aria-expanded="false"');
    expect(html).toContain('返回城鎮總覽');
-   expect(html).toContain('返回避難所');
+   expect(html).toContain('返回主畫面');
    expect(html).not.toContain('data-town-facility="noticeboard"');
   }
  });

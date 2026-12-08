@@ -66,7 +66,7 @@ describe('v0.8.43 — playable city facility access and district interactions',(
   }
   expect((html.match(/class="city-district-hotspot /g)??[])).toHaveLength(district.facilities.length);
   expect(html).toContain('返回城鎮總覽');
-  expect(html).toContain('返回避難所');
+  expect(html).toContain('返回主畫面');
  });
  it('keeps unknown districts safe, without rendering unintended services',()=>{
   const html=renderDistrict('unsupported');

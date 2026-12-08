@@ -128,7 +128,7 @@ describe('v0.8.38: exact designer assets, shelter home and saved furniture owner
   expect(route).toContain('path="/" element={<HomePage/>}');
   expect(route).toContain('path="/world-map"');
   expect(route).toContain('<ChapterMapPage/>');
-  expect(src('src/features/chapter/HomePage.tsx')).toContain('<ShelterHomePage/>');
+  expect(src('src/features/chapter/HomePage.tsx')).not.toContain('<ShelterHomePage/>');
   expect(src('src/components/Frame.tsx')).toContain("location.pathname==='/world-map'");
   expect(home).toContain('data-chapter-entry="main"');
   expect(src('src/styles/main.scss').trimEnd()).toMatch(/@import "v0855-lifecycle-performance-glow";$/);

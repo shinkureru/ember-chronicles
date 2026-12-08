@@ -14,6 +14,7 @@ import {devToolsSmoke} from './dev-tools-smoke.mjs';
 import {playerJourney} from './player-journey.mjs';
 import {combatJourney} from './combat-journey.mjs';
 import {combatResponsive} from './combat-responsive.mjs';
+import {missionHubJourney} from './mission-hub-journey.mjs';
 import {audioProbeSource,marketDiagnostics} from './market-input-trace.mjs';
 
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -79,7 +80,7 @@ async function seedStates(){
   "const chapter=gameReducer(home,{type:'START_ATTEMPT'});",
   "chapter.sceneId='confrontation';",
   "const combat=[1,2].map(stage=>{let s=structuredClone(home);s.chapterProgress={completed:stage===2?[1]:[],unlocked:stage};s=gameReducer(s,{type:'SELECT_STAGE',stageId:stage});s=gameReducer(s,{type:'PREPARE_ATTACK_CARD',cardId:'pen_thrust'});s=gameReducer(s,{type:'START_ATTEMPT'});s.sceneId='confrontation';s.rngSeed=stage===1?0:1;s.hand=['pressure'];s.drawPile=s.activeDeck.filter(id=>id!=='pressure');s.discardPile=[];let expected=gameReducer(s,{type:'CHOOSE',choiceId:'attack_pen_thrust',skillId:'pressure'});if(!expected.enemyCounter||expected.enemyCounter.hit!==(stage===2))throw Error('Combat fixture must cover miss and hit');for(const type of ['ENEMY_COUNTER_WINDUP','ENEMY_COUNTER_THROW','ENEMY_COUNTER_HIT','ENEMY_COUNTER_FINISH'])expected=gameReducer(expected,{type});return {state:s,expected}});",
-  "export const perfSeeds={home,chapter,combat};",
+  "export const perfSeeds={home,chapter,combat,fresh:makeInitialState()};",
  ].join('\n');
  const output=await build({stdin:{contents:source,resolveDir:process.cwd(),sourcefile:'perf-seed.ts',loader:'ts'},
   bundle:true,platform:'node',format:'esm',target:'node22',write:false,logLevel:'silent'});
@@ -268,6 +269,7 @@ async function main(){
  report.playerJourney=await playerJourney(cdp,rootUrl,seeds,pageReady,waitFor);
  report.combatJourney=await combatJourney(cdp,seeds.combat,pageReady,waitFor,sample);
  report.combatResponsive=await combatResponsive(cdp);
+ report.missionHub=await missionHubJourney(cdp,seeds,pageReady,waitFor,sample);
  report.reactSubscriptions=await subscriptionSmoke(cdp);
  report.devTools=await devToolsSmoke(cdp);
  if(collectedErrors.length)throw new Error('Browser runtime exceptions: '+JSON.stringify(collectedErrors));

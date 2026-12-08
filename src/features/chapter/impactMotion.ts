@@ -3,7 +3,7 @@ import type {GameState} from '../../game/types';
 export type ImpactKind='outgoing'|'incoming'|'evade';
 export interface Impact {kind:ImpactKind;damage:number}
 export interface ImpactSnapshot {attempt:number;stage:number;mode:GameState['mode'];scene:GameState['sceneId'];enemyHP:number;playerHP:number;counterId:number|null;counterPhase:string|null;counterHit:boolean}
-export const impactSnapshot=(s:GameState):ImpactSnapshot=>({attempt:s.attempt,stage:s.stageId,mode:s.mode,scene:s.sceneId,
+export const impactSnapshot=(s:GameState):ImpactSnapshot=>({attempt:s.attempt,stage:s.stageId??1,mode:s.mode,scene:s.sceneId,
  enemyHP:s.enemy.health,playerHP:s.player.health,counterId:s.enemyCounter?.id??null,
  counterPhase:s.enemyCounter?.phase??null,counterHit:s.enemyCounter?.hit??false});
 

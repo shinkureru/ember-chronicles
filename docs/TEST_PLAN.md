@@ -58,3 +58,6 @@ v0.8.76：三職業兩關固定種子、兩策略 1536 場對峙，原 reducer/p
 
 
 v0.8.77：三職業兩關四防禦/補給配置，3072場固定種子原 reducer 對峙、實際裝備/負重、HP/磨損/反擊鎖、急救預覽與重播；見 V0877_COMBAT_SURVIVAL.md。原完整 Chromium 測試和效能門檻保留。
+
+
+v0.8.78：事前準備/任務背包共享生存預覽、修復加成/磨損/回血物品/原體力公式5 Vitest，兩關 player journey 真 DOM 追加驗收；見 V0878_COMBAT_READINESS.md，原效能門檻保留。

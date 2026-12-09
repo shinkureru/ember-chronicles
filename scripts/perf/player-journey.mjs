@@ -72,6 +72,9 @@ export async function playerJourney(cdp,rootUrl,seeds,ready,waitFor){
    await ready(cdp,'.preparation-page');
    await saved(s=>s.stageId===stage,'stage selection');
    const s=await read(cdp);
+   await ready(cdp,'[data-combat-readiness]');
+   assert(await cdp.eval('document.querySelector("[data-combat-readiness]").textContent.includes("4→4 · 6→6 · 8→8")'),'unarmored readiness projection');
+   assert(await cdp.eval('document.querySelector(\'button[aria-label*="鋼筆突刺，"]\').textContent.includes("體力 -1")'),'scaled attack stamina display');
    if(!s.attackDeck.includes('pen_thrust'))await click('button[aria-label^="加入鋼筆突刺，"]');
    await saved(s=>s.attackDeck.includes('pen_thrust'),'prepare attack');
    await click('.preparation-footer__actions .primary-button');
@@ -86,6 +89,8 @@ export async function playerJourney(cdp,rootUrl,seeds,ready,waitFor){
    check('mission-'+stage+'-navigation-lock');
    await click('.chapter-bag-access');
    await ready(cdp,'.field-bag-dialog');
+   assert(await cdp.eval('document.querySelector(".field-bag-dialog [data-combat-readiness]")?.textContent.includes("4→4 · 6→6 · 8→8")'),'field bag defense projection');
+   assert(await cdp.eval('document.querySelector(".field-bag-dialog [data-combat-readiness]")?.textContent.includes("背包回血用品")'),'field bag healing readiness');
    await close('button[aria-label="關閉隨身背包"]');
    await click('button[aria-label="閱讀完整劇情"]');
    await ready(cdp,'.game-story-modal');

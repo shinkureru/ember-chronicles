@@ -10,6 +10,7 @@ import {EQUIPMENT_SLOTS,type EquipmentSlot} from '../../game/data/equipment';
 import {bagWeight} from '../../game/engine/rules';
 import {CONSUMABLE_IDS,previewConsumable} from '../../game/engine/consumables';
 import ItemArt from '../../components/ItemArt';
+import CombatReadinessSummary from '../preparation/CombatReadinessSummary';
 import {armorHits,armorStage,ARMOR_DAMAGE_STAGES,armorSlotForItem} from '../../game/engine/armor';
 
 export default function FieldBagDialog({onClose}:{onClose:()=>void}){
@@ -35,6 +36,7 @@ export default function FieldBagDialog({onClose}:{onClose:()=>void}){
     <nav className="field-bag__tabs"><button type="button" aria-pressed={tab==='supplies'} onClick={()=>setTab('supplies')}><Package size={15}/> 使用補給</button>
      <button type="button" aria-pressed={tab==='gear'} onClick={()=>setTab('gear')}><Shield size={15}/> 更換裝備</button></nav>
     <div className="field-bag__content">
+     <CombatReadinessSummary state={s}/>
      {tab==='supplies'&&<div className="field-bag__items">
       {supplies.length===0&&<p>背包裡目前沒有可以直接使用的補給用品。任務中無法從城鎮倉庫拿物品。</p>}
       {supplies.map(id=>{

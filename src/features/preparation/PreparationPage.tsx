@@ -5,11 +5,12 @@ import { useGame } from '../../app/GameContext';
 import { ATTACK_CARDS, MAX_ATTACK_DECK, attackStatus, getAttackDamage } from '../../game/data/attacks';
 import { ITEMS } from '../../game/data/items';
 import { playCue } from '../../audio/sound';
-import { bagWeight } from '../../game/engine/rules';
+import { bagWeight, scaledStaminaCost } from '../../game/engine/rules';
 import { CHAPTER_ONE } from '../../game/data/maps/ch01';
 import {getPreparationReadiness} from './preparationReadiness';
 import ReturnMainLink from '../../components/ReturnMainLink';
 import GameUtilities from '../../components/GameUtilities';
+import CombatReadinessSummary from './CombatReadinessSummary';
 
 export default function PreparationPage(){
  const {state:s,dispatch}=useGame(),navigate=useNavigate();
@@ -56,6 +57,7 @@ export default function PreparationPage(){
   <section className="preparation-available preparation-v0821__available">
     <div className="preparation-available__heading"><strong>擁有的攻擊型主動牌</strong><span>點選加入／移除</span></div>
     <div className="preparation-available__list preparation-v0821__card-grid" role="region" tabIndex={0} aria-label="可選攻擊牌，垂直捲動查看更多">
+      <CombatReadinessSummary state={s}/>
       {ids.map(id=>{
         const card=ATTACK_CARDS[id],status=attackStatus(s,id),selected=s.attackDeck.includes(id);
         if(!card)return null;
@@ -70,7 +72,7 @@ export default function PreparationPage(){
            <small title={card.description}>{card.description}</small></span>
          </span>
          <span className="preparation-v0821__option-stats">
-          <em>傷害 {getAttackDamage(s,id)}</em><em>基礎成功 {card.baseChance}%</em><em>體力 -{card.staminaCost}</em>
+          <em>傷害 {getAttackDamage(s,id)}</em><em>基礎成功 {card.baseChance}%</em><em>體力 -{scaledStaminaCost(card.staminaCost)}</em>
          </span>
          <span className="preparation-v0821__option-foot">
           <small title={item?.name??card.requiredItemId}>{item?.name??card.requiredItemId}</small>

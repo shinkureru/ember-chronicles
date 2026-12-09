@@ -714,3 +714,21 @@
  .cards-v0821__attack-grid .card-library-tile,
  .preparation-v0821 .preparation-option{transition:none!important}
 }
+
+/* v0.8.78: read-only survival card in existing scroll areas; no new motion. */
+.combat-readiness-v0878{
+ grid-column:1/-1;align-self:start;min-width:0;box-sizing:border-box;
+ border:1px solid #645650;border-radius:6px;background:#211e24;
+ color:#d6c7bd;padding:7px 8px;display:flex;flex-direction:column;gap:4px;
+ font:500 10px/1.45 'Noto Sans TC',sans-serif;overflow-wrap:anywhere;
+}
+.combat-readiness-v0878>header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:3px 8px}
+.combat-readiness-v0878>header strong{font-size:11px;color:#ead8c4}
+.combat-readiness-v0878>header span,.combat-readiness-v0878 b{color:#e4c298;font-variant-numeric:tabular-nums}
+.combat-readiness-v0878>p,.combat-readiness-v0878>small{margin:0;font-size:inherit;line-height:inherit}
+.combat-readiness-v0878>small{color:#b9aaa0}
+.combat-readiness-v0878>.combat-readiness-v0878__risk{color:#efaaa0}
+.field-bag__content>.combat-readiness-v0878{margin-bottom:6px;flex:0 0 auto}
+@media(max-height:480px){
+ .preparation-v0821 .preparation-available__list.preparation-v0821__card-grid{grid-auto-rows:minmax(100px,max-content)!important}
+}

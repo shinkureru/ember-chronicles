@@ -90,6 +90,8 @@ const attributeBonus=(state:GameState,tags:ActionTag[])=>{
 };
 const adaptationKey=(tags:ActionTag[])=>
   tags.includes('talk')?'talk':tags.includes('sneak')?'sneak':tags.includes('run')?'run':tags.includes('fight')?'fight':'observe';
+/** Convert authored 80-point costs to the current 10-point scale. */
+export const scaledStaminaCost=(originalCost:number)=>Math.ceil(originalCost/8);
 export const calculateActionPreview=(state:GameState,choice:ActionChoice,skillId:string|null):ActionPreview=>{
   const skill=skillId?CARDS[skillId]:undefined;
   const validSkill=skill&&isSkillCompatible(choice,skill)&&state.hand.includes(skill.id)&&state.player.resource>=skill.resourceCost?skill:undefined;
@@ -97,7 +99,7 @@ export const calculateActionPreview=(state:GameState,choice:ActionChoice,skillId
   // Story/action cards were authored against an 80-point stamina pool. Convert
   // after the skill discount so 10-point characters retain several meaningful turns.
   const originalCost=Math.max(0,choice.staminaCost-(validSkill?.staminaSaved??0)-(validSkill&&validSkill.staminaSaved?Math.floor((skillLevel-1)/2):0));
-  const staminaCost=Math.ceil(originalCost/8);
+  const staminaCost=scaledStaminaCost(originalCost);
   const courageDelta=choice.courageDelta+(validSkill?.courageSaved??0)+(validSkill&&validSkill.courageSaved?Math.floor((skillLevel-1)/2):0);
   const projectedStamina=clamp(state.player.stamina-staminaCost,0,state.player.maxStamina);
   const projectedCourage=clamp(state.player.courage+courageDelta,0,100);
